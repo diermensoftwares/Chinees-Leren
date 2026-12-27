@@ -120,7 +120,7 @@ var MC = new MessageChannel(), waiting = null;
 MC.port1.onmessage = function () { var w = waiting; waiting = null; if (w) w(); };
 function breathe() { return new Promise(function (r) { waiting = r; MC.port2.postMessage(0); }); }
 /* hoe sterk de toonvorm telt bij de neutrale toon en bij een derde toon aan het eind, en hoe zacht de neutrale toon is */
-var NEUT = 0.75, DRIE = 0.85, LICHT = 0.62, STEMV = '6', queue = Promise.resolve();
+var NEUT = 0.75, DRIE = 0.85, LICHT = 0.62, STEMV = '7', queue = Promise.resolve();
 var SA = null, SB = null, SC = null, SV = null, SM = null, SJ = null, PIX = {}, NST = 3, KN = ['sa', 'sb', 'sm', 'sc', 'sv'];
 var KFIN = 'a o e er ai ei ao ou an en ang eng ong i ii iii ia ie iao iu ian in iang ing iong u ua uo uai ui uan un uang v ve'.split(' '), KINI = 'b p m f d t n l g k h j q x zh ch sh r z c s y w'.split(' ');
 
@@ -199,6 +199,22 @@ function glans(x, lf, vv, a) {
   }
   return y;
 }
+/* soms ontbreken de oneven boventonen en lijkt de stem een octaaf hoger, als van iemand anders. Vul ze aan vanuit hun buren */
+var OCT = 0;
+function octaaf(Q, K) {
+  var th = null, hoek = function (q, a, b) { return Math.atan2(q[1][b] * q[0][a] - q[0][b] * q[1][a], q[0][b] * q[0][a] + q[1][b] * q[1][a]); }, wr = function (x) { return Math.atan2(Math.sin(x), Math.cos(x)); }, R = Q.map(function (q) { if (!q) return 9; var o = 0, e = 1e-9; for (var k = 0; k < 10; k += 2) o += Math.hypot(q[0][k], q[1][k]); for (k = 1; k < 10; k += 2) e += Math.hypot(q[0][k], q[1][k]); return o / e; });
+  OCT = 0;
+  Q.forEach(function (q, m) {
+    if (!q) { th = null; return; } var a = 0, b = 0, w = 0, n = 0; for (var j = -4; j <= 4; j++) if (Q[m + j]) { w += R[m + j]; n++; } var g = Math.min(1, Math.max(0, (0.62 - w / n) / 0.22)), k, s, c;
+    if (g <= 0) { for (k = 0; k < 9; k++) { s = Math.hypot(q[0][k], q[1][k]) * Math.hypot(q[0][k + 1], q[1][k + 1]); c = hoek(q, k, k + 1); a += s * Math.cos(c); b += s * Math.sin(c); } th = Math.atan2(b, a); return; }
+    for (k = 1; k < 11; k += 2) { s = Math.hypot(q[0][k], q[1][k]) * Math.hypot(q[0][k + 2], q[1][k + 2]); c = hoek(q, k, k + 2); a += s * Math.cos(c); b += s * Math.sin(c); }
+    var t = Math.atan2(b, a) / 2; if (th !== null && Math.cos(t - th) < 0) t += Math.PI; th = t; OCT++;
+    for (k = 0; k + 1 < K; k += 2) {
+      var hi = Math.hypot(q[0][k + 1], q[1][k + 1]); if (hi < 1e-9) break; var lo = k ? Math.hypot(q[0][k - 1], q[1][k - 1]) : hi * 0.8, f = k ? Math.atan2(q[1][k - 1], q[0][k - 1]) + t + wr(hoek(q, k - 1, k + 1) - 2 * t) / 2 : Math.atan2(q[1][1], q[0][1]) - t, d = Math.sqrt(lo * hi), h = Math.hypot(q[0][k], q[1][k]);
+      q[0][k] = q[0][k] * (1 - g) + g * Math.max(h, d) * Math.cos(f); q[1][k] = q[1][k] * (1 - g) + g * Math.max(h, d) * Math.sin(f);
+    }
+  });
+}
 /* vaste stem: haalt het trillen uit klinkers. Elke boventoon wordt opgemeten, het wiebelen ten opzichte van de gewenste toonhoogte eruit gehaald, en weer opgebouwd */
 function vast(x, lf, vv) {
   var n = x.length, L = lf.length, H = 120, F = Math.ceil(n / H), KM = 44, TP = 2 * Math.PI, i, j, k, m, ph = new Float64Array(n), V = new Float32Array(F), R = [], a = 0;
@@ -222,6 +238,7 @@ function vast(x, lf, vv) {
     }
     var X = R[m], qr = new Float64Array(KM), qi = new Float64Array(KM); for (k = 0; k < X[2]; k++) { var C = Math.cos((k + 1) * D[m]), S = Math.sin((k + 1) * D[m]); qr[k] = X[0][k] * C + X[1][k] * S; qi[k] = X[1][k] * C - X[0][k] * S; } Q.push([qr, qi]);
   }
+  if (!SJ.geenvul) octaaf(Q, KM);
   var P = Q.map(function (q, m) {
     if (!q) return null; var ar = new Float64Array(KM), ai = new Float64Array(KM), am = new Float64Array(KM), s = 0;
     for (var j = -5; j <= 5; j++) { var u = Q[m + j]; if (!u) continue; var g = Math.exp(-j * j / 12); s += g; for (var k = 0; k < KM; k++) { ar[k] += u[0][k] * g; ai[k] += u[1][k] * g; am[k] += Math.hypot(u[0][k], u[1][k]) * g; } }
@@ -266,12 +283,14 @@ async function stemZeg(id, q, speed, o) {
   var tM = new T('float32', (function () { var c = new Float32Array(L * (H + 5)); for (var i = 0; i < L; i++) { var r = i * (H + 5); c.set(h.subarray(i * H, i * H + H), r); c.set(ps.subarray(i * 3, i * 3 + 3), r + H); c[r + H + 3] = u[i * 2]; c[r + H + 4] = u[i * 2 + 1]; } return c; })(), [1, L, H + 5]), lx = ruis(L, D, SJ.lev);
   for (k = 0; k < 6; k++) { var w0 = (await SM.run({ x: new T('float32', lx, [1, L, 1]), c: tM, t: new T('float32', Float32Array.from([k / 6]), [1]) })).v.data; lx = lx.map(function (v, i) { return v + w0[i] / 6; }); }
   for (i = 0; i < L; i++) l[i] += lx[i] * (syl < 2 ? 0 : 0.1);
+  /* de stem blijft dezelfde man: een vraag of uitroep mag omhoog, maar niet zo hoog dat het iemand anders lijkt */
+  var hg = l.slice().sort()[L >> 1] - 0.1; if (hg > 0) for (i = 0; i < L; i++) l[i] -= hg;
   /* melodie mengen met het schoolvoorbeeld, dan is de toon duidelijk */
   var mix = o.mix === undefined ? SJ.mix : o.mix, md = l.slice().sort()[L >> 1], Y = new Float32Array(L), W = new Uint8Array(L), X = new Float32Array(L).fill(mix), G = new Float32Array(L).fill(1), S = []; for (i = 0; i < n; i++) if (p[i][0] >= PIX.Fa && p[i][1] > 0) S.push(i);
   S.forEach(function (x, z) { var a0 = b[x], e0 = b[x + 1], er = p[x][1] === 5 && p[x][0] === PIX.Fer && x && p[x - 1][0] >= PIX.Fa, eind = z === S.length - 1 || p[x + 1][1] === 0, vo = z ? p[S[z - 1]][1] : 0; for (var f = a0; f < e0; f++) { Y[f] = toonVorm(p[x][1], Math.min(1, Math.max(0, ((f - a0 + 0.5) / (e0 - a0) - 0.08) / 0.84)), eind, vo); W[f] = 1; if (er) { X[f] = NEUT; Y[f] = [0, 0.22, 0.27, 0.12, -0.28, -0.1][vo]; } else if (p[x][1] === 5) X[f] = Math.max(mix, NEUT); else if (p[x][1] === 1) X[f] = Math.max(mix, syl < 2 ? 0.96 : 0.5); else if (p[x][1] === 3) X[f] = Math.max(mix, eind ? DRIE : 0.6); } if (p[x][1] === 5 && !er) { var hb = x && p[x - 1][0] >= PIX.Ib && p[x - 1][0] < PIX.Fa ? b[x - 1] : a0; for (f = hb; f < e0; f++) { G[f] = LICHT; if (f < a0) X[f] = 0.6; } } });
   if (syl < 2 && p[S[0]] && p[S[0]][1] === 1) X.fill(0.96);
   var la = -1; for (i = 0; i < L; i++) if (W[i]) { if (la < 0) for (k = 0; k < i; k++) Y[k] = Y[i]; else for (k = la + 1; k < i; k++) Y[k] = Y[la] + (Y[i] - Y[la]) * (k - la) / (i - la); la = i; } for (k = la + 1; k < L; k++) Y[k] = Y[la];
-  var z = Float32Array.from(l, function (v, i) { return (1 - X[i]) * v + X[i] * Y[i]; }), lf = z.map(function (v, i) { var a = 0, w = 0; for (var k = -6; k <= 6; k++) { var q = Math.exp(-k * k / 9); a += q * z[Math.min(L - 1, Math.max(0, i + k))]; w += q; } return a / w; });
+  var z = Float32Array.from(l, function (v, i) { var q = (1 - X[i]) * v + X[i] * Y[i]; return q > 0.27 ? 0.27 + 0.1 * Math.tanh((q - 0.27) / 0.1) : q < -0.34 ? -0.34 - 0.06 * Math.tanh((-0.34 - q) / 0.06) : q; }), lf = z.map(function (v, i) { var a = 0, w = 0; for (var k = -6; k <= 6; k++) { var q = Math.exp(-k * k / 9); a += q * z[Math.min(L - 1, Math.max(0, i + k))]; w += q; } return a / w; });
   /* de stem blijft aan zolang de klinker duurt */
   S.forEach(function (x) { for (var f = b[x]; f < b[x] + 0.93 * (b[x + 1] - b[x]); f++) vv[f] = 1; });
   var C = new Float32Array(L * (CD + 5)); for (i = 0; i < L; i++) { C.set(A.c.data.subarray(ix[i] * CD, ix[i] * CD + CD), i * (CD + 5)); var r = i * (CD + 5) + CD; C[r] = lf[i] * 3; C[r + 1] = vv[i]; C[r + 2] = ps[i * 3]; C[r + 3] = ps[i * 3 + 1]; C[r + 4] = ps[i * 3 + 2]; }
@@ -288,5 +307,5 @@ self.onmessage = function (e) {
   var m = e.data || {};
   if (m.type === 'init') stemInit(m.base).catch(function (x) { post({ type: 'error', message: String(x && x.message || x) }); });
   else if (m.type === 'cancel') CANCEL = Math.max(CANCEL, m.upto || 0);
-  else if (m.type === 'synth') queue = queue.then(async function () { try { var y = m.id <= CANCEL ? null : await stemZeg(m.id, m.q, m.speed || 1, m.o); if (!y) { post({ type: 'audio', id: m.id, stopped: true }); return; } y = trim(y); post({ type: 'audio', id: m.id, pcm: y, sr: SR }, [y.buffer]); } catch (x) { post({ type: 'audio', id: m.id, error: String(x && x.message || x) }); } });
+  else if (m.type === 'synth') queue = queue.then(async function () { try { var y = m.id <= CANCEL ? null : await stemZeg(m.id, m.q, m.speed || 1, m.o); if (!y) { post({ type: 'audio', id: m.id, stopped: true }); return; } y = trim(y); post({ type: 'audio', id: m.id, pcm: y, sr: SR, oct: OCT }, [y.buffer]); } catch (x) { post({ type: 'audio', id: m.id, error: String(x && x.message || x) }); } });
 };
