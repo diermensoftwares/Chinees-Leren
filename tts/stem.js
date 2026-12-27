@@ -120,7 +120,7 @@ var MC = new MessageChannel(), waiting = null;
 MC.port1.onmessage = function () { var w = waiting; waiting = null; if (w) w(); };
 function breathe() { return new Promise(function (r) { waiting = r; MC.port2.postMessage(0); }); }
 /* hoe sterk de toonvorm telt bij de neutrale toon en bij een derde toon aan het eind, en hoe zacht de neutrale toon is */
-var NEUT = 0.75, DRIE = 0.85, LICHT = 0.62, STEMV = '7', queue = Promise.resolve();
+var NEUT = 0.75, DRIE = 0.85, LICHT = 0.62, STEMV = '8', queue = Promise.resolve();
 var SA = null, SB = null, SC = null, SV = null, SM = null, SJ = null, PIX = {}, NST = 3, KN = ['sa', 'sb', 'sm', 'sc', 'sv'];
 var KFIN = 'a o e er ai ei ao ou an en ang eng ong i ii iii ia ie iao iu ian in iang ing iong u ua uo uai ui uan un uang v ve'.split(' '), KINI = 'b p m f d t n l g k h j q x zh ch sh r z c s y w'.split(' ');
 
@@ -298,7 +298,8 @@ async function stemZeg(id, q, speed, o) {
   var vo = null; for (k = 0; k < st; k++) { if (id <= CANCEL) return null; var v = (await SC.run({ x: new T('float32', x, [1, L, 100]), c: tC, t: new T('float32', Float32Array.from([k / st]), [1]) })).v.data; for (i = 0; i < x.length; i++) x[i] += (vo ? 1.5 * v[i] - 0.5 * vo[i] : v[i]) / st; vo = v; await breathe(); }
   var M = new Float32Array(L * 100); for (i = 0; i < L; i++) for (k = 0; k < 100; k++) M[k * L + i] = x[i * 100 + k] * SJ.sd + SJ.mu[k];
   if (SJ.scherp) scherp(M, L, p, d, b, SJ.scherp);
-  var R = await SV.run({ mels: new T('float32', M, [1, 100, L]) }); var uit = istft(R.mag.data, R.x.data, R.y.data, 513, L); uit = SJ.vast ? sterk(vast(uit, lf, vv), p, b) : SJ.glans ? glans(uit, lf, vv, SJ.glans) : uit;
+  var R = await SV.run({ mels: new T('float32', M, [1, 100, L]) }); var uit = istft(R.mag.data, R.x.data, R.y.data, 513, L); /* zinnen: zachte behandeling, anders vervagen medeklinkers. Losse klanken en woorden: trillen helemaal weg */
+  uit = SJ.vast && S.length < 5 ? sterk(vast(uit, lf, vv), p, b) : SJ.glans ? glans(uit, lf, vv, SJ.glans) : uit;
   /* de neutrale toon is lichter: zachter dan de rest */
   G = G.map(function (v, i) { var a = 0; for (var k = -2; k <= 2; k++) a += G[Math.min(L - 1, Math.max(0, i + k))]; return a / 5; });
   for (i = 0; i < uit.length; i++) { var q0 = i / HOP, q1 = Math.min(L - 1, q0 | 0), q2 = Math.min(L - 1, q1 + 1); uit[i] *= G[q1] + (G[q2] - G[q1]) * (q0 - q1); } return uit;
