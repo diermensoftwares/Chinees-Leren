@@ -120,7 +120,7 @@ var MC = new MessageChannel(), waiting = null;
 MC.port1.onmessage = function () { var w = waiting; waiting = null; if (w) w(); };
 function breathe() { return new Promise(function (r) { waiting = r; MC.port2.postMessage(0); }); }
 /* hoe sterk de toonvorm telt bij de neutrale toon en bij een derde toon aan het eind, en hoe zacht de neutrale toon is */
-var NEUT = 0.75, DRIE = 0.85, LICHT = 0.62, STEMV = '8', queue = Promise.resolve();
+var NEUT = 0.75, DRIE = 0.85, LICHT = 0.62, STEMV = '9', queue = Promise.resolve();
 var SA = null, SB = null, SC = null, SV = null, SM = null, SJ = null, PIX = {}, NST = 3, KN = ['sa', 'sb', 'sm', 'sc', 'sv'];
 var KFIN = 'a o e er ai ei ao ou an en ang eng ong i ii iii ia ie iao iu ian in iang ing iong u ua uo uai ui uan un uang v ve'.split(' '), KINI = 'b p m f d t n l g k h j q x zh ch sh r z c s y w'.split(' ');
 
@@ -164,7 +164,7 @@ function gelijk(d, p, nst, fa, ib, doel, speed) {
   var som = function (x) { var a = 0; for (var k = 0; k < nst; k++) a += d[x * nst + k]; return a; };
   var zet = function (x, w) { var a = som(x), c = 0, v = 0; for (var k = 0; k < nst; k++) { c += d[x * nst + k] * w / a; var m = Math.max(1, Math.round(c) - v); d[x * nst + k] = m; v += m; } };
   S.forEach(function (x, z) {
-    var slot = z === S.length - 1 || p[x + 1][1] === 0 && p[x + 1][0] < ib, nt = p[x][1] === 5, e = e0 * (nt ? 0.5 : slot && p[x][1] === 3 ? 1.22 : slot && S.length > 1 ? 1.12 : 1), h = x && p[x - 1][0] >= ib && p[x - 1][0] < fa, a = h ? som(x - 1) : 0, g = a + som(x);
+    var slot = z === S.length - 1 || p[x + 1][1] === 0 && p[x + 1][0] < ib, nt = p[x][1] === 5, e = e0 * (nt ? SJ.nt || 0.5 : slot && p[x][1] === 3 ? 1.22 : slot && S.length > 1 ? 1.12 : 1), h = x && p[x - 1][0] >= ib && p[x - 1][0] < fa, a = h ? som(x - 1) : 0, g = a + som(x);
     var w = e * Math.min(nt ? 1.1 : 1.45, Math.max(nt ? 0.85 : 0.68, Math.sqrt(g / e))), a1 = h ? Math.min(a * Math.pow(w / g, 0.4), w * 0.45) : 0; var I = h && SJ.ini && SJ.ini[SJ.ph[p[x - 1][0]]];
     /* b, d, g: korte plof zonder lucht erachter; w en y: strak begin. Lengtes uit echte spraak */
     if (I) { I = I[S.length < 2 ? 0 : S.length < 4 ? 1 : 2]; a1 = 0; for (var k = 0; k < nst; k++) { d[(x - 1) * nst + k] = Math.max(1, Math.round(I[k] / Math.pow(speed, 0.4))); a1 += d[(x - 1) * nst + k]; } } else if (h) zet(x - 1, a1);
@@ -267,6 +267,14 @@ function sterk(x, p, b) {
   g = g.map(function (v, i) { var a = 0, w = 0; for (var k = -5; k <= 5; k++) { var q = Math.exp(-k * k / 10); a += q * (g[Math.min(L, Math.max(0, i + k))]); w += q; } return a / w; });
   return x.map(function (v, i) { var t = i / HOP, a = Math.min(L, t | 0), c = Math.min(L, a + 1); return v * Math.pow(10, (g[a] + (g[c] - g[a]) * (t - a)) / 20); });
 }
+/* in een zin mag geen lettergreep wegvallen: zachte stukken komen omhoog, ook de lichte woordjes (了 吗 吧 的) */
+function hoorbaar(x, p, b, o) {
+  var L = Math.floor(x.length / HOP), E = [], g = new Float32Array(L + 1), i, j, z, R = function (s, e) { var a = 1e-9, n = 0; for (var j = Math.max(0, s * HOP); j < Math.min(x.length, e * HOP); j++) { a += x[j] * x[j]; n++; } return 10 * Math.log10(a / Math.max(1, n)); }, T = [];
+  p.forEach(function (q, z) { if (q[0] >= PIX.Fa) { var e = R(b[z], b[z + 1]); E.push([z, e]); if (q[1] !== 5) T.push(e); } }); if (E.length < 2 || !T.length) return x; T.sort(function (a, b) { return a - b; }); var md = T[T.length >> 1];
+  E.forEach(function (q) { z = q[0]; var nt = p[z][1] === 5, w = Math.min(o.max, Math.max(0, md - (nt ? o.licht : o.vol) - q[1])), s = z && p[z - 1][0] >= PIX.Ib && p[z - 1][0] < PIX.Fa ? b[z - 1] : b[z]; if (q[1] > md + 3) w = md + 3 - q[1]; for (i = s; i < b[z + 1]; i++) g[i] = w; });
+  g = g.map(function (v, i) { var a = 0, w = 0; for (var k = -3; k <= 3; k++) { var q = Math.exp(-k * k / 4); a += q * g[Math.min(L, Math.max(0, i + k))]; w += q; } return a / w; });
+  return x.map(function (v, i) { var t = i / HOP, a = Math.min(L, t | 0), c = Math.min(L, a + 1); return v * Math.pow(10, (g[a] + (g[c] - g[a]) * (t - a)) / 20); });
+}
 /* vaste toevalsgetallen per tekst: elke tekst klinkt elke keer hetzelfde, en zo is hij ook nagekeken */
 function dobbel(s) { return function () { s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function ruis(n, d, k) { var a = new Float32Array(n); for (var i = 0; i < n; i += 2) { var r = Math.sqrt(-2 * Math.log(1 - d())) * k, v = 2 * Math.PI * d(); a[i] = r * Math.cos(v); if (i + 1 < n) a[i + 1] = r * Math.sin(v); } return a; }
@@ -302,7 +310,7 @@ async function stemZeg(id, q, speed, o) {
   uit = SJ.vast && S.length < 5 ? sterk(vast(uit, lf, vv), p, b) : SJ.glans ? glans(uit, lf, vv, SJ.glans) : uit;
   /* de neutrale toon is lichter: zachter dan de rest */
   G = G.map(function (v, i) { var a = 0; for (var k = -2; k <= 2; k++) a += G[Math.min(L - 1, Math.max(0, i + k))]; return a / 5; });
-  for (i = 0; i < uit.length; i++) { var q0 = i / HOP, q1 = Math.min(L - 1, q0 | 0), q2 = Math.min(L - 1, q1 + 1); uit[i] *= G[q1] + (G[q2] - G[q1]) * (q0 - q1); } return uit;
+  for (i = 0; i < uit.length; i++) { var q0 = i / HOP, q1 = Math.min(L - 1, q0 | 0), q2 = Math.min(L - 1, q1 + 1); uit[i] *= G[q1] + (G[q2] - G[q1]) * (q0 - q1); } return SJ.hoor ? hoorbaar(uit, p, b, SJ.hoor) : uit;
 }
 self.onmessage = function (e) {
   var m = e.data || {};
