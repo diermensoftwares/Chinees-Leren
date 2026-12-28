@@ -120,7 +120,7 @@ var MC = new MessageChannel(), waiting = null;
 MC.port1.onmessage = function () { var w = waiting; waiting = null; if (w) w(); };
 function breathe() { return new Promise(function (r) { waiting = r; MC.port2.postMessage(0); }); }
 /* hoe sterk de toonvorm telt bij de neutrale toon en bij een derde toon aan het eind, en hoe zacht de neutrale toon is */
-var NEUT = 0.75, DRIE = 0.85, LICHT = 0.62, STEMV = '9', queue = Promise.resolve();
+var NEUT = 0.75, DRIE = 0.85, LICHT = 0.62, STEMV = '10', queue = Promise.resolve();
 var SA = null, SB = null, SC = null, SV = null, SM = null, SJ = null, PIX = {}, NST = 3, KN = ['sa', 'sb', 'sm', 'sc', 'sv'];
 var KFIN = 'a o e er ai ei ao ou an en ang eng ong i ii iii ia ie iao iu ian in iang ing iong u ua uo uai ui uan un uang v ve'.split(' '), KINI = 'b p m f d t n l g k h j q x zh ch sh r z c s y w'.split(' ');
 
@@ -146,6 +146,7 @@ function fonen(q) {
       var f = m[1], t = +m[2];
       if (f === 'i') f = /^[zcs]$/.test(pr) ? 'ii' : /^(zh|ch|sh|r)$/.test(pr) ? 'iii' : 'i';
       if (/^[jqxy]$/.test(pr) && f === 'u') f = 'v'; if (/^[jqxy]$/.test(pr) && f === 'ue') f = 've'; if (f === 'ue') f = 've';
+      if (pr === 'y' && f === 'e') f = 'ie';
       if (KFIN.indexOf(f) < 0) { pr = ''; return; }
       if (o[o.length - 1][1] === -1) o[o.length - 1][1] = t; o.push([PIX['F' + f], t]); pr = ''; return;
     }
@@ -280,11 +281,14 @@ function dobbel(s) { return function () { s = s + 0x6D2B79F5 | 0; var t = Math.i
 function ruis(n, d, k) { var a = new Float32Array(n); for (var i = 0; i < n; i += 2) { var r = Math.sqrt(-2 * Math.log(1 - d())) * k, v = 2 * Math.PI * d(); a[i] = r * Math.cos(v); if (i + 1 < n) a[i + 1] = r * Math.sin(v); } return a; }
 function zaad(q) { var h = 2166136261; q = q.join(' '); for (var i = 0; i < q.length; i++) h = Math.imul(h ^ q.charCodeAt(i), 16777619); return h >>> 0; }
 async function stemZeg(id, q, speed, o) {
-  o = o || {}; var zk = zaad(q), D = dobbel(zk + 7919 * (o.seed === undefined ? SJ.rec[zk.toString(36)] || 0 : o.seed) | 0); var T = ORT.Tensor, p = fonen(q), n = p.length, N = n * NST, i64 = function (k) { return new T('int64', BigInt64Array.from(p.map(function (x) { return BigInt(x[k]); })), [1, n]); };
+  o = o || {}; var zk = zaad(q), D = dobbel(zk + 7919 * (o.seed === undefined ? SJ.rec[zk.toString(36)] || 0 : o.seed) | 0); 
+  /* kort rustpuntje tussen twee woorden die anders in elkaar overlopen, zoals 不冷 | 也不热 */
+  var pz = o.pz || SJ.pz && SJ.pz[zk.toString(36)] || [], KP = {}; if (pz.length) { q = q.slice(); pz.slice().sort(function (a, b) { return b - a; }).forEach(function (i) { q.splice(i, 0, ','); }); pz.slice().sort(function (a, b) { return a - b; }).forEach(function (i, n) { KP[fonen(q.slice(0, i + n)).length - 1] = 1; }); }
+  var T = ORT.Tensor, p = fonen(q), n = p.length, N = n * NST, i64 = function (k) { return new T('int64', BigInt64Array.from(p.map(function (x) { return BigInt(x[k]); })), [1, n]); };
   /* rustig spreken: de klinker wordt langer, de medeklinker blijft kort en scherp */
   var syl = p.filter(function (x) { return x[0] >= PIX.Fa; }).length; if (!syl) return new Float32Array(2400);
   var sp = lin(p.filter(function (x) { return x[0] >= PIX.Ib; }).length / 1.8, [1, 2, 3, 5, 12], SJ.tempo) - Math.log(speed), s1 = Math.max(-0.3, Math.min(0.7, sp)), rek = Math.exp(sp - s1), A = await SA.run({ p: i64(0), t: i64(1), sp: new T('float32', Float32Array.from([s1]), [1]) });
-  var d = Array.from(A.d.data, function (v, i) { return Math.max(1, Math.round(Math.exp(v + SJ.rit[p[i / NST | 0][0]][i % NST]) * (p[i / NST | 0][0] >= PIX.Fa || p[i / NST | 0][0] < PIX.Ib ? rek : Math.pow(rek, 0.35)))); }); if (SJ.doel) d = gelijk(d, p, NST, PIX.Fa, PIX.Ib, SJ.doel, speed); var L = d.reduce(function (a, b) { return a + b; }, 0), H = A.h.dims[2], CD = A.c.dims[2], h = new Float32Array(L * H), ps = new Float32Array(L * 3), ix = new Int32Array(L), b = [0], j = 0;
+  var d = Array.from(A.d.data, function (v, i) { return Math.max(1, Math.round(Math.exp(v + SJ.rit[p[i / NST | 0][0]][i % NST]) * (p[i / NST | 0][0] >= PIX.Fa || p[i / NST | 0][0] < PIX.Ib ? rek : Math.pow(rek, 0.35)))); }); for (var kp in KP) for (var kq = 0; kq < NST; kq++) d[kp * NST + kq] = Math.max(1, Math.round((o.pl || SJ.pl || 14) / NST)); if (SJ.doel) d = gelijk(d, p, NST, PIX.Fa, PIX.Ib, SJ.doel, speed); var L = d.reduce(function (a, b) { return a + b; }, 0), H = A.h.dims[2], CD = A.c.dims[2], h = new Float32Array(L * H), ps = new Float32Array(L * 3), ix = new Int32Array(L), b = [0], j = 0;
   for (var i = 0; i < N; i++) { for (var k = 0; k < d[i]; k++, j++) { ix[j] = i; h.set(A.h.data.subarray(i * H, i * H + H), j * H); ps[j * 3] = (k + 0.5) / d[i]; ps[j * 3 + 1] = Math.log1p(d[i]) / 3; } if (i % NST === NST - 1) { var s = b[b.length - 1], m = j - s; for (var f = s; f < j; f++) ps[f * 3 + 2] = (f - s + 0.5) / m; b.push(j); } }
   var u = (await SB.run({ h: new T('float32', h, [1, L, H]), ps: new T('float32', ps, [1, L, 3]) })).u.data, l = new Float32Array(L), vv = new Float32Array(L); for (i = 0; i < L; i++) { l[i] = u[i * 2]; vv[i] = u[i * 2 + 1] > 0 ? 1 : 0; }
   /* levendige melodie */
