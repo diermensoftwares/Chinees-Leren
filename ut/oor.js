@@ -152,24 +152,26 @@ var FT = null;
 function eind() { if (FT) return FT; FT = {}; 'a o e i u ü ai ei ao ou an en ang eng ong er ia ie iao iu ian in iang ing iong ua uo uai ui uan un uang ue üe'.split(' ').forEach(function (f) { [1, 2, 3, 4, 5].forEach(function (t) { var k = TOK[teken(f, t)]; if (k !== undefined) FT[k] = [f, t]; }); }); return FT; }
 /* W = [{i, f, T:[goede tonen], opt}] */
 async function oordeel(enc, W, R) {
-  eind(); var nul = enc.nul === undefined ? 0.3 : enc.nul, y, plaats, kies = W.map(function (w) { var kan = function (t) { return TOK[teken(w.f, t)] !== undefined; }, T = w.T.filter(kan), zonder = !T.length; if (zonder) T = [1, 2, 3, 4, 5].filter(kan); return { i: TOK[w.i] === undefined ? '' : w.i, f: w.f, t: T[0], T: T, opt: w.opt, zt: zonder, uit: !T.length, vast: !T.length }; });
+  eind(); var nul = enc.nul === undefined ? 0.3 : enc.nul, y, plaats, kies = W.map(function (w) { var kan = function (t) { return TOK[teken(w.f, t)] !== undefined; }, T = w.T.filter(kan), zonder = !T.length; if (zonder) T = [1, 2, 3, 4, 5].filter(kan); return { i: TOK[w.i] === undefined ? '' : w.i, f: w.f, f2: w.f2, t: T[0], T: T, opt: w.opt, zt: zonder, uit: !T.length, vast: !T.length }; });
   var bouw = function () { y = []; plaats = []; kies.forEach(function (k) { if (k.uit) { plaats.push(null); return; } var p = {}; if (k.i) { p.i = y.length; y.push(TOK[k.i]); } p.f = y.length; y.push(TOK[teken(k.f, k.t)]); plaats.push(p); }); };
   bouw(); if (!y.length) return null; var b = lijn(enc, y), z, q;
   /* 儿 mag los klinken of wegvallen */
   for (z = 0; z < kies.length; z++) if (kies[z].opt && !kies[z].vast && y.length > 2) { kies[z].uit = true; bouw(); var c = lijn(enc, y); if (c.sc > b.sc) b = c; else { kies[z].uit = false; bouw(); } }
   /* waar meer tonen goed zijn: neem de best passende */
   for (z = 0; z < kies.length; z++) if (!kies[z].uit && kies[z].T.length > 1) { var k = kies[z], X, C = k.T.filter(function (t) { return TOK[teken(k.f, t)] !== undefined; }), X = varianten(enc, b, plaats[z].f, C.map(function (t) { return TOK[teken(k.f, t)]; })), m = 0; X.forEach(function (r, i) { if (r > X[m]) m = i; }); if (C[m] !== k.t) { k.t = C[m]; bouw(); b = lijn(enc, y); } if (R) await pauze(R); }
+  /* twee uitspraken goed, zoals 谁 shéi en shuí: neem de best passende */
+  for (z = 0; z < kies.length; z++) if (kies[z].f2 && !kies[z].uit) { var kf = kies[z], a2 = TOK[teken(kf.f2, kf.t)]; W[z].fk = null; if (a2 === undefined) continue; var X2 = varianten(enc, b, plaats[z].f, [TOK[teken(kf.f, kf.t)], a2]); if (X2[1] > X2[0]) { kf.f1 = kf.f; kf.f = W[z].fk = kf.f2; bouw(); b = lijn(enc, y); } }
   var uit = [], X;
   for (z = 0; z < kies.length; z++) {
     if (R) await pauze(R); k = kies[z]; if (k.uit) { uit.push(null); continue; } var p = plaats[z], o = {}, zelf, Q, G;
     if (k.i) { zelf = TOK[k.i]; Q = beste(b, p.i, INI.map(function (i) { return TOK[i]; }).filter(function (x) { return x !== zelf; }), 6, zelf, HOU); G = [zelf].concat(Q); o.i = deel(varianten(enc, b, p.i, G), G.map(function (x) { return NAAM[x]; }), 1); }
-    zelf = TOK[teken(k.f, k.t)]; Q = Object.keys(FT).map(Number).filter(function (x) { return FT[x][1] === k.t && x !== zelf; }); Q = beste(b, p.f, Q, 6, zelf, HOU); var TT = beste(b, p.f, [1, 2, 3, 4].filter(function (t) { return t !== k.t && TOK[teken(k.f, t)] !== undefined; }).map(function (t) { return TOK[teken(k.f, t)]; }), 4, zelf, HOU);
+    zelf = TOK[teken(k.f, k.t)]; Q = Object.keys(FT).map(Number).filter(function (x) { return FT[x][1] === k.t && x !== zelf && !(k.f2 && (FT[x][0] === k.f2 || FT[x][0] === k.f1)); }); Q = beste(b, p.f, Q, 6, zelf, HOU); var TT = beste(b, p.f, [1, 2, 3, 4].filter(function (t) { return t !== k.t && TOK[teken(k.f, t)] !== undefined; }).map(function (t) { return TOK[teken(k.f, t)]; }), 4, zelf, HOU);
     G = [zelf].concat(Q, TT); X = varianten(enc, b, p.f, G); o.f = deel([X[0]].concat(X.slice(1, 1 + Q.length)), [k.f].concat(Q.map(function (x) { return FT[x][0]; })), 1);
     var TL = [k.t].concat(TT.map(function (x) { return FT[x][1]; })), TR = [X[0]].concat(X.slice(1 + Q.length)); o.t = deel(TR, TL, 0); o.t.p = TL.reduce(function (s, t, i) { return s + (k.T.indexOf(t) >= 0 ? o.t.d[i] : 0); }, 0);
     var KK = {}; if (k.i) { KK[TOK[k.i]] = 1; o.ri = echt(b, p.i, KK); } KK = {}; [1, 2, 3, 4, 5].forEach(function (t) { var q = TOK[teken(k.f, t)]; if (q !== undefined) KK[q] = 1; }); o.rf = echt(b, p.f, KK);
     /* en hoe vaak is het de klank waar het op leek? */
     if (k.i) { KK = {}; KK[TOK[o.i.b !== k.i ? o.i.b : o.i.a]] = 1; o.qi = echt(b, p.i, KK); } KK = {}; var an = o.f.b !== k.f ? o.f.b : o.f.a; if (an) [1, 2, 3, 4, 5].forEach(function (t) { var q = TOK[teken(an, t)]; if (q !== undefined) KK[q] = 1; }); o.qf = echt(b, p.f, KK);
-    o.a = plek(b, k.i ? p.i : p.f) * 0.04 - nul; o.b = plek(b, p.f) * 0.04 - nul; if (k.zt) o.zt = true; uit.push(o);
+    o.a = plek(b, k.i ? p.i : p.f) * 0.04 - nul; o.b = plek(b, p.f) * 0.04 - nul; if (k.zt) o.zt = true; if (k.f1) ['a', 'b'].forEach(function (n) { if (o.f[n] === k.f) o.f[n] = k.f1; }); uit.push(o);
   }
   return { sc: b.sc, n: y.length, L: uit };
 }
@@ -238,7 +240,7 @@ function lvEnc(L, A) {
 /* gehoorde lettergrepen naast de zin leggen: waar ben je, en hoe ging het tot nu toe */
 function volg(L) {
   var H = [], i = '', W = L.W, n = W.length, m, a, b; L.o.forEach(function (q) { var f = FT[q[0]]; if (f) { H.push([i, f[0], f[1], q[1]]); i = ''; } else i = NAAM[q[0]]; }); m = H.length;
-  var kl = function (w, h) { var ii = w.i === h[0], ff = w.f === h[1]; if (ii && ff) return w.T.indexOf(h[2]) >= 0 || h[2] === 5 ? 3 : 2; if (ff || ii) return 1; return 0; }, PT = [-0.7, 0.5, 1.6, 2], S = [], best = [0, 0, 0];
+  var kl = function (w, h) { var ii = w.i === h[0], ff = w.f === h[1] || w.f2 === h[1]; if (ii && ff) return w.T.indexOf(h[2]) >= 0 || h[2] === 5 ? 3 : 2; if (ff || ii) return 1; return 0; }, PT = [-0.7, 0.5, 1.6, 2], S = [], best = [0, 0, 0];
   for (a = 0; a <= n; a++) { S.push([]); for (b = 0; b <= m; b++) S[a].push(a === 0 ? [0, 0] : b === 0 ? [S[a - 1][0][0] - (W[a - 1].opt ? 0 : 0.5), 1] : null); }
   for (a = 1; a <= n; a++) for (b = 1; b <= m; b++) { var q = kl(W[a - 1], H[b - 1]), d = S[a - 1][b - 1][0] + PT[q], u = S[a - 1][b][0] - (W[a - 1].opt ? 0 : 0.5), v = S[a][b - 1][0] - 0.3, z = d >= u && d >= v ? [d, 4 + q] : u >= v ? [u, 1] : [v, 2]; S[a][b] = z; if (z[0] >= best[0] && z[1] >= 4) best = [z[0], a, b]; }
   var M = W.map(function () { return 0; }), reach = best[1], tl = best[2] ? H[best[2] - 1][3] : 0; a = best[1]; b = best[2]; while (a > 0 && b > 0) { z = S[a][b]; if (z[1] >= 4) { M[a - 1] = z[1] - 4; a--; b--; } else if (z[1] === 1) a--; else b--; }
@@ -335,7 +337,7 @@ async function beoordeel(x, enc, W, los, ru, f0, R) {
   if (los) { var s = await losse(x, W, R); return { hoor: s.h, o: s.o, f0: toonhoogte(s.y) }; }
   var t0 = performance.now(); if (!enc) enc = await encodeer(x, R); var t1 = performance.now(), h = hoor(enc); if (R) await pauze(R); var t2 = performance.now(), o = h.o.length ? await oordeel(enc, W, R) : null, t3 = performance.now();
   /* zoveel kost nog een lezing op dit toestel */
-  if (o && W.length === 1 && o.L[0]) { var u = uitsnede(x); if (u.k) { var e2 = await encodeer(u.y, R), P = losOor(e2.E, e2.T); rStem(P[0], u.y, W[0].i); o.L[0].oor = [['i', W[0].i, LO.IN], ['f', klank(W[0].i, W[0].f), LO.FIN]].map(function (q, n) { var p = P[n], at = q[2].indexOf(q[1]), b = 0, a = -1, i; for (i = 1; i < p.length; i++) if (p[i] > p[b]) b = i; for (i = 0; i < p.length; i++) if (i !== at && (a < 0 || p[i] > p[a])) a = i; return at < 0 || !n && !W[0].i ? null : { n: p[at], b: q[2][b], a: q[2][a], w: q[1] }; }); } }
+  if (o && W.length === 1 && o.L[0]) { var u = uitsnede(x); if (u.k) { var e2 = await encodeer(u.y, R), P = losOor(e2.E, e2.T); rStem(P[0], u.y, W[0].i); o.L[0].oor = [['i', W[0].i, LO.IN], ['f', klank(W[0].i, W[0].fk || W[0].f), LO.FIN]].map(function (q, n) { var p = P[n], at = q[2].indexOf(q[1]); if (n && W[0].f2) { var a2 = q[2].indexOf(klank(W[0].i, W[0].fk ? W[0].f : W[0].f2)); if (a2 >= 0 && at >= 0) { p = Array.from(p); p[at] += p[a2]; p[a2] = 0; } } var b = 0, a = -1, i; for (i = 1; i < p.length; i++) if (p[i] > p[b]) b = i; for (i = 0; i < p.length; i++) if (i !== at && (a < 0 || p[i] > p[a])) a = i; return at < 0 || !n && !W[0].i ? null : { n: p[at], b: q[2][b], a: q[2][a], w: q[1] }; }); } }
   if (o) await nogeens(x, W, o, ru, enc.T / 8 * (M.tijd || 0) + t3 - t2, R); if (R) await pauze(R);
   return { hoor: h.o, hs: h.sc, o: o, f0: f0 ? toonhoogte(x) : null, ms: [t1 - t0, t2 - t1, performance.now() - t2].map(Math.round) };
 }
