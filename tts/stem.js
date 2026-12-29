@@ -120,7 +120,7 @@ var MC = new MessageChannel(), waiting = null;
 MC.port1.onmessage = function () { var w = waiting; waiting = null; if (w) w(); };
 function breathe() { return new Promise(function (r) { waiting = r; MC.port2.postMessage(0); }); }
 /* hoe sterk de toonvorm telt bij de neutrale toon en bij een derde toon aan het eind, en hoe zacht de neutrale toon is */
-var NEUT = 0.75, DRIE = 0.85, LICHT = 0.62, STEMV = '13', queue = Promise.resolve();
+var NEUT = 0.75, DRIE = 0.85, LICHT = 0.62, STEMV = '14', queue = Promise.resolve();
 var SA = null, SB = null, SC = null, SV = null, SM = null, SJ = null, PIX = {}, NST = 3, KN = ['sa', 'sb', 'sm', 'sc', 'sv'];
 var KFIN = 'a o e er ai ei ao ou an en ang eng ong i ii iii ia ie iao iu ian in iang ing iong u ua uo uai ui uan un uang v ve'.split(' '), KINI = 'b p m f d t n l g k h j q x zh ch sh r z c s y w'.split(' ');
 
@@ -137,7 +137,7 @@ async function stemInit(base) {
   post({ type: 'ready', cached: STORED === Object.keys(keep).length });
 }
 /* tekens zoals 'zh0','ong1' -> klank en toon */
-function fonen(q) {
+function fonen(q, oz) {
   var o = [[PIX['^'], 0]], pr = '';
   q.forEach(function (k) {
     if (/^[a-z]+0$/.test(k) && KINI.indexOf(k.slice(0, -1)) >= 0) { pr = k.slice(0, -1); o.push([PIX['I' + pr], -1]); return; }
@@ -146,7 +146,7 @@ function fonen(q) {
       var f = m[1], t = +m[2];
       if (f === 'i') f = /^[zcs]$/.test(pr) ? 'ii' : /^(zh|ch|sh|r)$/.test(pr) ? 'iii' : 'i';
       if (/^[jqxy]$/.test(pr) && f === 'u') f = 'v'; if (/^[jqxy]$/.test(pr) && f === 'ue') f = 've'; if (f === 'ue') f = 've';
-      if (pr === 'y' && f === 'e') f = 'ie';
+      if (pr === 'y' && f === 'e') f = 'ie'; if (oz && oz.yw) f = { you: 'iu', wo: 'uo', wei: 'ui', wang: 'uang' }[pr + f] || f;
       if (KFIN.indexOf(f) < 0) { pr = ''; return; }
       if (o[o.length - 1][1] === -1) o[o.length - 1][1] = t; o.push([PIX['F' + f], t]); pr = ''; return;
     }
@@ -283,8 +283,8 @@ function zaad(q) { var h = 2166136261; q = q.join(' '); for (var i = 0; i < q.le
 async function stemZeg(id, q, speed, o) {
   o = Object.assign({}, o); var zk = zaad(q), PO = SJ.op && SJ.op[zk.toString(36)]; if (PO) for (var pk in PO) if (o[pk] === undefined) o[pk] = PO[pk]; speed *= o.tm || 1; var DR = o.dr || DRIE, D = dobbel(zk + 7919 * (o.seed === undefined ? SJ.rec[zk.toString(36)] || 0 : o.seed) | 0); 
   /* kort rustpuntje tussen twee woorden die anders in elkaar overlopen, zoals 不冷 | 也不热 */
-  var pz = o.pz || SJ.pz && SJ.pz[zk.toString(36)] || [], KP = {}; if (pz.length) { q = q.slice(); pz.slice().sort(function (a, b) { return b - a; }).forEach(function (i) { q.splice(i, 0, ','); }); pz.slice().sort(function (a, b) { return a - b; }).forEach(function (i, n) { KP[fonen(q.slice(0, i + n)).length - 1] = 1; }); }
-  var T = ORT.Tensor, p = fonen(q), n = p.length, N = n * NST, i64 = function (k) { return new T('int64', BigInt64Array.from(p.map(function (x) { return BigInt(x[k]); })), [1, n]); };
+  var pz = o.pz || SJ.pz && SJ.pz[zk.toString(36)] || [], KP = {}; if (pz.length) { q = q.slice(); pz.slice().sort(function (a, b) { return b - a; }).forEach(function (i) { q.splice(i, 0, ','); }); pz.slice().sort(function (a, b) { return a - b; }).forEach(function (i, n) { KP[fonen(q.slice(0, i + n), o).length - 1] = 1; }); }
+  var T = ORT.Tensor, p = fonen(q, o), n = p.length, N = n * NST, i64 = function (k) { return new T('int64', BigInt64Array.from(p.map(function (x) { return BigInt(x[k]); })), [1, n]); };
   /* rustig spreken: de klinker wordt langer, de medeklinker blijft kort en scherp */
   var syl = p.filter(function (x) { return x[0] >= PIX.Fa; }).length; if (!syl) return new Float32Array(2400);
   var sp = lin(p.filter(function (x) { return x[0] >= PIX.Ib; }).length / 1.8, [1, 2, 3, 5, 12], SJ.tempo) - Math.log(speed), s1 = Math.max(-0.3, Math.min(0.7, sp)), rek = Math.exp(sp - s1), A = await SA.run({ p: i64(0), t: i64(1), sp: new T('float32', Float32Array.from([s1]), [1]) });
