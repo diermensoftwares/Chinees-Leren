@@ -1474,6 +1474,9 @@ html.poort #poort{display:grid;min-height:calc(100svh - env(safe-area-inset-top,
 #poort button[aria-busy=true]{opacity:.65}
 .acc .row{flex-wrap:wrap}.acc form{display:flex;flex-direction:column;gap:12px;margin-top:12px}.acc .pm{margin:0;color:var(--bad);font-size:.92rem}.acc .pm.goed{color:var(--ok)}
 #poort .tabs.seg{display:flex;width:100%;max-width:none;align-self:stretch;margin:0;box-sizing:border-box}#poort .tabs.seg button{flex:1 1 0;min-width:0}
+.offb{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.offb i{display:block;height:100%;width:0;border-radius:99px;background:var(--jade);transition:width .2s linear}
+#offT{min-height:2.9em}
 </style>
 
 <div class="wrap">
@@ -6148,15 +6151,39 @@ const naamOk=n=>/^[\p{L}\p{N}](?:[\p{L}\p{N} ._-]*[\p{L}\p{N}])?$/u.test(n)&&n.l
     try{const B=await fbKlaar();if(B.aan)await B.uit()}catch(e){}CLOUD=null;ACC.uit(ok);try{sessionStorage.removeItem('hsk-gast')}catch(e){}location.hash='';location.reload()};
   $('wwForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,m=f.querySelector('.pm');m.classList.remove('goed');m.textContent='';if($('wwNw').value.length<8){m.textContent='Kies een wachtwoord van minstens 8 tekens.';return}knop(f,true);try{const B=await fbKlaar();await B.klaar;await B.wachtwoord($('wwOud').value,$('wwNw').value);try{if(window.PasswordCredential)navigator.credentials.store(new PasswordCredential({id:ACC.ik.naam,name:ACC.ik.naam,password:$('wwNw').value}))}catch(x){}f.reset();f.elements.username.value=ACC.ik.naam;m.classList.add('goed');m.textContent='Je wachtwoord is gewijzigd.'}catch(x){m.textContent=/credential|wrong-password/.test(x&&x.code||'')?'Het huidige wachtwoord klopt niet.':fbFout(x)}knop(f,false)});
   $('wegForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,m=f.querySelector('.pm');m.textContent='';knop(f,true);try{const B=await fbKlaar();await B.klaar;await B.weg($('wegWw').value);CLOUD=null;clearTimeout(cloudT);ACC.uit(true);location.hash='';location.reload()}catch(x){m.textContent=/credential|wrong-password/.test(x&&x.code||'')?'Het wachtwoord klopt niet.':fbFout(x);knop(f,false)}})})();
-/* ---- zonder internet ---- */
-(()=>{const P=$('accPaneel'),d=document.createElement('div');d.className='field';d.innerHTML='<p class="small" role="status" id="offS"></p>';P.append(d);const zeg=t=>{$('offS').textContent=t};
-  if(!('serviceWorker'in navigator)||!self.caches){zeg('Deze browser kan de app niet bewaren voor gebruik zonder internet.');return}
-  let klaar=false;const kijk=async()=>{try{const r=await navigator.serviceWorker.getRegistration();klaar=!!(r&&r.active)}catch(e){}const s=TTS.st==='ready';
-    zeg(!navigator.onLine?(klaar?'Je hebt geen internet. De app werkt gewoon door.':'Je hebt geen internet.'):klaar&&s?'De app staat op dit toestel en werkt ook zonder internet.':'De app wordt op dit toestel gezet voor gebruik zonder internet. Laat hem even open staan.');if(!(klaar&&s)&&navigator.onLine)setTimeout(kijk,3000)};
-  const start=()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(kijk).catch(()=>zeg('Bewaren voor gebruik zonder internet lukte niet.'));kijk();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}};
-  if(document.readyState==='complete')setTimeout(start,1500);else addEventListener('load',()=>setTimeout(start,1500));
-  /* weer internet: voortgang alsnog naar je account */
-  addEventListener('online',()=>{kijk();if(ACC.ik)setTimeout(()=>{if(CLOUD){cloudPull();custPull()}else cloudInit()},800)});addEventListener('offline',()=>{kijk();if(ACC.ik)setSync('',false)})})();
+/* ---- zonder internet: alleen als je het zelf aanzet ---- */
+(()=>{const P=document.createElement('div');P.className='panel';P.id='offPaneel';P.innerHTML=`<div class="eyebrow">Gebruik zonder internet</div><div class="field"><p class="small" id="offT" role="status"></p><div class="offb" id="offB" role="progressbar" aria-label="Voortgang" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="row"><button type="button" id="offK"></button></div></div>`;$('accPaneel').after(P);
+  const VLAG='hsk-offline',NAAM='chinees-app-',STEM='hsk-stem-v1',T=$('offT'),B=$('offB'),K=$('offK'),kan='serviceWorker'in navigator&&!!self.caches,mb=n=>(n/1e6).toFixed(n<1e7?1:0).replace('.',',');
+  const lees=()=>{try{return localStorage.getItem(VLAG)}catch(e){return null}},zet=v=>{try{v?localStorage.setItem(VLAG,v):localStorage.removeItem(VLAG)}catch(e){}};let AF=null,stand='uit';
+  const toon=(s,t,k,p)=>{stand=s;T.textContent=t;K.textContent=k||'';K.hidden=!k;K.classList.toggle('primary',s==='uit'||s==='half');B.style.visibility=p===undefined?'hidden':'visible';if(p!==undefined){const v=Math.min(100,Math.floor(p*100));B.firstChild.style.width=v+'%';B.setAttribute('aria-valuenow',v)}};
+  const uit=()=>toon('uit','Zet de app op dit toestel, dan werkt hij ook zonder internet. Dit is ongeveer 40 MB, dus doe het liefst via wifi.','Op dit toestel zetten');
+  const aan=()=>toon('aan',navigator.onLine?'De app staat op dit toestel en werkt ook zonder internet.':'Je hebt geen internet. De app werkt gewoon door.','Van dit toestel halen');
+  const half=t=>toon('half',t,'Verder gaan');
+  async function wis(){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}catch(e){}try{for(const k of await caches.keys())if(k.startsWith(NAAM))await caches.delete(k)}catch(e){}}
+  /* een bestand ophalen en onderweg tellen; wat er al staat wordt overgeslagen, dus na een onderbreking gaat het verder */
+  async function haal(c,u,n,tel,sig){if(await c.match(u)){tel(n);return}
+    for(let i=0;;i++){let got=0;try{const r=await fetch(u,{cache:'no-cache',signal:sig});if(!r.ok)throw new Error(u+' '+r.status);const h={'content-type':r.headers.get('content-type')||'application/octet-stream'};let d;
+        if(r.body&&r.body.getReader){const R=r.body.getReader(),D=[];for(;;){const x=await R.read();if(x.done)break;D.push(x.value);const m=Math.min(x.value.length,n-got);got+=m;tel(m)}d=new Blob(D,{type:h['content-type']})}else d=await r.blob();
+        await c.put(u,new Response(d,{headers:h}));tel(n-got);return}
+      catch(e){tel(-got);if(sig.aborted||i>=2)throw e;await new Promise(z=>setTimeout(z,900*(i+1)))}}}
+  async function maak(){AF=new AbortController();const sig=AF.signal;zet('bezig');let af=0,tot=0;const teken=()=>toon('bezig',tot?`Bezig: ${mb(af)} van ${mb(tot)} MB. Je kunt de app intussen gewoon gebruiken.`:'Bezig…','Stoppen',tot?af/tot:0),tel=n=>{af+=n;teken()};teken();
+    try{const s=await(await fetch('sw.js',{cache:'no-store',signal:sig})).text(),ver=/VERSIE = '(\w+)'/.exec(s)[1],L=JSON.parse(/LIJST = (\{.*?\})[,;]/.exec(s)[1]),J=await stemLijst(),S=Object.values(J.files).flat();
+      const W=Object.entries(L).map(([u,h])=>[u,+h.split('-')[1]]);tot=W.reduce((a,x)=>a+x[1],0)+S.reduce((a,x)=>a+x.n,0);teken();
+      const c=await caches.open(NAAM+ver),q=[...W],loop=async()=>{while(q.length){const[u,n]=q.shift();await haal(c,u,n,tel,sig)}};await Promise.all([loop(),loop(),loop(),loop()]);
+      /* de stem laadt zichzelf al; daarna alleen aanvullen wat nog ontbreekt */
+      if(TTS.st==='loading'){const b=af,n=S.reduce((a,x)=>a+x.n,0);while(TTS.st==='loading'){if(sig.aborted)throw new Error('stop');af=b+TTS.prog*n;teken();await new Promise(z=>setTimeout(z,250))}af=b}
+      const cs=await caches.open(STEM),H=new Set((await cs.keys()).map(r=>r.url.split('?')[0].split('/').pop()));for(const x of S){if(H.has(x.u.split('?')[0].split('/').pop()))tel(x.n);else await haal(cs,new URL(x.u,location.href).href,x.n,tel,sig)}
+      await c.put('_lijst',new Response(JSON.stringify(L)));if(sig.aborted)throw new Error('stop');
+      const r=await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});await new Promise((z,n)=>{const w=r.installing||r.waiting||r.active;if(!w||w.state==='activated')return z();const k=setTimeout(()=>n(new Error('traag')),30000);w.addEventListener('statechange',()=>{if(w.state==='activated'){clearTimeout(k);z()}else if(w.state==='redundant'){clearTimeout(k);n(new Error('installeren'))}})});
+      zet('1');try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}aan()}
+    catch(e){if(sig.aborted){half('Gestopt. Wat al binnen is, blijft bewaard.');return}half(e&&e.name==='QuotaExceededError'?'Er is te weinig ruimte op dit toestel. Maak ruimte vrij en ga dan verder.':navigator.onLine?'Dit lukte niet helemaal. Wat al binnen is, blijft bewaard.':'Je internet viel weg. Ga verder zodra je weer verbinding hebt.')}finally{AF=null}}
+  K.onclick=async()=>{if(stand==='bezig'){if(AF)AF.abort();return}if(stand==='aan'){K.disabled=true;zet(null);await wis();K.disabled=false;uit();return}if(!AF)maak()};
+  if(!kan)toon('niet','Deze browser kan de app niet bewaren voor gebruik zonder internet.','');
+  else if(lees()==='1'){aan();navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})}
+  else if(lees()==='bezig')half('Nog niet klaar. Wat al binnen is, blijft bewaard.');
+  /* niet zelf aangezet: ook niets bewaren, en opruimen wat een eerdere versie uit zichzelf bewaarde */
+  else{uit();setTimeout(()=>{if(!lees())wis()},3000)}
+  addEventListener('online',()=>{if(stand==='aan')aan();if(ACC.ik)setTimeout(()=>{if(CLOUD){cloudPull();custPull()}else cloudInit()},800)});addEventListener('offline',()=>{if(stand==='aan')aan();if(ACC.ik)setSync('',false)})})();
 </script>
 
 
