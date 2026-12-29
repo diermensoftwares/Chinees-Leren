@@ -5684,10 +5684,10 @@ syncN();document.body.dataset.view='home';renderHome();cloudInit();
 setTimeout(()=>{const h=location.hash.slice(1);hashOn=true;window.addEventListener('hashchange',onBack);if(h&&h!=='start'){if(h!=='oefenen'){curHash=h;route(h)}}},0);
 
 /* houdt vaste knoppen boven de zichtbare onderrand, ook als het venster van de pagina hoger is dan het scherm */
-(function(){try{const el=document.createElement('div');el.setAttribute('aria-hidden','true');el.style.cssText='position:fixed;left:0;top:0;width:1px;height:100%;pointer-events:none;visibility:hidden';document.body.append(el);
+(function(){if(self===top)return;try{const el=document.createElement('div');el.setAttribute('aria-hidden','true');el.style.cssText='position:fixed;left:0;top:0;width:1px;height:100%;pointer-events:none;visibility:hidden';document.body.append(el);
   const th=[];for(let i=0;i<=200;i++)th.push(i/200);
-  new IntersectionObserver(es=>{const e=es[es.length-1];if(!e||!e.isIntersecting)return;const lift=Math.max(0,Math.round(e.boundingClientRect.bottom-e.intersectionRect.bottom));
-    document.documentElement.style.setProperty('--lift',lift+'px')},{threshold:th}).observe(el)}catch(e){}})();
+  let rol=-1e9,rw=0;addEventListener('scroll',()=>{rol=performance.now()},{capture:true,passive:true});const typt=()=>{const a=document.activeElement;return !!a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)},IO=new IntersectionObserver(es=>{const e=es[es.length-1];if(!e||!e.isIntersecting||typt())return;/* tijdens het scrollen klopt de meting niet: wachten tot alles stilstaat */if(performance.now()-rol<350){clearTimeout(rw);rw=setTimeout(nog,400);return}const lift=Math.max(0,Math.round(e.boundingClientRect.bottom-e.intersectionRect.bottom));
+    document.documentElement.style.setProperty('--lift',lift+'px')},{threshold:th}),nog=()=>setTimeout(()=>{IO.unobserve(el);IO.observe(el)},400);IO.observe(el);addEventListener('focusout',nog);addEventListener('resize',nog)}catch(e){}})();
 /* ---- karakters schrijven ---- */
 const WCH=(()=>{const m=new Map();W.forEach(w=>{const ch=[...w.hz],sy=tokens(w.py).filter(k=>!k.sp);ch.forEach((c,i)=>{if(!/[一-鿿]/.test(c))return;if(!m.has(c))m.set(c,{c,lvl:w.lvl,words:[],py:null,single:null});const e=m.get(c);if(e.words.length<4&&!e.words.includes(w))e.words.push(w);if(!e.py&&sy.length===ch.length)e.py=sy[i];if(w.hz===c&&!e.single){e.single=w;e.py=sy[0]||e.py}})});return [...m.values()]})();
 const WR={data:null,loading:null,lvl:1,i:-1,writer:null,mode:'hint',k:0,n:0,json:null,busy:false};
