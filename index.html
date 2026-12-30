@@ -3498,7 +3498,9 @@ const REC={urls:new Map()};
 /* wat al eens gemaakt is, blijft op je toestel staan: dan klinkt het ook meteen als de stem nog start */
 let CLIPN=0;
 async function clipPak(k){try{const c=self.caches&&await caches.open(CLIPC),h=c&&await c.match('clip/'+k);return h?await h.blob():null}catch(e){return null}}
-async function clipZet(k,b){try{if(!self.caches||b.size>4e5)return;const c=await caches.open(CLIPC);await c.put('clip/'+k,new Response(b,{headers:{'content-type':'audio/wav'}}));if(++CLIPN%40===1){const L=await c.keys();for(let i=0;i<L.length-1500;i++)c.delete(L[i])}}catch(e){}}
+async function clipZet(k,b){try{if(!self.caches||b.size>4e5)return;const c=await caches.open(CLIPC);await c.put('clip/'+k,new Response(b,{headers:{'content-type':'audio/wav'}}));if(++CLIPN%40===1)clipRuim()}catch(e){}}
+/* van elke tekst alleen het nieuwste geluid bewaren, en hoogstens 1500 in totaal */
+async function clipRuim(){try{const c=await caches.open(CLIPC),L=await c.keys(),G=new Map(),W=[];L.forEach(r=>{const p=r.url.split('/clip/')[1].split('-'),k=p[0]+'|'+p.slice(3).join('-');if(G.has(k))W.push(G.get(k));G.delete(k);G.set(k,r)});[...G.values()].slice(0,Math.max(0,G.size-1500)).forEach(r=>W.push(r));for(const r of W)await c.delete(r)}catch(e){}}
 /* het bewaarde geluid hoort bij de instellingen van die ene tekst: na een update blijft al het andere gewoon staan. KERN omhoog als de stem zelf verandert */
 const KERN='b';let STJ=null;const stemLijst=()=>STJ||(STJ=fetch('tts/stem4.json?v='+STEMU.split('=')[1]).then(r=>r.json()).catch(()=>{STJ=null;return null}));
 async function clipSleutel(q,v){const J=await stemLijst(),s=q.join(' ');let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h=(h>>>0).toString(36);return KERN+(/(^| )(?!er5)[a-z]+5( |$)/.test(s)?'n':'')+(/ [.!?] /.test(s)?'p':'')+fnv(s)+'-'+(J?(J.rec[h]||0)+'-'+fnv(JSON.stringify([(J.op||{})[h]||0,(J.pz||{})[h]||0])):'x'+STEMU.split('=')[1])+'-'+v}
@@ -3576,7 +3578,7 @@ async function playClip0(t,slow,toks){if(toks)TKM.set(t,toks);if(WA.ok){const q=
 function klankTeken(t){if(!String(t).startsWith('韵'))return '';const s=t.slice(1);if(SYLOWN[s]&&/^[一-鿿]$/.test(SYLOWN[s]))return SYLOWN[s];const L=[...W,...Object.values(AUTO)].filter(w=>w&&w.hz&&w.py&&w.hz.length===1),v=s.replace(/ü/g,'v');for(const n of '1423'){const w=L.find(w=>w.py===v+n);if(w)return w.hz}return ''}
 /* de stem laadt meteen na het openen; oude opnames en de grote stem gaan van het toestel af */
 setTimeout(()=>{if(useClips()){ttsStart();stemLijst()}},150);(self.requestIdleCallback||(f=>setTimeout(f,900)))(()=>{if(useClips())try{ttsG()}catch(e){}},{timeout:2500});
-setTimeout(async()=>{try{for(const k of await caches.keys())if(/^hsk-(tts|rec)-/.test(k)||k.startsWith('hsk-clips-')&&k!==CLIPC)caches.delete(k)}catch(e){}},4000);
+setTimeout(async()=>{try{for(const k of await caches.keys())if(/^hsk-(tts|rec)-/.test(k)||k.startsWith('hsk-clips-')&&k!==CLIPC)caches.delete(k);if(self.caches&&await caches.has(CLIPC))clipRuim()}catch(e){}},4000);
 function sysSpeak(t,rate,onend){if(useClips()){onend&&setTimeout(()=>onend(false),300);return}try{if(!('speechSynthesis' in window)){onend&&onend(false);return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(klankTeken(t)||String(t).replace(/^韵/,''));u.lang='zh-CN';u.rate=rate*RATE;const v=pickVoice();if(v)u.voice=v;
   if(onend){u.onend=()=>onend(true);u.onerror=()=>onend(false)}speechSynthesis.speak(u)}catch(e){onend&&onend(false)}}
 function speak(t){try{speechSynthesis.cancel()}catch(e){}
