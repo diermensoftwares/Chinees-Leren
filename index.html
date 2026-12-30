@@ -10,7 +10,7 @@ const ACC=(()=>{const K='hsk12-trainer-v1',DELEN=['','-custom','-sync','-custsyn
   function wissel(naar,mee){const van=eig();if(van===naar)return;if(mee){zet(K+'-sync',null);zet(K+'-custsync',null);zet('hsk-vak:'+naar,null)}else{const o={};DELEN.forEach(d=>{const v=lees(K+d);if(v!==null)o[d]=v});zet('hsk-vak:'+van,Object.keys(o).length?JSON.stringify(o):null);let n={};try{n=JSON.parse(lees('hsk-vak:'+naar)||'{}')||{}}catch(e){}DELEN.forEach(d=>zet(K+d,n[d]===undefined?null:n[d]))}zet('hsk-eigenaar',naar)}
   const t=ik?ik.id:'gast';if(eig()!==t)wissel(t);
   if(!ik&&!gast)document.documentElement.classList.add('poort');
-  const heeft=()=>{try{const s=JSON.parse(lees(K)||'null'),c=JSON.parse(lees(K+'-custom')||'null');return !!(s&&(Object.keys(s.c||{}).length||(s.r||[]).length||Object.keys(s.x||{}).length)||c&&((c.words||[]).length||(c.stories||[]).length))}catch(e){return false}};
+  const heeft=()=>{try{const s=JSON.parse(lees(K)||'null'),c=JSON.parse(lees(K+'-custom')||'null');return !!(s&&((s.r||[]).length||['c','x','wr','snd','sk','sp','dg','a'].some(k=>Object.keys(s[k]||{}).length))||c&&((c.words||[]).length||(c.stories||[]).length))}catch(e){return false}};
   return{ik,gast,wissel,heeft,zet,opnieuw(){location.replace(location.pathname+location.search+location.hash);location.reload()},
     in(u,mee){wissel(u.id,mee);zet('hsk-account',JSON.stringify(u));try{sessionStorage.removeItem('hsk-gast')}catch(e){}},
     uit(wis){const id=ik&&ik.id;zet('hsk-account',null);wissel('gast');if(wis&&id)zet('hsk-vak:'+id,null)}}})();
@@ -730,7 +730,7 @@ body.fresh #home .hstats{display:none}
 /* grotere tikvlakken */
 .sti::after{content:"";position:absolute;inset:-9px}
 .rgb{min-width:36px;min-height:36px}
-.sent .rgb.rgx{min-width:32px;min-height:32px}
+.sent .rgb.rgx{min-width:32px;min-height:32px}.sent .sgrp .rgb{position:relative}.sent .sgrp .rgb::after{content:"";position:absolute;inset:-6px 0}
 .speak{min-height:40px}
 .tabs.filt button,.tog{min-height:40px}
 /* hoofdstukken en zoeken blijven in beeld */
@@ -905,7 +905,7 @@ span.opc{border-style:dashed;background:transparent}
 .sheet>*{flex-shrink:0}
 .sheet:has(.shback){padding-top:58px}
 .sheet:has(.shback) .grab{position:absolute;top:10px;left:50%;margin-left:-20px}
-.sheet>.row{gap:7px;flex-wrap:nowrap}
+.sheet>.row{gap:7px;flex-wrap:wrap;justify-content:center;max-width:100%}
 .sheet>.row .speak,.sheet>.row .know{white-space:nowrap;min-width:0;padding-inline:clamp(6px,2.7vw,14px);font-size:clamp(.76rem,3.5vw,.9rem)}
 /* vorige / volgende bij nieuwe woorden */
 .introgo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(16px,env(safe-area-inset-bottom)) + var(--lift,0px));width:min(528px,calc(100vw - 32px));z-index:15;display:flex;gap:10px;background:var(--paper);box-shadow:0 0 0 14px var(--paper)}
@@ -1163,6 +1163,7 @@ span.opc,.sheet span.opc{background:transparent;border:1px dashed var(--fill2);b
   @keyframes fbup{from{transform:translateY(60%);opacity:0}}
 }
 @media (max-width:899px) and (max-height:740px){.stage.q .opts{gap:8px}}
+@media (max-width:899px) and (max-height:500px) and (orientation:landscape){#quiz .stage.q{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:center;column-gap:16px;padding-bottom:80px}.stage.q .qleft{min-height:0!important;height:200px}.stage.q .opts button{min-height:60px}}
 .finl{border-radius:var(--r2)}
 .stile{border-color:transparent;background:var(--fill)}
 /* woordenlijst */
@@ -1308,6 +1309,7 @@ button,.w,.li,summary,[role=button]{touch-action:manipulation}
 .dt{flex:1;min-width:0;display:grid;gap:1px;text-align:left}.dt b{font-size:1.08rem;font-weight:650;line-height:1.3}.dt em{font-style:normal;font-family:var(--f-han);font-weight:500;color:var(--muted);font-size:.98rem;line-height:1.35}
 .dhero .dt small{font-size:.8rem;font-weight:600;opacity:.8}.dhero .dt b{font-size:1.3rem}.dhero .dt em{color:inherit;opacity:.85}
 .dhero .go{width:44px;height:44px;border-radius:50%;background:#fff;color:#0f3126;display:grid;place-items:center;flex:none}.dhero .go .ic{margin:0;width:20px;height:20px}
+@media (max-width:350px){.dhero{gap:10px;padding:14px}.dhero .gl{width:48px;height:48px}}
 .dlist{background:var(--card);border-radius:var(--r3);box-shadow:var(--sh1);padding:4px 14px;display:grid}
 .drow{display:flex;align-items:center;gap:12px;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 0;min-height:74px;color:var(--ink);font-weight:500}.drow:last-child{border-bottom:0}
 .drow.vol .gl{background:var(--okbg);color:var(--ok)}
@@ -1354,6 +1356,7 @@ body[data-view=talk] #tabbar{display:none}body[data-view=talk]{padding-bottom:0!
 .tkr{flex-wrap:nowrap;gap:8px}.tkr button{flex:1 1 0;min-height:58px;border-radius:18px;white-space:nowrap;padding-inline:10px}
 .tkr3{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tkr3 .primary{grid-column:1/3}
 @media (max-width:384px){#tkTabs button{font-size:.79rem;gap:4px}#tkTabs i{width:17px;height:17px}.tkc{gap:6px}#tkGo{padding:0 10px;font-size:.88rem}}
+@media (max-width:350px){.tkc{grid-template-columns:auto 44px 60px 44px auto;justify-content:space-between;gap:4px}#tkGo .ic{display:none}.tkc #tkPlay{width:60px;height:60px;min-height:60px}}
 @media (min-width:900px){#tkDock{width:min(728px,calc(100% - 32px));margin:0 auto 20px;border-radius:var(--r3);padding:20px 22px;box-shadow:0 18px 50px -14px rgba(8,18,14,.34)}.chat .sent{font-size:calc(1.45rem * var(--rs,1))}.msg{padding-right:80px}.msg.me{padding-left:80px}}
 
 /* hardop lezen */
@@ -1370,8 +1373,10 @@ body.spon{overflow:hidden}
 .spt .tog[aria-pressed=true]{background:var(--pri-soft);color:var(--pri)}
 .spw>.spb{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px}
 .spb::before,.spb::after{content:"";margin:auto}
+@media (max-width:899px) and (max-height:700px){#sounds>.wrap:has(#qStop)>.topbar{display:none}#sounds #qPlay{width:56px;height:56px;min-height:56px}}
 #spk .spb>*{flex:none}
 .spl{font-family:var(--f-han);font-size:clamp(1.7rem,8.4vw,2.3rem);line-height:1.5;text-align:center;background:var(--card);border-radius:var(--r2);padding:16px 14px;box-shadow:var(--sh1)}
+@media (max-width:899px) and (max-height:500px){html #spk .spw{gap:6px;padding-block:6px}#spk .spb{gap:4px}html #spk .spl{padding:2px 14px;font-size:1.7rem}#spk .sps{min-height:0}html #spk #spM{width:52px;height:52px;min-height:52px}html #spk #spA button{min-height:44px}}
 #spk.nopy .spl rt{display:none}#spk:not(.nopy) .spl{line-height:1.95}
 .sw{display:inline-flex;gap:0;font:inherit;line-height:inherit;color:inherit;background:none;border:0;padding:0 1px;margin:0;min-height:0;border-radius:6px;box-shadow:none}
 .sc{color:var(--ink);border-bottom:3px solid transparent;transition:color .15s;padding:0 1px}
@@ -1571,7 +1576,7 @@ html.poort #poort{display:grid;min-height:calc(100svh - env(safe-area-inset-top,
       </div>
       <div class="panel">
         <div class="eyebrow">Oefenen</div>
-        <label class="field sw"><span><b>Vanzelf verder</b><small class="muted">Na een goed antwoord komt de volgende vraag vanzelf.</small></span><input type="checkbox" role="switch" id="uiAuto"></label>
+        <label class="field sw"><span><b>Vanzelf verder</b><small class="muted">Bij Woorden komt na een goed antwoord de volgende vraag vanzelf.</small></span><input type="checkbox" role="switch" id="uiAuto"></label>
       </div>
       <div class="panel">
         <div class="eyebrow">Voortgang</div>
@@ -1627,7 +1632,7 @@ html.poort #poort{display:grid;min-height:calc(100svh - env(safe-area-inset-top,
     <div class="tabs seg wseg" role="group" aria-label="Woorden"><button type="button" id="wLeer2" aria-pressed="false">Leren</button><button type="button" id="wLijst2" aria-pressed="true">Woordenlijst</button></div>
     <div class="searchbox"><input id="q" type="search" placeholder="Zoek op 水, shui of water" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Zoek in de woordenlijst"><button class="ghost" id="qClear" aria-label="Zoekopdracht wissen" hidden><svg class="ic solo" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
     <div class="tabs seg" id="tabs"><button id="tab1" aria-pressed="true">HSK 1</button><button id="tab2" aria-pressed="false">HSK 2</button><button id="tab5" aria-pressed="false">HSK 3</button><button id="tab4" aria-pressed="false">Thema's</button><button id="tab3" aria-pressed="false">Eigen</button></div>
-    <div class="tabs filt" id="filt" role="group" aria-label="Filter op status"><button data-f="" aria-pressed="true">Alle</button><button data-f="n" aria-pressed="false"><i style="--dc:transparent;--db:currentColor" aria-hidden="true"></i>Nieuw</button><button data-f="l" aria-pressed="false"><i style="--dc:var(--t2)" aria-hidden="true"></i>Aan het leren</button><button data-f="m" aria-pressed="false"><i style="--dc:var(--ok)" aria-hidden="true"></i>Gekend</button><button data-f="h" aria-pressed="false">Lastig</button></div>
+    <div class="tabs filt" id="filt" role="group" aria-label="Filter op status"><button data-f="" aria-pressed="true">Alle</button><button data-f="n" aria-pressed="false"><i style="--dc:transparent;--db:currentColor" aria-hidden="true"></i>Nieuw</button><button data-f="l" aria-pressed="false"><i style="--dc:var(--t2)" aria-hidden="true"></i>Aan het leren</button><button data-f="m" aria-pressed="false"><i style="--dc:var(--ok)" aria-hidden="true"></i>Onthouden</button><button data-f="h" aria-pressed="false">Lastig</button></div>
     <div class="row" id="cuBar" hidden><button type="button" class="primary" id="cwAdd"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg>Eigen woord toevoegen</button></div>
     <div class="row sumrow"><div class="sumt"><p class="small muted" id="listSum"></p><button type="button" class="lnk" id="allKnown">Ken je ze allemaal al?</button></div><button type="button" class="tog go" id="learnSrc" hidden></button></div>
     <p class="sr" id="allNote" aria-live="polite"></p>
@@ -2030,7 +2035,7 @@ const H2=`
 身体|shen1ti3|lichaam; gezondheid
 眼睛|yan3jing5|oog|Beide tekens hebben een oog 目 links.
 生日|sheng1ri4|verjaardag
-姓|xing4|achternaam (heten)|Vrouw 女 + geboren 生: je familienaam komt van je moeder.
+姓|xing4|achternaam (heten)|Vrouw 女 + geboren 生: heel vroeger kreeg je de familienaam van je moeder.
 得|de5|(hoe goed iets gaat); dé: krijgen; děi: moeten|Stap 彳 links. Let op: 的, 得 en 地 klinken hier alle drie als de.
 过|guo4|oversteken, doorbrengen; (achter een werkwoord, guo: ooit gedaan)|Lopen 辶 + duim 寸: een stukje verder.
 着|zhe5|(is bezig, aan de gang)|Oog 目 onderaan: het oog erop houden, bezig zijn.
@@ -2626,7 +2631,7 @@ const H3=`
 勺子|shao2zi5|lepel
 身边|shen1bian1|naast je, bij je
 身高|shen1gao1|lengte (van een persoon)
-声|sheng1|geluid|Vereenvoudigd uit 聲, met een oor 耳 onderaan.
+声|sheng1|geluid|Vereenvoudigd uit 聲. Het oude teken had onderaan een oor 耳; dat is weggelaten.
 生活|sheng1huo2|leven
 市|shi4|stad|Doek 巾 aan een stok: een marktkraam.
 试|shi4|proberen|Woorden 讠 + 式 (shì) voor de klank.
@@ -2709,7 +2714,7 @@ const H3=`
 住院|zhu4yuan4|in het ziekenhuis liggen
 子|zi5|(achtervoegsel: 椅子, 桌子)|Een kind met gespreide armen.
 总|zong3|altijd|Hart 心 onderaan: altijd in je hart.
-嘴|zui3|mond (kort)|Mond 口 links. Rechts zit een hoorn 角: een snavel.
+嘴|zui3|mond (spreektaal)|Mond 口 links. Rechtsonder zit een hoorn 角: een snavel.
 最好|zui4hao3|het beste
 最后|zui4hou4|uiteindelijk, laatste
 做客|zuo4ke4|op bezoek gaan
@@ -3193,6 +3198,8 @@ try{const r=localStorage.getItem(KEY);if(r){const p=JSON.parse(r);if(p&&typeof p
 S.v=2;
 function saveLocal(){S.u=Date.now();const t=JSON.stringify(S);try{localStorage.setItem(KEY,t)}catch(e){try{localStorage.removeItem(KEY+'-overrides');localStorage.setItem(KEY,t)}catch(x){}}}
 function save(){saveLocal();cloudPush()}
+/* een ander tabblad heeft bewaard: neem dat over, anders overschrijft dit tabblad het bij de volgende keer bewaren */
+addEventListener('storage',e=>{if(e.key==='hsk-eigenaar'){location.reload();return}if(!e.newValue||e.key!==KEY&&e.key!==KEY+'-custom')return;try{const p=JSON.parse(e.newValue);if(e.key===KEY){if(p.v!==2||typeof p.c!=='object')return;S=p}else{if(!Array.isArray(p.words)||!Array.isArray(p.stories))return;CUST=p;applyCustom()}if(!Q)rerender()}catch(x){}});
 /* tijdstip van de versie die dit apparaat en de app het laatst samen hadden: is de app verder dan dat, dan eerst samenvoegen */
 let SYNCU=0,cloudSeen=0;try{SYNCU=+localStorage.getItem(KEY+'-sync')||0}catch(e){}
 function setSyncU(u){SYNCU=u;cloudSeen=Date.now();try{localStorage.setItem(KEY+'-sync',u)}catch(e){}}
@@ -3218,7 +3225,7 @@ async function cloudWrite(){if(!CLOUD)return;if(cloudBusy){cloudAgain=true;retur
     else if(cd==='revoked'||cd==='not_granted'){setSync('Opslaan lukte niet (code: '+cd+'). Alleen bewaard in deze browser.',false);CLOUD=null}
     else{cloudFail=(cloudFail||0)+1;const msg=String((e&&e.message)||'').slice(0,120);
       if(cloudFail<=4){setTimeout(cloudPush,[2000,5000,12000,30000][cloudFail-1]);setSync('Opslaan lukte niet, nieuwe poging…',false)}
-      else setSync('Opslaan lukte niet (code: '+(cd||'onbekend')+(msg?', '+msg:'')+'). Bewaard in deze browser. Tik op Opnieuw proberen.',false)}}
+      else setSync('Opslaan lukte niet (code: '+(cd||'onbekend')+(msg?', '+msg:'')+'). Bewaard in deze browser. Tik op Opnieuw.',false)}}
   cloudBusy=false;if(cloudAgain){cloudAgain=false;cloudWrite()}}
 let cloudFail=0;
 const hasProg=()=>!!(knownCount()||(S.r||[]).length||extras().length||Object.keys(S.wr||{}).length);
@@ -3299,7 +3306,7 @@ function spLaad(u,houd){let e=spVan(u);if(e){e._t=performance.now();return e}if(
 let splM=false;
 function spMaak(){if(splM)return;splM=true;for(let k=0;k<4;k++)setTimeout(()=>{for(let i=0;i<SPLN/4;i++){const e=new Audio();e.preload='auto';e.addEventListener('error',()=>{const k=SPL.indexOf(e);if(k>=0&&e.paused)SPL.splice(k,1)});try{e.load()}catch(x){}SPL.push(e)}if(k===3)waSoon()},250+k*60)}
 const CLIPS=new Map();
-function stopAudio(){audToken++;if(WA.stop)WA.stop();try{AUD.pause()}catch(e){}try{if(TTS.playing){TTS.playing=false;ttsPump()}}catch(e){}}
+function stopAudio(){audToken++;clearTimeout(ldT);ldNote(false);if(WA.stop)WA.stop();try{AUD.pause()}catch(e){}try{if(TTS.playing){TTS.playing=false;ttsPump()}}catch(e){}}
 function unlockAudio(e){try{const h=e&&e.target.closest&&e.target.closest(WASEL),q=h&&waKey((h.matches('.li')?h.querySelector('[data-k]')||h:h).dataset),o=q&&WA.m.get(q);const n=2205,b=new ArrayBuffer(44+n*2),v=new DataView(b);const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
   w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,22050,true);v.setUint32(28,44100,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
   const u=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));spMaak();
@@ -3459,7 +3466,7 @@ const TKM=new Map();let TKN=0;
 function stemToks(t){if(TKM.has(t))return TKM.get(t);const n=STORIES.length+DIALS.length;if(n!==TKN){TKN=n;STORIES.concat(DIALS).forEach(q=>(q.lines||[]).forEach(l=>l.tk&&TKM.set(tkText(l),l.tk)))}return TKM.get(t)||null}
 let ZNQ=null;
 function stemQ(t,toks,iso){if(!ZNQ){ZNQ={};for(const k in TTS_ZTOK)ZNQ[TTS_ZTOK[k]]=k}const s=String(t).startsWith('韵')?t.slice(1):'';
-  const g=s?ttsFront(TTS_TOK,TTS_CH,{'知':s.replace(/ü/g,'v')+'1'},TTS_ZTOK)('知',null,true):ttsG()(t,toks||stemToks(t),iso===undefined?!(toks||stemToks(t))&&isWord(t):iso),q=[].concat(...g.segs).map(x=>ZNQ[x]);if(s==='er')q.splice(0,q.length,'er1');if(s&&q[q.length-1]!=='.')q.push('.');q.forEach((x,i)=>{if(q[i-1]==='sh0'&&(x==='ui2'&&/谁/.test(t)&&!/水/.test(t)||s==='shei'))q[i]='ei'+x.slice(-1);if(s&&/^ve?4$/.test(x))q[i]=x.slice(0,-1)+'1'});return q}
+  const g=s?ttsFront(TTS_TOK,TTS_CH,{'知':s.replace(/ü/g,'v')+'1'},TTS_ZTOK)('知',null,true):ttsG()(t,toks||stemToks(t),iso===undefined?!(toks||stemToks(t))&&isWord(t):iso),q=[].concat(...g.segs).map(x=>ZNQ[x]);if(s==='er')q.splice(0,q.length,'er1');if(s&&q[q.length-1]!=='.')q.push('.');q.forEach((x,i)=>{if(q[i-1]==='sh0'&&(x==='ui2'&&/谁/.test(t)&&!/水/.test(t)||s==='shei'))q[i]='ei'+x.slice(-1);if(x==='uo4'&&q[i-1]==='g0'&&/[去来看吃喝听学见用写说做买住玩到]过/.test(t)&&!/经过|难过|过来|过去|过生日/.test(t))q[i]='uo5';if(x==='ai2'&&q[i-1]==='l0'&&/[听看]起来/.test(t))q[i]='ai5';if(s&&/^ve?4$/.test(x))q[i]=x.slice(0,-1)+'1'});return q}
 function wavBlob(f0,sr){sr=sr||24000;const lead=0,f=new Float32Array(f0.length+lead);f.set(f0,lead);const n=f.length,b=new ArrayBuffer(44+n*2),v=new DataView(b);const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
   w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
   let peak=0;for(let i=0;i<n;i++){const a=Math.abs(f[i]);if(a>peak)peak=a}const g=peak>0.95?0.95/peak:1;
@@ -3540,7 +3547,7 @@ const VRD=new Set();async function waVoorraad(me){await new Promise(z=>setTimeou
   for(const k of L){if(me!==waSeq||WA.stop||document.hidden||TTS.st!=='ready')return;const s=k+'|'+RATE;if(VRD.has(s)||WA.m.has(k))continue;await recRaw(k,false);VRD.add(s);await new Promise(z=>setTimeout(z,40))}}
 function spVul(L){if(!SPL.length)return;const U=[];for(const k of L){const o=WA.m.get(k);if(o&&o.url)U.push(o.url);if(U.length>=SPLN)break}const h=new Set(U),me=waSeq;let n=0;for(const u of U){if(spBezet(u))continue;if(++n>4){setTimeout(()=>{if(me===waSeq)spVul(L)},16);return}spLaad(u,h)}}
 function waSoon(){clearTimeout(waT);waT=setTimeout(waScan,60)}
-async function playClip(t,slow,toks){let r=await playClip0(t,slow,toks);if(r==='missing'&&TTS.st!=='error'){const m=audToken;await new Promise(z=>setTimeout(z,250));if(m!==audToken)return 'stop';r=await playClip0(t,slow,toks)}return r}
+async function playClip(t,slow,toks){let r=await playClip0(t,slow,toks);if(r==='missing'&&TTS.st!=='error'){const m=audToken;await new Promise(z=>setTimeout(z,250));if(m!==audToken)return 'stop';r=await playClip0(t,slow,toks)}if(r==='missing'&&TTS.st==='error'&&useClips()){clearTimeout(ldT);ldNote(true);$('ldn').textContent='Geluid laadt niet. Controleer je internet en tik nog eens.';ldT=setTimeout(()=>ldNote(false),3500);return 'stop'}return r}
 async function playClip0(t,slow,toks){if(toks)TKM.set(t,toks);if(WA.ok){const q=waPlay(t),mk=audToken,x=await q;if(x!==null)return x;if(mk!==audToken)return 'stop'}
   const tok=++audToken;if(!AUD.paused)try{AUD.pause()}catch(e){}AUD=HOOFD;const url=WA.ok?null:await recUrl(t);if(tok!==audToken)return 'stop';
   if(!url){return 'missing'}
@@ -3604,7 +3611,7 @@ function renderHome(){homeKey=homeNu();
   $('codeBig').textContent=knownCount();drawField();
   if(!$('prefs').hidden)$('pcode').textContent=makeCode();
   const due=dueIdx(),mast=Object.keys(S.c).filter(i=>S.c[i].b>=4&&+i<NT).length;
-  {const A=streak();$('sStreak').textContent=A.streak;$('sStreakL').textContent=A.streak===1?'dag op rij':'dagen op rij';$('actLine').textContent=A.today?`Vandaag ${A.today} ${A.today===1?'antwoord':'antwoorden'} gegeven.`:A.streak>1?'Oefen vandaag om je reeks vast te houden.':'';document.body.classList.toggle('fresh',!knownCount())}$('sMastered').textContent=mast;$('sDue').textContent=due.length;
+  {const A=streak();$('sStreak').textContent=A.streak;$('sStreakL').textContent=A.streak===1?'dag op rij':'dagen op rij';$('actLine').textContent=A.today?`Vandaag ${A.today} ${A.today===1?'antwoord':'antwoorden'} gegeven.`:A.streak>1?'Oefen vandaag om je reeks vast te houden.':'';document.body.classList.toggle('fresh',!knownCount()&&!extras().length)}$('sMastered').textContent=mast;$('sDue').textContent=due.length;
   const A=$('actions');A.innerHTML='';
   const left=NT-knownCount();
   const learnBtn=document.createElement('button');
@@ -3613,7 +3620,7 @@ function renderHome(){homeKey=homeNu();
     A.append(learnBtn);if(due.length>=15){const n=document.createElement('p');n.className='note';n.textContent='Herhaal eerst: oude woorden gaan vóór nieuwe.';A.append(n)}}
   else{learnBtn.className='primary';A.append(learnBtn);const n=document.createElement('p');n.className='note';
     const next=Object.values(S.c).concat(extras().map(h=>S.x[h])).filter(c=>!c.k).map(c=>c.d).filter(d=>d>now()).sort((a,b)=>a-b)[0];
-    n.textContent=!knownCount()?'Je begint met de getallen en de basiswoorden.':(next?`Niets te herhalen. Volgende herhaling ${fmtWhen(next)}.`:'');A.append(n)}
+    n.textContent=!knownCount()&&!extras().length?'Je begint met de getallen en de basiswoorden.':(next?`Niets te herhalen. Volgende herhaling ${fmtWhen(next)}.`:'');A.append(n)}
   {const F=[...new Set(FOOD.map(w=>refOf(w.hz)))],k=F.filter(i=>cd(i)).length;$('thSub').textContent=k?`${k} van ${F.length} woorden geleerd`:'Eten, dieren, reizen en meer';
     const E=SRC.cu().list(),e=E.filter(i=>cd(i)).length;$('eiSub').textContent=E.length?`${e} van ${E.length} ${E.length===1?'woord':'woorden'} geleerd`:'Voeg woorden toe die jij nodig hebt';
     const h=hardIdx().length;$('haSub').textContent=h?`${h} ${h===1?'woord':'woorden'} om extra te oefenen`:'Woorden die je fout hebt, komen hier vanzelf';$('hardBtn').disabled=!h}
@@ -3754,13 +3761,13 @@ function renderQ(){
   if(mode==='ear'&&!ttsOK)mode='prod';
   let html='',cls='',ans;
   if(mode==='rec'){html=`<div class="qlabel">Wat betekent dit?</div>${bigHan(w)}`;ans=w.nl;opts=distract(it.i,'nl');}
-  else if(mode==='prod'){html=`<div class="qlabel">Welk karakter hoort hierbij?</div><div class="prompt-nl">${w.nl}</div>`;ans=w.hz;opts=distract(it.i,'hz');cls='hz'}
+  else if(mode==='prod'){html=`<div class="qlabel">Welk karakter hoort hierbij?</div><div class="prompt-nl">${w.nl.split(w.hz).join('～')}</div>`;ans=w.hz;opts=distract(it.i,'hz');cls='hz'}
   else if(mode==='ear'){html=`<div class="qlabel">Welk woord hoor je?</div><div class="prompt-nl"><button class="primary" data-say="${w.hz}">${ic('speaker')}Speel af</button></div>`;ans=w.hz;opts=distract(it.i,'hz',true);cls='hz';speakSoon(w)}
   else{html=`<div class="qlabel">Welke uitspraak is juist? Let op de tonen.</div>${bigHan(w,true)}<div class="meaning">${w.nl}</div>`;ans=w.py;cls='pyo'}
   st.innerHTML=`<div class="qleft">${html}</div><div class="qright"><div class="opts ${cls}" id="opts"></div><div id="goSlot"><button type="button" id="dkBtn">Weet ik niet</button></div></div><div id="fb" class="fbx"></div>`;
   const box=$('opts');
   opts.forEach((o,k)=>{const b=document.createElement('button');b.innerHTML=mode==='tone'?pyHTML(o):o;if(cls==='hz')b.lang='zh';b.dataset.v=o;b.onclick=()=>answer(b,o===ans,ans,w,it);box.append(b)});
-  $('dkBtn').onclick=()=>answer(null,false,ans,w,it);
+  const tq=performance.now();$('dkBtn').onclick=e=>{if(e.detail&&performance.now()-tq<400)return;answer(null,false,ans,w,it)};
 }
 document.addEventListener('keydown',()=>document.documentElement.setAttribute('data-kb',''),true);document.addEventListener('pointerdown',()=>document.documentElement.removeAttribute('data-kb'),true);
 let spaceEaten=false;
@@ -3820,7 +3827,7 @@ function toneOpts(w){
   for(let tries=0;tries<80&&set.size<3;tries++){
     const c=tk.map(k=>({...k}));const n=sylIdx.length>1&&Math.random()<.35?2:1;
     shuffle(sylIdx.slice()).slice(0,n).forEach(i=>{let t;do{t=1+Math.floor(Math.random()*4)}while(t===c[i].t);c[i].t=t});
-    const s=asStr(c);if(s!==correct)set.add(s);
+    const s=asStr(c),uit=asStr(tk.map((k,i)=>{const v=tk.slice(i+1).find(x=>!x.sp);return !k.sp&&k.t===3&&v&&v.t===3?{...k,t:2}:k}));if(s!==correct&&s!==uit)set.add(s);
   }
   if(set.size<3)return null;
   return shuffle([...set].concat([w.py]).map(s=>s===correct?w.py:s));
@@ -3837,7 +3844,7 @@ function answer(btn,ok,ans,w,it){actAdd();
   const t=now();
   if(Q.kind==='review'){
     if(it.first){const c=cd(it.i);if(c){if(ok){c.b=Math.min(INT.length-1,c.b+1);c.d=t+INT[c.b];if(c.f)c.f--}else{c.b=1;c.d=t+INT[1];c.f=Math.min(6,(c.f||0)+2)}c.t=t;save()}}
-  }else if(Q.kind==='hard'&&it.first){const c=cd(it.i);if(c){c.f=ok?Math.max(0,(c.f||0)-1):Math.min(6,(c.f||0)+1);c.t=t;save()}}
+  }else if(Q.kind==='hard'&&(it.first||!ok)){const c=cd(it.i);if(c){c.f=ok?Math.max(0,(c.f||0)-1):Math.max(2,Math.min(6,(c.f||0)+1));c.t=t;save()}}
   if(ok){Q.done++}else{Q.wrong++;(Q.bad=Q.bad||new Set()).add(it.i);Q.items.splice(Math.min(Q.items.length,Q.qpos+3),0,{i:it.i,m:it.m==='ear'?'prod':it.m,first:false});Q.total++}
   $('fb').innerHTML=`<div class="fbc ${ok?'ok':'no'}"><div class="verdict ${ok?'ok':'no'}">${ok?'Goed!':btn?'Niet goed. Het juiste antwoord:':'Het juiste antwoord:'}</div><div class="fbr"><span class="h" lang="zh">${hzHTML(w)}</span><span class="d">${pyHTML(w.py)}<span>${w.nl}</span></span>${canSpeak?`<button type="button" class="iconbtn" data-say="${w.hz}" aria-label="Luister nog eens">${ic('speaker','solo')}</button>`:''}</div>${ok?'':w.hint?`<div class="small"><b>Geheugensteun</b> · ${w.hint}</div>`:opbTxt(w)}</div>`;$('goSlot').innerHTML='<button class="primary" id="goBtn" style="width:100%">Verder</button>';
   speak(w.hz);
@@ -3865,12 +3872,13 @@ $('quitBtn').onclick=()=>{if(Q&&Q.kind==='learn'&&Q.phase!=='intro'&&Q.qpos<Q.it
 /* ---------- lijst ---------- */
 let listLvl=1,listF='';
 
-const normQ=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[\s'’\-]/g,'');
-function wordMatch(w,q){if(w.hz.includes(q))return true;const py=normQ(w.py);if(py.includes(q)||q.replace(/[1-5]/g,'')&&py.replace(/[1-5]/g,'').includes(q.replace(/[1-5]/g,'')))return true;return normQ(w.nl).includes(q)}
+const normQ=t=>t.normalize('NFD').replace(/u\u0308/gi,'v').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[\s'’\-]/g,'');
+const pyQ=(w,q)=>{const p=normQ(w.py);return q.includes('v')?p:p.replace(/v/g,'u')};
+function wordMatch(w,q){if(w.hz.includes(q))return true;const py=pyQ(w,q);if(py.includes(q)||q.replace(/[1-5]/g,'')&&py.replace(/[1-5]/g,'').includes(q.replace(/[1-5]/g,'')))return true;return normQ(w.nl).includes(q)}
 document.addEventListener('click',e=>{const t=e.target.closest('.thm [data-th]');if(!t)return;themeSel=t.dataset.th;try{localStorage.setItem(KEY+'-theme',themeSel)}catch(x){}renderList();const n=$('listBody').querySelector('.thm [aria-pressed="true"]');if(n)n.focus({preventScroll:true})});
 document.addEventListener('click',e=>{const b=e.target.closest('#filt [data-f]');if(!b)return;listF=b.dataset.f;renderList()});
 /* 0 = precies dit woord, 1 = zelfde pinyin, 2 = woord uit de vertaling, 3 = begin van een woord, 4 = ergens in het woord */
-function rank(w,q,raw){if(w.hz===raw)return 0;const a=w.nl.split(/[;,(]/).map(normQ),py=normQ(w.py);if(a.includes(q))return 0;if(py===q||py.replace(/[1-5]/g,'')===q)return 1;const ws=w.nl.split(/[\s;,()\/]+/).map(normQ);return ws.includes(q)?2:ws.some(x=>x.startsWith(q))?3:4}
+function rank(w,q,raw){if(w.hz===raw)return 0;const a=w.nl.split(/[;,(]/).map(normQ),py=pyQ(w,q);if(a.includes(q))return 0;if(py===q||py.replace(/[1-5]/g,'')===q)return 1;const ws=w.nl.split(/[\s;,()\/]+/).map(normQ);return ws.includes(q)?2:ws.some(x=>x.startsWith(q))?3:4}
 function listOrder(q,raw){if(!q)return W.map((w,i)=>i).filter(i=>W[i].lvl===listLvl);return W.map((w,i)=>[wordMatch(w,q)?rank(w,q,raw):9,i]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[1])}
 let lijstRest=null,lijstT=0;
 function lijstAf(){clearTimeout(lijstT);while(lijstRest)lijstRest(200)}
@@ -3887,17 +3895,17 @@ function renderList(){allPending=false;clearTimeout(window._ap);
   $('tab1').setAttribute('aria-pressed',listLvl===1);$('tab2').setAttribute('aria-pressed',listLvl===2);$('tab5').setAttribute('aria-pressed',listLvl===3);$('tab3').setAttribute('aria-pressed',listLvl===5);$('tab4').setAttribute('aria-pressed',listLvl===4);const cust=listLvl===5&&!q;$('cuBar').hidden=!cust;
   $('listHint').hidden=!!q||listLvl===5||UIP.lh===0;const body=$('listBody');body.textContent='';let shown=0;const rij=[];
   $('filt').hidden=!!q||listLvl>=4;[...$('filt').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===listF));
-  listOrder(q,qraw).forEach(i=>{const w=W[i];if(!q&&listF&&(listF==='h'?!isHard(i):status(i)!==listF))return;shown++;rij.push(naar=>maak(i,w,naar))});
+  listOrder(q,qraw).forEach(i=>{const w=W[i];if(!q&&listF&&(listF==='h'?!isHard(i):status(i)!==listF))return;shown++;rij.push(naar=>maak(i,w,naar));if(q)rij[rij.length-1].r=rank(w,q,qraw)});
   const maak=(i,w,naar)=>{const s=status(i),r=document.createElement('div');r.className='li';r.tabIndex=0;r.setAttribute('role','button');r.dataset.i=i;
     r.innerHTML=`<div class="h">${hzHTML(w)}</div><div class="d"><div>${pyHTML(w.py)}${q?` <span class="chip h${w.lvl}">HSK ${w.lvl}</span>`:''}</div><div>${w.nl}</div></div>`;
     const kb=document.createElement('button');kb.dataset.k=w.hz;knowBtn(kb,w,s);
     kb.onclick=e=>{e.stopPropagation();toggleKnown(i,kb)};const bx=document.createElement('div');bx.className='libtn';bx.append(kb);r.append(bx);
     rowOpen(r,w);naar.append(r)};
   let at=0;const deel=n=>{const f=document.createDocumentFragment();for(const e=Math.min(rij.length,at+n);at<e;at++)rij[at](f);body.append(f);lijstRest=at<rij.length?deel:null};
-  if(q)shown+=custRows(q,body,rij)+foodRows(q,body,rij);deel(innerWidth>700?32:16);if(lijstRest)lijstT=setTimeout(lijstVul,40);
+  if(q){shown+=custRows(q,body,rij)+foodRows(q,body,rij);rij.sort((a,b)=>a.r-b.r)}deel(innerWidth>700?32:16);if(lijstRest)lijstT=setTimeout(lijstVul,40);
   if(!q)shown+=custRows(q,body)+foodRows(q,body);
   if(q)$('listSum').textContent=shown?`${shown} ${shown===1?'resultaat':'resultaten'} voor “${qraw}”`:`Niets gevonden voor “${qraw}”. Probeer pinyin zonder toon of een Nederlands woord.`;
-  if(!q&&listF&&!shown){const d=document.createElement('div');d.className='cuhint small muted';d.textContent={n:'Geen nieuwe woorden meer in dit niveau.',l:'Je leert nu geen woorden uit dit niveau.',m:'Nog geen woorden goed onthouden in dit niveau.',h:'Geen lastige woorden. Woorden die je fout hebt, komen hier vanzelf te staan.'}[listF];body.append(d)}
+  if(!q&&listF&&listLvl<4&&!shown){const d=document.createElement('div');d.className='cuhint small muted';d.textContent={n:'Geen nieuwe woorden meer in dit niveau.',l:'Je leert nu geen woorden uit dit niveau.',m:'Nog geen woorden goed onthouden in dit niveau.',h:'Geen lastige woorden. Woorden die je fout hebt, komen hier vanzelf te staan.'}[listF];body.append(d)}
   sumAll();
 }
 /* woorden van het gekozen tabblad */
@@ -3912,8 +3920,8 @@ function rowOpen(r,w){const go=()=>{speak(w.hz);openSheet(lookup(w.hz),r)};r.onc
 function listSync(ref){const w=WD(ref);if(!w)return;document.querySelectorAll('#listBody [data-k]').forEach(b=>{if(b.dataset.k===w.hz)knowBtn(b,w,status(ref))});sumAll()}
 function knowBtn(b,w,s){b.className='know '+s;b.setAttribute('aria-pressed',s==='m');b.setAttribute('aria-label',`${w.hz}: ${s==='m'?'gemarkeerd als bekend, tik om te wissen':'markeer als bekend'}`);
   b.title=s==='m'?'Ken ik':s==='l'?'Aan het leren':'Nieuw';b.innerHTML=`<span class="ks">${ic('check')}</span>`}
-function markKnown(i,due){const c=cd(i);setCd(i,{b:4,d:due,k:1,prev:c?{b:c.b,d:c.d}:null})}
-function unmark(i){const c=cd(i);if(!c)return;if(c.prev)setCd(i,c.prev);else if(!c.k)setCd(i,{b:1,d:now()+INT[1]});else setCd(i,null)}
+function markKnown(i,due){const c=cd(i);if(c&&c.was&&c.was.u===c.d){const {u,...o}=c.was;setCd(i,o);return}setCd(i,{b:4,d:due,k:1,prev:c?{b:c.b,d:c.d}:null})}
+function unmark(i){const c=cd(i);if(!c)return;if(c.prev)setCd(i,c.prev);else if(!c.k){const d=now()+INT[1];setCd(i,{b:1,d,was:{b:c.b,d:c.d,f:c.f||0,u:d}})}else setCd(i,null)}
 function toggleKnown(i,btn){
   if(status(i)==='m')unmark(i);else markKnown(i,now()+INT[4]);
   syncN();save();const s=status(i);listSync(i);void btn.offsetWidth;btn.classList.add('flip');if(s==='m')speak(WD(i).hz)
@@ -3930,7 +3938,7 @@ $('allKnown').onclick=()=>{const all=W.map((w,i)=>i).filter(i=>W[i].lvl===listLv
   if(off)lv.forEach(unmark);else lv.forEach((i,k)=>markKnown(i,t+INT[4]+(k%10)*D));
   syncN();save();const yy=scrollY;renderList();lijstTot(yy);
   [...$('listBody').querySelectorAll('.know')].forEach((b,k)=>{b.style.animationDelay=Math.min(k*12,600)+'ms';b.classList.add('flip')});
-  $('allNote').textContent=off?`${lv.length} woorden uitgezet.`:`${lv.length} woorden op bekend gezet. De trainer slaat ze over.`};
+  $('allNote').textContent=off?(lv.length===1?'1 woord staat weer op nieuw.':`${lv.length} woorden staan weer op nieuw.`):(lv.length===1?'1 woord op bekend gezet. De trainer slaat het over.':`${lv.length} woorden op bekend gezet. De trainer slaat ze over.`)};
 $('listBtn').onclick=()=>{renderList();show('list')};
 const themaKnop=()=>[...$('themaKeus').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.wg===THEMA.get()));
 $('themaKeus').onclick=e=>{const b=e.target.closest('[data-wg]');if(b){THEMA.kies(b.dataset.wg);themaKnop()}};themaKnop();
@@ -3999,7 +4007,7 @@ const EXS_TXT=`你好 ， 你 叫 什么 名字 ？|Hallo, hoe heet je?
 你 听见 了 吗 ？ 外边 在 下雨 。|Hoor je dat? Buiten regent het.
 太 晚 了 ， 我 要 回 家 。|Het is te laat, ik wil naar huis.
 我 六 点 下班 ， 七 点 吃 晚饭 。|Ik ben om zes uur klaar met werken en eet om zeven uur.
-下课 后 我们 去 打 球 。|Na de les gaan we een balspel doen.
+下课 后 我们 去 打 球 。|Na de les gaan we een potje ballen.
 小朋友 ， 你 几 岁 了 ？|Hoe oud ben jij, kleintje?
 我 妹妹 是 小学生 ， 她 在 上 小学 。|Mijn zusje is basisscholier, ze zit op de basisschool.
 星期日 我 不 上班 。|Op zondag werk ik niet.
@@ -4043,7 +4051,7 @@ const EXS_TXT=`你好 ， 你 叫 什么 名字 ？|Hallo, hoe heet je?
 请 帮 我 拿 一下 包 。|Hou mijn tas even vast, alsjeblieft.
 他 每 天 晚上 上网 。|Hij zit elke avond op internet.
 这 张 床 很 舒服 。|Dit bed ligt lekker.
-这个 车 十 万 块 。|Deze auto kost honderdduizend yuan.
+这 辆 车 十 万 块 。|Deze auto kost honderdduizend yuan.
 请问 ， 洗手间 在 哪儿 ？|Pardon, waar is het toilet?
 我们 休息 一会儿 吧 。|Laten we even uitrusten.
 别 站 在 门口 。|Ga niet in de deuropening staan.
@@ -4367,7 +4375,7 @@ const EXS_TXT=`你好 ， 你 叫 什么 名字 ？|Hallo, hoe heet je?
 前天 下 大 雨 了 。|Eergisteren regende het hard.
 今天 我 请客 ！|Vandaag trakteer ik!
 秋天 天气 很 舒服 。|In de herfst is het weer aangenaam.
-球场 上 有 人 在 打 网球 。|Er is iemand aan het tennissen op het sportveld.
+球场 上 有 人 在 打 网球 。|Er is iemand aan het tennissen op de baan.
 你 还 认得 我 吗 ？|Herken je me nog?
 他 在 扫 房间 。|Hij is de kamer aan het vegen.
 小 猫 在 沙发 上 睡觉 。|Het katje slaapt op de bank.
@@ -4441,7 +4449,8 @@ const EXS_TXT=`你好 ， 你 叫 什么 名字 ？|Hallo, hoe heet je?
 你 最好 早 一点儿 睡觉 。|Je kunt het beste wat eerder gaan slapen.
 他 最后 一 个 到 。|Hij kwam als laatste aan.
 星期天 我们 去 朋友 家 做客 。|Zondag gaan we bij vrienden op bezoek.`;
-const EXTRA={'丽丽':{hz:'丽丽',py:'Li4 li5',nl:'Lili (een meisjesnaam)',hint:'丽 betekent mooi, zoals in 美丽.',name:true},
+const EXTRA={'听起来':{hz:'听起来',py:'ting1 qi3 lai5',nl:'klinken (als)',hint:'听 horen + 起来: zo te horen.'},
+  '丽丽':{hz:'丽丽',py:'Li4 li5',nl:'Lili (een meisjesnaam)',hint:'丽 betekent mooi, zoals in 美丽.',name:true},
   '马克':{hz:'马克',py:'Ma3 ke4',nl:'Mark (een naam)',hint:'Twee tekens die klinken als Mark.',name:true},
   '上海':{hz:'上海',py:'Shang4 hai3',nl:'Shanghai (een grote stad)',hint:'Letterlijk: op 上 zee 海.',name:true},
   '北京':{hz:'北京',py:'Bei3 jing1',nl:'Beijing (de hoofdstad)',hint:'Letterlijk: noordelijke 北 hoofdstad 京.',name:true},
@@ -4452,7 +4461,7 @@ const EXTRA={'丽丽':{hz:'丽丽',py:'Li4 li5',nl:'Lili (een meisjesnaam)',hint
 const STORIES=[
 {lvl:1,t:"我 的 家",nl:"Mijn familie",s:`
 我 叫 小明 。|Ik heet Xiaoming.
-我 是 中国 人 ， 今年 十 岁 。|Ik ben Chinees en dit jaar word ik tien.
+我 是 中国 人 ， 今年 十 岁 。|Ik ben Chinees en ik ben tien jaar.
 我 家 有 四 个 人 ： 爸爸 、 妈妈 、 姐姐 和 我 。|We zijn thuis met z'n vieren: papa, mama, mijn zus en ik.
 我 爸爸 是 医生 ， 他 在 医院 工作 。|Mijn vader is dokter, hij werkt in het ziekenhuis.
 我 妈妈 是 老师 ， 她 很 喜欢 她 的 学生 。|Mijn moeder is lerares, ze houdt erg van haar leerlingen.
@@ -4475,17 +4484,17 @@ const STORIES=[
 下午 ， 我 和 同学 在 学校 看 电影 。|'s Middags kijk ik met klasgenoten een film op school.
 电影 很 好看 ， 我 很 高兴 。|De film is heel leuk, ik ben blij.`},
 {lvl:1,t:"买 东西",nl:"Boodschappen doen",s:`
-星期 六 上午 ， 我 去 超市 买 东西 。|Zaterdagochtend ga ik naar de supermarkt om boodschappen te doen.
+星期六 上午 ， 我 去 超市 买 东西 。|Zaterdagochtend ga ik naar de supermarkt om boodschappen te doen.
 我 想 买 一些 水果 。|Ik wil wat fruit kopen.
 “ 苹果 多少 钱 一 个 ？ ” “ 两 块 。 ”|"Hoeveel kost een appel?" "Twee yuan."
 “ 好 ， 我 买 六 个 。 ”|"Goed, ik koop er zes."
-我 还 买 了 牛奶 、 鸡蛋 和 面包 。|Ik koop ook melk, eieren en brood.
+我 还 买 了 牛奶 、 鸡蛋 和 面包 。|Ik heb ook melk, eieren en brood gekocht.
 东西 不 贵 ， 很 便宜 。|De boodschappen zijn niet duur, heel goedkoop.`},
 {lvl:1,t:"我 的 一 天",nl:"Mijn dag",s:`
 我 早上 七 点 起床 。|Ik sta 's ochtends om zeven uur op.
 我 吃 早饭 ， 喝 牛奶 。|Ik eet ontbijt en drink melk.
 八 点 我 上班 ， 我 在 一 家 公司 工作 。|Om acht uur ga ik naar mijn werk, ik werk bij een bedrijf.
-中午 我 和 朋友 吃 午饭 。|'s Middags lunch ik met een vriend.
+中午 我 和 朋友 吃 午饭 。|Tussen de middag lunch ik met een vriend.
 下午 工作 很 忙 。|'s Middags is het werk heel druk.
 晚上 我 回 家 做饭 ， 看 电视 。|'s Avonds ga ik naar huis, kook ik en kijk ik tv.
 十 一 点 我 睡觉 。|Om elf uur ga ik slapen.`},
@@ -4527,14 +4536,14 @@ const STORIES=[
 我 坐 地铁 去 机场 ， 路上 人 不 多 。|Ik ging met de metro naar het vliegveld, onderweg waren er niet veel mensen.
 机场 离 我 家 很 远 ， 坐 地铁 要 一 个 小时 。|Het vliegveld is ver van mijn huis, met de metro duurt het een uur.
 到 了 机场 ， 我 已经 有点儿 累 了 。|Toen ik op het vliegveld aankwam, was ik al een beetje moe.
-但是 坐 上 飞机 ， 我 就 很 快乐 。|Maar toen ik in het vliegtuig zat, was ik heel blij.`},
+但是 坐 上 飞机 以后 ， 我 就 很 高兴 了 。|Maar toen ik in het vliegtuig zat, was ik heel blij.`},
 {lvl:2,t:"运动",nl:"Sport",s:`
 我 很 喜欢 运动 。|Ik sport heel graag.
-每 天 早上 ， 我 跑步 半 个 小时 。|Elke ochtend loop ik een half uur hard.
-星期 六 我 和 同学 一起 踢 足球 。|Op zaterdag voetbal ik samen met klasgenoten.
+每 天 早上 ， 我 跑步 跑 半 个 小时 。|Elke ochtend loop ik een half uur hard.
+星期六 我 和 同学 一起 踢 足球 。|Op zaterdag voetbal ik samen met klasgenoten.
 我 弟弟 喜欢 打 篮球 ， 他 个子 很 高 。|Mijn broertje speelt graag basketbal, hij is heel lang.
 我 妹妹 不 喜欢 跑步 ， 她 喜欢 游泳 和 跳舞 。|Mijn zusje houdt niet van hardlopen, ze zwemt en danst liever.
-运动 完 了 ， 我们 都 很 累 ， 但是 身体 很 好 。|Na het sporten zijn we allemaal moe, maar het is goed voor ons lichaam.`},
+运动 完 了 ， 我们 都 很 累 ， 但是 运动 对 身体 很 好 。|Na het sporten zijn we allemaal moe, maar sporten is goed voor ons lichaam.`},
 {lvl:2,t:"去 医院 的 路",nl:"De weg naar het ziekenhuis",s:`
 我 想 去 医院 ， 但是 我 不 知道 怎么 走 。|Ik wil naar het ziekenhuis, maar ik weet niet hoe ik moet lopen.
 我 问 一 个 小孩儿 ： “ 请问 ， 医院 在 哪儿 ？ ”|Ik vraag het aan een kind: "Mag ik iets vragen, waar is het ziekenhuis?"
@@ -4554,15 +4563,15 @@ const STORIES=[
 我 已经 准备 了 一 个 星期 。|Ik bereid me al een week voor.
 但是 有 一些 题 我 还 不 懂 。|Maar sommige vragen begrijp ik nog niet.
 我 给 同学 打电话 ， 让 她 告诉 我 这些 题 的 意思 。|Ik bel een klasgenoot en vraag haar me uit te leggen wat die vragen betekenen.
-她 给 我 说 了 半 个 小时 ， 现在 我 都 懂 了 。|Ze legt het een half uur aan me uit, nu begrijp ik alles.
-第 二 天 的 考试 ， 我 都 会 做 ！|Het examen van de volgende dag kan ik helemaal maken!`},
+她 给 我 讲 了 半 个 小时 ， 现在 我 都 懂 了 。|Ze legt het een half uur aan me uit, nu begrijp ik alles.
+明天 的 考试 ， 我 一定 都 会 做 ！|Het examen van morgen kan ik vast helemaal maken!`},
 {lvl:2,t:"天气",nl:"Het weer",s:`
 昨天 是 晴 天 ， 很 热 。|Gisteren was het zonnig en heel warm.
 今天 是 阴 天 ， 有点儿 冷 。|Vandaag is het bewolkt en een beetje koud.
 妈妈 说 ： “ 出门 的 时候 ， 别 忘 了 多 穿 衣服 ！ ”|Mama zegt: "Vergeet niet extra kleren aan te trekken als je de deur uitgaat!"
-下午 下雨 了 ， 雨 很 大 。|'s Middags begint het te regenen, het regent hard.
-我 在 教室 里 等 了 一 个 小时 。|Ik wacht een uur in het klaslokaal.
-晚上 雨 小 了 ， 我 就 回 家 了 。|'s Avonds regent het minder en ga ik naar huis.`},
+下午 下雨 了 ， 雨 很 大 。|'s Middags begon het te regenen, het regende hard.
+我 在 教室 里 等 了 一 个 小时 。|Ik heb een uur in het klaslokaal gewacht.
+晚上 雨 小 了 ， 我 就 回 家 了 。|'s Avonds regende het minder en ging ik naar huis.`},
 {lvl:2,t:"我 的 爱好",nl:"Mijn hobby",s:`
 我 的 爱好 是 画 画 。|Mijn hobby is tekenen.
 我 从小 就 喜欢 画 画 ， 每 天 都 画 。|Van kleins af aan teken ik graag, ik teken elke dag.
@@ -4611,7 +4620,7 @@ const STORIES=[
 我 认为 学习 语言 最 重要 的 是 坚持 。|Ik vind dat volhouden het belangrijkste is bij het leren van een taal.
 如果 你 也 想 学 中文 ， 一定 不要 害怕 说 错 。|Als jij ook Chinees wilt leren, wees dan vooral niet bang om fouten te maken.`},
 {lvl:3,t:"小 狗 不见 了",nl:"Het hondje is weg",s:`
-我 的 小 狗 很 可爱 ， 我 每 天 都 带 它 出去 走路 。|Mijn hondje is heel lief, ik ga elke dag met hem wandelen.
+我 的 小 狗 很 可爱 ， 我 每 天 都 带 它 出去 玩儿 。|Mijn hondje is heel lief, ik neem hem elke dag mee naar buiten om te spelen.
 有 一 天 ， 我 打开 门 ， 它 突然 跑 出去 了 。|Op een dag deed ik de deur open en rende hij ineens naar buiten.
 我 到处 找 它 ， 可是 找 不 到 。|Ik zocht hem overal, maar kon hem niet vinden.
 我 很 难过 ， 也 很 着急 。|Ik was heel verdrietig en ook erg ongerust.
@@ -4641,16 +4650,16 @@ const DIALS=[{"lvl":1,"t":"认识 新 朋友","nl":"Kennismaken","a":"Lili","b":
 {"lvl":1,"t":"你 做 什么 工作","nl":"Wat je doet","a":"Lili","b":"Jij","d":"Je vertelt Lili over je werk.","g":"工","v":["老师","医生","经理","司机","学校","医院","商店"],"s":"A你 是 学生 吗 ？|Ben je student?\nB不 是 ， 我 工作 了 。|Nee, ik werk.\nA你 做 什么 工作 ？|Wat voor werk doe je?\nB我 在 一 个 公司 上班 。|Ik werk bij een bedrijf.\nA你 工作 忙 吗 ？|Heb je het druk op je werk?\nB有点儿 忙 。 星期六 和 星期天 我 休息 。|Een beetje. Op zaterdag en zondag ben ik vrij.\nA你 喜欢 你 的 工作 吗 ？|Vind je je werk leuk?\nB很 喜欢 。 你 呢 ？ 你 想 做 什么 工作 ？|Heel leuk. En jij? Wat voor werk wil jij doen?\nA我 想 做 老师 。|Ik wil lerares worden."},
 {"lvl":1,"t":"我 的 家人","nl":"Over je familie","a":"Lili","b":"Jij","d":"Jullie vertellen elkaar over je familie.","g":"家","v":["哥哥","姐姐","弟弟","妹妹","儿子","女儿","丈夫","妻子"],"s":"A你 有 兄弟姐妹 吗 ？|Heb je broers of zussen?\nB有 ， 我 有 一 个 姐姐 和 一 个 弟弟 。 你 呢 ？|Ja, ik heb een oudere zus en een jongere broer. En jij?\nA我 没有 。 我们 家 有 三 个 人 。|Ik niet. Wij zijn thuis met z'n drieën.\nB你 爸爸 妈妈 住 在 中国 吗 ？|Wonen je vader en moeder in China?\nA对 ， 他们 住 在 上海 。 我 很 想 他们 。|Ja, ze wonen in Shanghai. Ik mis ze erg.\nB你 什么 时候 回 中国 看 他们 ？|Wanneer ga je ze in China opzoeken?\nA明年 。 你 的 家人 也 在 荷兰 吗 ？|Volgend jaar. Woont jouw familie ook in Nederland?\nB对 ， 这个 星期天 我 去 看 他们 。|Ja, deze zondag ga ik naar ze toe."},
 {"lvl":1,"t":"你 喜欢 什么","nl":"Wat je leuk vindt","a":"Lili","b":"Jij","d":"Lili belt op je vrije dag.","g":"歌","v":["书","电视","电影","饺子","面条儿","米饭","水果"],"s":"A你 今天 休息 吗 ？|Ben je vandaag vrij?\nB对 ， 我 在 家 听 歌 。|Ja, ik zit thuis naar liedjes te luisteren.\nA你 喜欢 听 中文 歌 吗 ？|Luister je graag naar Chinese liedjes?\nB喜欢 ， 很 好听 。 我 也 喜欢 看 中国 电影 。|Ja, ze zijn mooi. Ik kijk ook graag Chinese films.\nA真 的 吗 ？ 你 喜欢 吃 中国 菜 吗 ？|Echt? Hou je van Chinees eten?\nB非常 喜欢 ！ 我 会 做 饺子 。|Heel erg! Ik kan dumplings maken.\nA太 好 了 ！ 我 也 想 吃 你 做 的 饺子 。|Geweldig! Ik wil jouw dumplings ook proeven.\nB好 ， 你 来 我 家 吃 吧 ！|Goed, kom maar bij mij eten!"},
-{"lvl":2,"t":"你 为什么 学 汉语","nl":"Waarom je Chinees leert","a":"Lili","b":"Jij","d":"Lili is benieuwd waarom je Chinees leert.","g":"汉","v":["旅游","工作","朋友","文化","历史","音乐"],"s":"A你 为什么 学 汉语 ？|Waarom leer je Chinees?\nB因为 我 觉得 汉字 很 有意思 。|Omdat ik Chinese karakters heel interessant vind.\nA你 学 了 多 长 时间 了 ？|Hoelang leer je het al?\nB我 学 了 半 年 ， 每 天 学 一会儿 。|Een half jaar, ik leer elke dag een tijdje.\nA你 是 怎么 学 的 ？|Hoe leer je het?\nB我 在 手机 上 学 ， 也 跟 你 说 汉语 。|Ik leer op mijn telefoon en praat Chinees met jou.\nA你 说 得 很 好 ！|Je spreekt het goed!\nB谢谢 ， 但是 我 说 得 太 慢 了 。|Dank je, maar ik praat te langzaam.\nA没关系 ， 我 都 听 懂 了 。|Geeft niet, ik heb alles verstaan."},
+{"lvl":2,"t":"你 为什么 学 汉语","nl":"Waarom je Chinees leert","a":"Lili","b":"Jij","d":"Lili is benieuwd waarom je Chinees leert.","g":"汉","v":["旅游","工作","朋友","文化","历史","音乐"],"s":"A你 为什么 学 汉语 ？|Waarom leer je Chinees?\nB因为 我 觉得 汉字 很 有意思 。|Omdat ik Chinese karakters heel interessant vind.\nA你 学 了 多 长 时间 了 ？|Hoelang leer je het al?\nB我 学 了 半 年 了 ， 每 天 学 一会儿 。|Al een half jaar, ik leer elke dag een tijdje.\nA你 是 怎么 学 的 ？|Hoe leer je het?\nB我 在 手机 上 学 ， 也 跟 你 说 汉语 。|Ik leer op mijn telefoon en praat Chinees met jou.\nA你 说 得 很 好 ！|Je spreekt het goed!\nB谢谢 ， 但是 我 说 得 太 慢 了 。|Dank je, maar ik praat te langzaam.\nA没关系 ， 我 都 听 懂 了 。|Geeft niet, ik heb alles verstaan."},
 {"lvl":2,"t":"请 说 慢 一点儿","nl":"Als je iets niet verstaat","a":"Lili","b":"Jij","d":"Lili praat snel en je verstaat haar niet meteen.","g":"慢","v":["问题","意思","句子","声音","简单","难"],"s":"A你 今天 过 得 怎么样 ？|Hoe was je dag vandaag?\nB不好意思 ， 我 听 不 懂 。 请 再 说 一 次 。|Sorry, ik versta het niet. Wil je het nog eens zeggen?\nA我 问 你 ， 你 今天 过 得 怎么样 ？|Ik vroeg hoe je dag vandaag was.\nB请 说 慢 一点儿 ， 好 吗 ？|Kun je wat langzamer praten?\nA好 的 。 你 今天 好 不 好 ？|Goed. Gaat het vandaag goed met je?\nB啊 ， 我 懂 了 ！ 我 今天 很 好 。|Ah, nu snap ik het! Het gaat vandaag goed.\nA“ 过 得 怎么样 ” 就 是 问 你 好 不 好 。|\"Guò de zěnmeyàng\" is gewoon vragen of het goed met je gaat.\nB这个 字 怎么 写 ？|Hoe schrijf je dit karakter?\nA我 写 给 你 看 。|Ik laat het je zien.\nB谢谢 你 帮 我 ！|Bedankt dat je me helpt!"},
-{"lvl":2,"t":"你 有 什么 爱好","nl":"Je hobby's","a":"Lili","b":"Jij","d":"Je praat met Lili over vrije tijd.","g":"玩","v":["跑步","游泳","跳舞","篮球","足球","旅游","唱"],"s":"A你 有 什么 爱好 ？|Wat zijn je hobby's?\nB我 喜欢 跑步 和 游泳 。 你 呢 ？|Ik hou van hardlopen en zwemmen. En jij?\nA我 不 喜欢 运动 ， 我 喜欢 画 画 。|Ik hou niet van sport, ik teken graag.\nB真 的 吗 ？ 你 画 了 多 长 时间 了 ？|Echt? Hoe lang teken je al?\nA我 从小 就 开始 画 了 。|Ik teken al sinds ik klein was.\nB星期天 我们 一起 去 游泳 吧 ！|Laten we zondag samen gaan zwemmen!\nA但是 我 游 得 很 慢 。|Maar ik zwem heel langzaam.\nB没关系 ， 我 可以 教 你 。|Geeft niet, ik kan het je leren.\nA太 好 了 ， 那 星期天 见 ！|Geweldig, tot zondag dan!"},
+{"lvl":2,"t":"你 有 什么 爱好","nl":"Je hobby's","a":"Lili","b":"Jij","d":"Je praat met Lili over vrije tijd.","g":"玩","v":["跑步","游泳","跳舞","篮球","足球","旅游","音乐"],"s":"A你 有 什么 爱好 ？|Wat zijn je hobby's?\nB我 喜欢 跑步 和 游泳 。 你 呢 ？|Ik hou van hardlopen en zwemmen. En jij?\nA我 不 喜欢 运动 ， 我 喜欢 画 画 。|Ik hou niet van sport, ik teken graag.\nB真 的 吗 ？ 你 画 了 多 长 时间 了 ？|Echt? Hoe lang teken je al?\nA我 从小 就 开始 画 了 。|Ik teken al sinds ik klein was.\nB星期天 我们 一起 去 游泳 吧 ！|Laten we zondag samen gaan zwemmen!\nA但是 我 游 得 很 慢 。|Maar ik zwem heel langzaam.\nB没关系 ， 我 可以 教 你 。|Geeft niet, ik kan het je leren.\nA太 好 了 ， 那 星期天 见 ！|Geweldig, tot zondag dan!"},
 {"lvl":2,"t":"你 每 天 几 点 起床","nl":"Je gewone dag","a":"Lili","b":"Jij","d":"Je vertelt hoe je dag eruitziet.","g":"日","v":["地铁","公交车","自行车","走路","火车"],"s":"A你 每 天 几 点 起床 ？|Hoe laat sta je elke dag op?\nB我 七 点 起床 ， 八 点 去 上班 。|Ik sta om zeven uur op en ga om acht uur naar mijn werk.\nA你 怎么 去 上班 ？|Hoe ga je naar je werk?\nB有时 开车 ， 有时 坐 火车 。|Soms met de auto, soms met de trein.\nA你 几 点 回 家 ？|Hoe laat ga je naar huis?\nB下午 六 点 。 吃 完 晚饭 ， 我 就 学习 汉语 。|Om zes uur. Na het avondeten ga ik Chinees leren.\nA你 每 天 都 学习 ， 不 累 吗 ？|Je leert elke dag, word je dan niet moe?\nB有点儿 累 ， 但是 很 有意思 。|Een beetje, maar het is heel leuk."},
 {"lvl":2,"t":"一起 喝 咖啡","nl":"Samen afspreken","a":"Lili","b":"Jij","d":"Jullie spreken voor het eerst in het echt af.","g":"见","v":["茶","奶茶","红茶","绿茶","饭店","公园"],"s":"A这个 星期天 你 有 时间 吗 ？|Heb je deze zondag tijd?\nB上午 有 事 ， 下午 可以 。|'s Ochtends heb ik iets, 's middags kan ik.\nA我们 一起 去 喝 咖啡 ， 好 吗 ？|Zullen we samen koffie gaan drinken?\nB好 啊 ！ 我们 几 点 见 ？ 在 哪儿 ？|Leuk! Hoe laat spreken we af? En waar?\nA两 点 ， 在 火车站 旁边 的 咖啡馆 。|Om twee uur, in het café naast het station.\nB我 知道 那个 咖啡馆 。 我 请 你 喝 咖啡 ！|Dat café ken ik. Ik trakteer je op koffie!\nA谢谢 ！ 那 天 我们 都 说 汉语 ， 可以 吗 ？|Dank je! Zullen we die dag allebei Chinees praten?\nB好 ， 但是 你 要 说 慢 一点儿 ！|Goed, maar dan moet je wel langzaam praten!"},
 {"lvl":3,"t":"我们 怎么 练习","nl":"Afspraken met je taalmaatje","a":"Lili","b":"Jij","d":"Jullie bespreken hoe je samen gaat oefenen.","g":"练","v":["听","说","读","写","句子","课文","作业"],"s":"A你 教 我 你们 的 语言 ， 我 教 你 汉语 ， 怎么样 ？|Jij leert mij jullie taal en ik leer jou Chinees, wat vind je daarvan?\nB太 好 了 ！ 我 需要 一 个 人 跟 我 练习 说话 。|Geweldig! Ik heb iemand nodig om het spreken mee te oefenen.\nA你 觉得 什么 最 难 ？|Wat vind je het moeilijkst?\nB我 觉得 听 比 说 难 ， 你们 说 得 太 快 了 。|Luisteren vind ik moeilijker dan spreken, jullie praten zo snel.\nA那 我们 一 个 星期 打 两 次 电话 吧 。|Laten we dan twee keer per week bellen.\nB好 。 如果 我 说 错 了 ， 你 一定 要 告诉 我 。|Goed. Als ik iets fout zeg, moet je het me echt vertellen.\nA放心 ， 我 会 帮助 你 。 你 也 要 帮助 我 ！|Wees gerust, ik help je. Jij moet mij ook helpen!\nB当然 ！ 我们 明天 晚上 就 开始 吧 。|Natuurlijk! Laten we morgenavond al beginnen."},
-{"lvl":3,"t":"介绍 荷兰","nl":"Vertellen over Nederland","a":"Lili","b":"Jij","d":"Lili wil van alles weten over Nederland.","g":"荷","v":["春天","夏天","秋天","冬天","海","公园","花园"],"s":"A我 的 朋友 要 来 荷兰 旅游 ， 他 应该 去 哪儿 ？|Een vriend van mij komt naar Nederland, waar moet hij naartoe?\nB他 可以 去 阿姆斯特丹 ， 那里 有 很 多 博物馆 。|Hij kan naar Amsterdam gaan, daar zijn veel musea.\nA还 有 什么 好玩儿 的 地方 ？|Wat zijn er nog meer voor leuke plekken?\nB春天 可以 去 看 花 ， 夏天 可以 去 海 边 。|In de lente kun je bloemen gaan kijken, in de zomer kun je naar zee.\nA荷兰 人 真 的 都 骑 自行车 吗 ？|Fietsen Nederlanders echt allemaal?\nB对 ， 下雨 的 时候 我们 也 骑 自行车 ！|Ja, ook als het regent fietsen we!\nA你们 平时 吃 什么 ？|Wat eten jullie normaal?\nB我们 常常 吃 面包 和 奶酪 。|We eten vaak brood met kaas.\nA听 起来 不错 ， 我 也 想 尝 一下 。|Dat klinkt goed, dat wil ik ook proeven."},
+{"lvl":3,"t":"介绍 荷兰","nl":"Vertellen over Nederland","a":"Lili","b":"Jij","d":"Lili wil van alles weten over Nederland.","g":"荷","v":["春天","夏天","秋天","冬天","海","公园","花园"],"s":"A我 的 朋友 要 来 荷兰 旅游 ， 他 应该 去 哪儿 ？|Een vriend van mij komt naar Nederland, waar moet hij naartoe?\nB他 可以 去 阿姆斯特丹 ， 那里 有 很 多 博物馆 。|Hij kan naar Amsterdam gaan, daar zijn veel musea.\nA还 有 什么 好玩儿 的 地方 ？|Wat zijn er nog meer voor leuke plekken?\nB春天 可以 去 看 花 ， 夏天 可以 去 海 边 。|In de lente kun je bloemen gaan kijken, in de zomer kun je naar zee.\nA荷兰 人 真 的 都 骑 自行车 吗 ？|Fietsen Nederlanders echt allemaal?\nB对 ， 下雨 的 时候 我们 也 骑 自行车 ！|Ja, ook als het regent fietsen we!\nA你们 平时 吃 什么 ？|Wat eten jullie normaal?\nB我们 常常 吃 面包 和 奶酪 。|We eten vaak brood met kaas.\nA听起来 不错 ， 我 也 想 尝 一下 。|Dat klinkt goed, dat wil ik ook proeven."},
 {"lvl":3,"t":"我 想 去 中国","nl":"Je reisplannen","a":"Lili","b":"Jij","d":"Jullie praten over een reis naar China.","g":"京","v":["北京","上海","春天","夏天","秋天","冬天"],"s":"A你 去 过 中国 吗 ？|Ben je weleens in China geweest?\nB还 没有 ， 但是 我 一直 很 想 去 。|Nog niet, maar ik wil er al heel lang heen.\nA你 最 想 去 哪个 城市 ？|Naar welke stad wil je het liefst?\nB我 想 先 去 北京 ， 然后 坐 高铁 去 上海 。|Ik wil eerst naar Beijing en daarna met de hogesnelheidstrein naar Shanghai.\nA你 打算 什么 时候 去 ？|Wanneer ben je van plan te gaan?\nB可能 明年 秋天 。 那 时候 天气 怎么样 ？|Misschien volgend jaar in de herfst. Hoe is het weer dan?\nA秋天 最 好 ， 不 冷 也 不 热 。|De herfst is het best, niet koud en niet warm.\nB太 好 了 ！ 我 希望 那 时候 我 的 汉语 更 好 。|Mooi! Ik hoop dat mijn Chinees dan nog beter is.\nA一定 会 的 ！ 到 时候 我 带 你 去 吃 好吃 的 。|Vast wel! Dan neem ik je mee om iets lekkers te eten."},
 {"lvl":3,"t":"你 是 怎样 的 人","nl":"Wat voor iemand je bent","a":"Lili","b":"Jij","d":"Jullie leren elkaar wat beter kennen.","g":"人","v":["聪明","年轻","可爱","有名","高","瘦"],"s":"A你 觉得 自己 是 怎样 的 人 ？|Wat voor iemand vind je jezelf?\nB我 比较 安静 ， 但是 我 喜欢 跟 朋友 聊天儿 。|Ik ben vrij rustig, maar ik praat graag met vrienden.\nA你 周末 一般 做 什么 ？|Wat doe je meestal in het weekend?\nB我 一般 在 家 休息 ， 有时 跟 朋友 一起 吃 饭 。|Meestal rust ik thuis uit, soms eet ik met vrienden.\nA工作 的 时候 呢 ？|En op je werk?\nB工作 的 时候 我 很 认真 。|Op mijn werk ben ik serieus.\nA所以 你 学 汉语 也 这么 努力 ！|Daarom leer je ook zo hard Chinees!\nB谢谢 ！ 我 觉得 你 是 一 个 很 热情 的 人 。|Dank je! Ik vind jou een heel hartelijk iemand."},
-{"lvl":3,"t":"认识 我 的 朋友","nl":"Lili's vrienden ontmoeten","a":"Lili","b":"Mark","d":"Lili stelt je voor aan haar vriend Xiaoming.","g":"朋","v":["同事","同学","邻居","朋友"],"s":"A这 是 我 的 朋友 小明 。 小明 ， 这 是 马克 。|Dit is mijn vriend Xiaoming. Xiaoming, dit is Mark.\nB你好 ， 小明 ！ 我 常常 听 丽丽 说 到 你 。|Hallo Xiaoming! Ik hoor Lili vaak over je.\nA马克 是 荷兰 人 ， 他 汉语 说 得 很 好 。|Mark is Nederlander en hij spreekt goed Chinees.\nB哪里 哪里 ， 我 还 在 学 ， 有时 会 说 错 。|Welnee, ik ben nog aan het leren, soms zeg ik iets fout.\nA小明 也 喜欢 运动 ， 你们 可以 一起 去 跑步 。|Xiaoming houdt ook van sport, jullie kunnen samen gaan hardlopen.\nB好 啊 ！ 你 的 手机 号码 是 多少 ？|Leuk! Wat is je telefoonnummer?\nA我 一会儿 给 你 他 的 号码 。 你们 饿 不 饿 ？|Ik geef je zijn nummer zo. Hebben jullie honger?\nB有点儿 饿 。 我们 一起 去 吃 晚饭 吧 ， 我 请客 ！|Een beetje. Laten we samen gaan eten, ik trakteer!"}];
+{"lvl":3,"t":"认识 我 的 朋友","nl":"Lili's vrienden ontmoeten","a":"Lili","b":"Mark","d":"Lili stelt je voor aan haar vriend Xiaoming.","g":"朋","v":["同事","同学","邻居","朋友"],"s":"A这 是 我 的 朋友 小明 。 小明 ， 这 是 马克 。|Dit is mijn vriend Xiaoming. Xiaoming, dit is Mark.\nB你好 ， 小明 ！ 我 常常 听 丽丽 说 到 你 。|Hallo Xiaoming! Ik hoor Lili vaak over je.\nA马克 是 荷兰 人 ， 他 汉语 说 得 很 好 。|Mark is Nederlander en hij spreekt goed Chinees.\nB哪里 哪里 ， 我 还 在 学 ， 有时 会 说 错 。|Welnee, ik ben nog aan het leren, soms zeg ik iets fout.\nA小明 也 喜欢 运动 ， 你们 可以 一起 去 跑步 。|Xiaoming houdt ook van sport, jullie kunnen samen gaan hardlopen.\nB好 啊 ！ 他 的 手机 号码 是 多少 ？|Leuk! Wat is zijn telefoonnummer?\nA我 一会儿 给 你 他 的 号码 。 你们 饿 不 饿 ？|Ik geef je zijn nummer zo. Hebben jullie honger?\nB有点儿 饿 。 我们 一起 去 吃 晚饭 吧 ， 我 请客 ！|Een beetje. Laten we samen gaan eten, ik trakteer!"}];
 const NB=STORIES.length;
 const IDX={};W.forEach((w,i)=>IDX[w.hz]=i);
 const PUNCT=/^[，。？！：“”、]$/;
@@ -4660,7 +4669,7 @@ const lookup=t=>IDX[t]!==undefined?{w:W[IDX[t]],i:IDX[t]}:(EXTRA[t]?{w:EXTRA[t],
 let SENTS=null;
 function sentIdx(){if(SENTS)return SENTS;SENTS={};const add=(l,st)=>{const n=l.tk.join('').length;if(n>34)return;new Set(l.tk).forEach(t=>{if(CJK.test(t))(SENTS[t]=SENTS[t]||[]).push({l,n,st})})};
   EXS_TXT.split('\n').forEach(x=>{const [a,nl]=x.split('|');add({tk:a.trim().split(/\s+/),nl},0)});STORIES.slice(0,NB).forEach(st=>st.lines.forEach(l=>add(l,1)));return SENTS}
-function sentHTML(hz,k){const X=sentIdx();let src=X[hz],inn=null;if(!src&&hz.length===1){const t=Object.keys(X).find(t=>t.length>1&&t.includes(hz)&&IDX[t]!==undefined);if(t){src=X[t];inn=t}}const L=(src||[]).map(x=>({...x,u:x.l.tk.filter(t=>t!==hz&&IDX[t]!==undefined&&!S.c[IDX[t]]).length}));if(!L.length)return '';
+function sentHTML(hz,k){const X=sentIdx();let src=X[hz],inn=null;if(!src&&hz.length===1){const t=hz==='面'&&X['后面']?'后面':Object.keys(X).find(t=>t.length>1&&t.includes(hz)&&IDX[t]!==undefined);if(t){src=X[t];inn=t}}const L=(src||[]).map(x=>({...x,u:x.l.tk.filter(t=>t!==hz&&IDX[t]!==undefined&&!S.c[IDX[t]]).length}));if(!L.length)return '';
   L.sort((a,b)=>a.u-b.u||a.st-b.st||a.n-b.n);
   return `<div class="exb"><h3 class="eyebrow">${k>1&&L.length>1?'Voorbeeldzinnen':'Voorbeeldzin'}</h3>${L.slice(0,k).map(({l})=>`<button type="button" class="gx" data-say="${esc(l.tk.join(''))}"><span class="d"><span class="h" lang="zh">${l.tk.map(t=>t===hz?`<mark>${t}</mark>`:t===inn?t.replace(hz,`<mark>${hz}</mark>`):t).join('')}</span><span class="exp">${l.tk.map((t,i)=>lookup(t)?pyPlain(pyIn(l.tk,i)):PUNCT.test(t)?'':t).filter(Boolean).join(' ')}</span><small>${l.nl}</small></span>${ic('speaker')}</button>`).join('')}</div>`}
 function storyWords(st){const set=new Set();st.lines.forEach(l=>l.tk.forEach(t=>{if(IDX[t]!==undefined)set.add(IDX[t])}));return [...set]}
@@ -4669,7 +4678,9 @@ function readSet(){return new Set((S.r||[]).filter(x=>typeof x==='string'))}
 
 /* ---------- eigen woorden en verhalen ---------- */
 const CJK=/[㐀-鿿]/,CJKRUN=/^[㐀-鿿]+$/;
-const PMAP={';':'，','；':'，',',':'，','.':'。','?':'？','!':'！',':':'：','…':'。','—':'，','、':'、','，':'，','。':'。','？':'？','！':'！','：':'：','“':'“','”':'”'};
+const PMAP={';':'，','；':'，',',':'，','.':'。','?':'？','!':'！',':':'：','…':'。','—':'，','、':'、','，':'，','。':'。','？':'？','！':'！','：':'：','“':'“','”':'”','‘':'‘','’':'’','《':'《','》':'》','（':'（','）':'）','「':'“','」':'”','『':'‘','』':'’'};
+const HZC='零一二三四五六七八九';function getalHz(n){if(n<10)return HZC[n];let o='',nul=false;for(const [w,t] of [[1000,'千'],[100,'百'],[10,'十'],[1,'']]){const c=Math.floor(n/w)%10;if(c){if(nul&&o)o+='零';o+=(w===10&&c===1&&!o?'':HZC[c])+t;nul=false}else nul=true}return o}
+const cijfers=t=>t.normalize('NFKC').length&&t.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/(^|[^\w.:,])(\d{1,12})(?![\w:%]|[.,]\d)/g,(m,v,d,i,h)=>{const na=h[i+m.length]||'',N=+d;if(d.length>4||d.length===4&&na==='年'||d.length>1&&d[0]==='0')return v+[...d].map(c=>HZC[c]).join('');if(N===2&&/[个只本杯件张口位天年岁点块次条家辆瓶碗双把]/.test(na)&&v!=='第')return v+'两';return v+getalHz(N)});
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let CHPY=null;
 function chPy(){if(CHPY)return CHPY;CHPY={};W.concat(Object.values(EXTRA)).forEach(w=>{const ch=[...w.hz],sy=tokens(w.py).filter(k=>!k.sp);if(ch.length===sy.length)ch.forEach((c,i)=>{if(!CHPY[c])CHPY[c]=sy[i].s+sy[i].t})});return CHPY}
@@ -4680,11 +4691,11 @@ function lineSyl(chars){const out=new Array(chars.length).fill('');let i=0;
     i=j}
   return out}
 const knownTok=t=>IDX[t]!==undefined||!!EXTRA[t]||!!CW[t]||!!FOODW[t];
-function segLine(raw){const tk=[];let dropped=0;const chunks=raw.replace(/　/g,' ').trim().split(/\s+/).filter(Boolean);const spaced=chunks.length>1;
+function segLine(raw){raw=cijfers(raw||'');const tk=[];let dropped=0;const chunks=raw.replace(/　/g,' ').trim().split(/\s+/).filter(Boolean);const spaced=chunks.length>1;
   const addRun=run=>{if(!run)return;if(spaced&&run.length<=4){tk.push(run);return}
     const a=[...run];let i=0;while(i<a.length){let hit=null;for(let L=Math.min(4,a.length-i);L>=2;L--){const sub=a.slice(i,i+L).join('');if(knownTok(sub)){hit=sub;break}}
       if(hit){tk.push(hit);i+=[...hit].length}else{tk.push(a[i]);i++}}};
-  chunks.forEach(ch=>{let run='';[...ch].forEach(c=>{if(CJK.test(c))run+=c;else{addRun(run);run='';if(PMAP[c])tk.push(PMAP[c]);else if(!/[\s"'()（）《》「」\[\]\-]/.test(c))dropped++}});addRun(run)});
+  chunks.forEach(ch=>{let run='',lat='';const latUit=()=>{if(lat)tk.push(lat);lat=''};[...ch].forEach(c=>{if(CJK.test(c)){latUit();run+=c}else{addRun(run);run='';if(/[A-Za-zÀ-ÿ0-9Ａ-Ｚａ-ｚ%％]/.test(c)||lat&&/[.:]/.test(c))lat+=c;else{latUit();if(PMAP[c]){if(!((c==='…'||c==='—')&&tk[tk.length-1]===PMAP[c]))tk.push(PMAP[c])}else if(!/[\s"'()\[\]\-]/.test(c))dropped++}}});latUit();addRun(run)});
   return {tk,dropped}}
 function autoFor(tk){const chars=[...tk.join('')],syl=lineSyl(chars);let off=0;
   tk.forEach(t=>{const n=[...t].length;if(CJK.test(t)&&!knownTok(t)&&!AUTO[t])AUTO[t]={hz:t,py:syl.slice(off,off+n).join(''),nl:'Nog geen betekenis. Voeg het toe als eigen woord.',hint:'',lvl:0,auto:true};off+=n})}
@@ -4696,7 +4707,9 @@ function zinDelen(raw){const m=STREEP.exec(raw);if(m)return[raw.slice(0,m.index)
 function buildStory(c){const lines=[];let dropped=0;
   String(c.text).split('\n').forEach(raw=>{const [zh,nl]=zinDelen(raw);if(!zh.trim())return;if(!CJK.test(zh)){const l=lines[lines.length-1];if(l&&!l.nl&&/[A-Za-zÀ-ÿ]{2}/.test(raw))l.nl=esc(raw.trim());return}
     const r=segLine(zh);if(!r.tk.some(t=>CJK.test(t)))return;dropped+=r.dropped;autoFor(r.tk);lines.push({tk:r.tk,nl:esc(nl.trim())})});
-  let tt=segLine(c.title||'');if(!tt.tk.some(t=>CJK.test(t))){const f=lines[0]?lines[0].tk.filter(t=>CJK.test(t)).join('').slice(0,6):'';tt=segLine(f)}
+  /* een geplakte alinea zonder vertaling: per zin een eigen regel en afspeelknop */
+  {const uit=[];lines.forEach(l=>{if(l.nl){uit.push(l);return}let a=[],open=0;l.tk.forEach((t,i)=>{a.push(t);if(t==='“')open++;if(t==='”'&&open)open--;const n=l.tk[i+1];if(!open&&n&&!/^[。？！”]$/.test(n)&&(/^[。？！]$/.test(t)||t==='”'&&/^[。？！]$/.test(l.tk[i-1]||''))&&l.tk.slice(i+1).some(x=>CJK.test(x))){uit.push({tk:a,nl:''});a=[]}});uit.push({tk:a,nl:''})});lines.splice(0,lines.length,...uit)}
+  let tt=segLine(c.title||'');if(!tt.tk.some(t=>CJK.test(t))){let f='';const a=[];for(const t of lines[0]?lines[0].tk:[]){if(!CJK.test(t)){if(a.length&&/[。？！，：]/.test(t))break;continue}if([...f+t].length>8)break;f+=t;a.push(t)}tt={tk:a}}
   tt.tk=tt.tk.filter(t=>CJK.test(t));autoFor(tt.tk);
   return {lvl:9,custom:true,id:c.id,t:tt.tk.join(' '),nl:esc(c.nl||''),s:'',lines,dropped}}
 let PYL=null;function needPy(){if(window.pinyinPro||PYL)return;PYL=document.createElement('script');PYL.src='lib/pinyin-pro-3.29.3.js';PYL.onerror=()=>{PYL.remove();PYL=null};PYL.onload=()=>{applyCustom();rerender();if(!$('cwModal').hidden&&!cwDirty)$('cwHz').dispatchEvent(new Event('input'))};document.head.appendChild(PYL)}
@@ -4771,7 +4784,7 @@ const FOOD_TXT=`## Familie
 鼻孔|bi2kong3|neusgaten
 脸颊|lian3jia2|wangen
 嘴巴|zui3ba5|mond
-嘴|zui3|mond (kort)
+嘴|zui3|mond (spreektaal)
 嘴唇|zui3chun2|lippen
 牙齿|ya2chi3|tanden
 舌头|she2tou5|tong
@@ -4933,7 +4946,7 @@ const FOOD_TXT=`## Familie
 猕猴桃|mi2hou2tao2|kiwi
 樱桃|ying1tao2|kers (klein en zuur, uit China)
 车厘子|che1li2zi3|kers (zoet)
-杨梅|yang2mei2|Chinese bayberry
+杨梅|yang2mei2|yangmei (rode Chinese vrucht)
 芒果|mang2guo3|mango
 葡萄|pu2tao2|druiven
 草莓|cao3mei2|aardbei
@@ -4966,8 +4979,8 @@ const FOOD_TXT=`## Familie
 奶油|nai3you2|room
 酸奶油|suan1nai3you2|zure room
 酪乳|lao4ru3|karnemelk
-凝乳|ning2ru3|kwark
-羊奶酪|yang2nai3lao4|feta
+凝乳|ning2ru3|wrongel
+羊奶酪|yang2nai3lao4|schapen- of geitenkaas
 # Overig
 面条|mian4tiao2|noedels
 米|mi3|rijst
@@ -5113,7 +5126,7 @@ const FOOD_TXT=`## Familie
 袋鼠|dai4shu3|kangoeroe
 考拉|kao3la1|koala
 骆驼|luo4tuo5|kameel
-羊驼|yang2tuo2|lama, alpaca
+羊驼|yang2tuo2|alpaca
 鳄鱼|e4yu2|krokodil
 乌龟|wu1gui1|schildpad
 # Vogels
@@ -5304,11 +5317,11 @@ function foodRow(w){const r=document.createElement('div');r.className='li';r.tab
   rowOpen(r,w);return r}
 function foodRows(q,body,rij){if(listLvl!==4&&!q)return 0;let n=0,sec='';
   if(!q){const nav=document.createElement('div');nav.className='thm';nav.setAttribute('role','group');nav.setAttribute('aria-label','Kies een thema');nav.innerHTML=THEMES.map(t=>`<button type="button" data-th="${t}" aria-pressed="${t===themeSel}">${t}</button>`).join('');body.append(nav)}
-  FOOD.forEach(w=>{if(q?!wordMatch(w,q):w.th!==themeSel)return;if(!q&&w.sec!==sec){sec=w.sec;const h=document.createElement('h3');h.className='fsec';h.textContent=sec;body.append(h)}n++;if(!rij){body.append(foodRow(w));return}rij.push(f=>{const r=foodRow(w),c=document.createElement('span');c.className='chip hc';c.textContent=w.th;c.style.marginLeft='6px';r.querySelector('.d>div').append(c);f.append(r)})});
+  FOOD.forEach(w=>{if(q?!wordMatch(w,q)||FOODW[w.hz]!==w||IDX[w.hz]!==undefined&&wordMatch(W[IDX[w.hz]],q):w.th!==themeSel)return;if(!q&&w.sec!==sec){sec=w.sec;const h=document.createElement('h3');h.className='fsec';h.textContent=sec;body.append(h)}n++;if(!rij){body.append(foodRow(w));return}rij.push(f=>{const r=foodRow(w),c=document.createElement('span');c.className='chip hc';c.textContent=w.th;c.style.marginLeft='6px';r.querySelector('.d>div').append(c);f.append(r)});rij[rij.length-1].r=rank(w,q,$('q').value.trim())});
   return n}
 
 /* ---------- klanken oefenen ---------- */
-const SYL=new Set('a ai an ang ao ba bai ban bang bao bei ben beng bi bian biao bie bin bing bo bu ca cai can cang cao ce cen ceng cha chai chan chang chao che chen cheng chi chong chou chu chua chuai chuan chuang chui chun chuo ci cong cou cu cuan cui cun cuo da dai dan dang dao de den deng di dia dian diao die ding diu dong dou du duan dui dun duo e ei en eng er fa fan fang fei fen feng fo fou fu ga gai gan gang gao ge gei gen geng gong gou gu gua guai guan guang gui gun guo ha hai han hang hao he hei hen heng hong hou hu hua huai huan huang hui hun huo ji jia jian jiang jiao jie jin jing jiong jiu ju juan jue jun ka kai kan kang kao ke kei ken keng kong kou ku kua kuai kuan kuang kui kun kuo la lai lan lang lao le lei leng li lia lian liang liao lie lin ling liu long lou lu luan lun luo lü lüe m ma mai man mang mao me mei men meng mi mian miao mie min ming miu mo mou mu na nai nan nang nao ne nei nen neng ng ni nian niang niao nie nin ning niu nong nou nu nuan nuo nü nüe o ou pa pai pan pang pao pei pen peng pi pian piao pie pin ping po pou pu qi qia qian qiang qiao qie qin qing qiong qiu qu quan que qun ran rang rao re ren reng ri rong rou ru ruan rui run ruo sa sai san sang sao se sen seng sha shai shan shang shao she shei shen sheng shi shou shu shua shuai shuan shuang shui shun shuo si song sou su suan sui sun suo ta tai tan tang tao te teng ti tian tiao tie ting tong tou tu tuan tui tun tuo wa wai wan wang wei wen weng wo wu xi xia xian xiang xiao xie xin xing xiong xiu xu xuan xue xun ya yan yang yao ye yi yin ying yo yong you yu yuan yue yun za zai zan zang zao ze zei zen zeng zha zhai zhan zhang zhao zhe zhen zheng zhi zhong zhou zhu zhua zhuai zhuan zhuang zhui zhun zhuo zi zong zou zu zuan zui zun zuo'.split(' '));
+const SYL=new Set('a ai an ang ao ba bai ban bang bao bei ben beng bi bian biao bie bin bing bo bu ca cai can cang cao ce cen ceng cha chai chan chang chao che chen cheng chi chong chou chu chua chuai chuan chuang chui chun chuo ci cong cou cu cuan cui cun cuo da dai dan dang dao de dei den deng di dia dian diao die ding diu dong dou du duan dui dun duo e ei en eng er fa fan fang fei fen feng fo fou fu ga gai gan gang gao ge gei gen geng gong gou gu gua guai guan guang gui gun guo ha hai han hang hao he hei hen heng hong hou hu hua huai huan huang hui hun huo ji jia jian jiang jiao jie jin jing jiong jiu ju juan jue jun ka kai kan kang kao ke kei ken keng kong kou ku kua kuai kuan kuang kui kun kuo la lai lan lang lao le lei leng li lia lian liang liao lie lin ling liu long lou lu luan lun luo lü lüe m ma mai man mang mao me mei men meng mi mian miao mie min ming miu mo mou mu na nai nan nang nao ne nei nen neng ng ni nian niang niao nie nin ning niu nong nou nu nuan nuo nü nüe o ou pa pai pan pang pao pei pen peng pi pian piao pie pin ping po pou pu qi qia qian qiang qiao qie qin qing qiong qiu qu quan que qun ran rang rao re ren reng ri rong rou ru ruan rui run ruo sa sai san sang sao se sen seng sha shai shan shang shao she shei shen sheng shi shou shu shua shuai shuan shuang shui shun shuo si song sou su suan sui sun suo ta tai tan tang tao te teng ti tian tiao tie ting tong tou tu tuan tui tun tuo wa wai wan wang wei wen weng wo wu xi xia xian xiang xiao xie xin xing xiong xiu xu xuan xue xun ya yan yang yao ye yi yin ying yo yong you yu yuan yue yun za zai zan zang zao ze zei zen zeng zha zhai zhan zhang zhao zhe zhen zheng zhi zhong zhou zhu zhua zhuai zhuan zhuang zhui zhun zhuo zi zong zou zu zuan zui zun zuo'.split(' '));
 const INI=['zh','ch','sh','b','p','m','f','d','t','n','l','g','k','h','j','q','x','r','z','c','s'];
 const INI_HINT={"b":"Als de p in \"pen\": zonder luchtstoot. Dus niet de b van \"boek\".","p":"Een p met een flinke luchtstoot. Houd een papiertje voor je mond: het moet bewegen.","m":"Als de m in \"man\".","f":"Als de f in \"fiets\".","d":"Als de t in \"tak\": zonder luchtstoot. Dus niet de d van \"dak\".","t":"Een t met een flinke luchtstoot.","n":"Als de n in \"nu\".","l":"Als de l in \"lopen\".","g":"Als de k in \"kat\": zonder luchtstoot. Dus niet de Nederlandse g.","k":"Een k met een flinke luchtstoot.","h":"Als \"ch\" in \"lachen\", maar lichter. Dus sterker dan de h van \"huis\" en zachter dan een harde g.","j":"Als \"tj\" in \"beetje\", zonder luchtstoot. Je tong is plat en de tongpunt ligt achter je ondertanden.","q":"Als \"tj\" in \"beetje\", maar met een flinke luchtstoot. De tong ligt net als bij j.","x":"Als \"sj\" in \"meisje\". Je tong is plat en de tongpunt ligt achter je ondertanden.","zh":"Ongeveer \"tsj\", maar met de tongpunt omhoog naar het gehemelte. Zonder luchtstoot.","ch":"Als zh, maar met een flinke luchtstoot.","sh":"Ongeveer \"sj\", maar met de tongpunt omhoog naar het gehemelte.","r":"Zet je tong als bij sh en laat je stem meeklinken. Het zit tussen de j in \"journaal\" en een Engelse r. Rol hem niet.","z":"Als \"ts\" in \"fiets\", zonder luchtstoot. Dus niet de z van \"zon\".","c":"Als \"ts\" in \"fiets\", maar met een flinke luchtstoot. Dus nooit als k.","s":"Als de s in \"sap\", scherp.","y":"Als de j in \"jas\". Voor een i of ü hoor je hem nauwelijks: yi klinkt als \"ie\" en yu als \"uu\".","w":"Als de w in het Engelse \"water\": je lippen zijn rond en je tanden raken je lip niet. In wu hoor je hem nauwelijks: \"oe\"."};
 const SND_SHORT={ini:{"b":"p in pen","p":"p + lucht","m":"m in man","f":"f in fiets","d":"t in tak","t":"t + lucht","n":"n in nu","l":"l in lopen","g":"k in kat","k":"k + lucht","h":"ch in lachen","j":"tj in beetje","q":"tj + lucht","x":"sj in meisje","zh":"tsj, tong omhoog","ch":"zh + lucht","sh":"sj, tong omhoog","r":"zj, tong omhoog","z":"ts in fiets","c":"ts + lucht","s":"s in sap","y":"j in jas","w":"Engelse w"},fin:{"a":"aa","o":"ronde o","e":"lange uh","i":"ie","-i":"zoemt","u":"oe","ü":"uu","er":"Engels her","ai":"aai","ei":"ee","ao":"auw","ou":"oo","ia":"jaa","ie":"jè","iao":"jauw","io":"jo","iu":"joo","ua":"oe-aa","uo":"oe-o","uai":"oe-aai","ui":"oe-ee","üe":"uu-è","an":"korte aan","en":"doffe e + n","in":"ien","un":"oe + doffe e + n","ün":"uun","ian":"jèn","uan":"oe-aan","üan":"uu-èn","ang":"ang","eng":"doffe e + ng","ing":"ieng","ong":"oeng","iang":"jang","uang":"oe-ang","ueng":"oe + doffe e + ng","iong":"joeng"}};
@@ -5369,7 +5382,7 @@ const TPAIR=[['今天','中国','中午','高兴','妈妈'],['明天','学习','
 function sndTones(){const T=[[1,'Hoog en vlak','Hou je stem hoog en gelijk, als een lange zingende toon.'],[2,'Stijgend','Stijgt van midden naar hoog, zoals bij een verbaasde "wát?".'],[3,'Laag','Zakt naar je laagste stem. Los komt hij aan het eind weer omhoog. In een zin blijft hij meestal laag.'],[4,'Dalend','Valt kort en scherp van hoog naar laag, zoals een bevel.'],[5,'Neutraal','Kort en licht, zonder eigen toon.']];
   let h=`<p class="small muted">Elke lettergreep heeft een toon. Een andere toon is een ander woord. Tik om het verschil te horen.</p><div class="mas">${MA.map(([z,p,n])=>`<button type="button" class="ma" data-dw="${z}" data-dp="${p}" data-dn="${n}">${cont(+p[2])}<span class="py">${pyHTML(p)}</span><small>${n}</small></button>`).join('')}</div>`;
   h+=`<div class="sgh"><h3 class="eyebrow">Tonen in tweetallen</h3></div><p class="small muted">De meeste woorden hebben twee lettergrepen. Oefen ze als één melodie. Links staat de eerste toon, boven de tweede.</p><div class="tpw"><table class="tp"><thead><tr><th scope="col"><span class="sr">Eerste toon</span></th>${[1,2,3,4,5].map(t=>`<th scope="col">${cont(t)}<span class="t${t}">${t===5?'neutraal':t}</span></th>`).join('')}</tr></thead><tbody>${TPAIR.map((row,i)=>`<tr><th scope="row">${cont(i+1)}<span class="t${i+1}">${i+1}</span></th>${row.map(z=>{const w=sndLook(z);return `<td><button type="button" data-dw="${z}" data-dp="${w.py}" data-dn="${esc(w.nl)}"><span class="h">${hzHTML(w)}</span>${pyHTML(w.py)}</button></td>`}).join('')}</tr>`).join('')}</tbody></table></div>`;
-  h+=`<div class="panel sndd"><h3 class="eyebrow">Tonen die veranderen</h3><p><b>3 + 3:</b> de eerste klinkt als toon 2. De spelling blijft gelijk.</p>${sndEx(['你好','水果'])}<p><b>不</b> (bù) wordt bú vóór een vierde toon.</p>${sndEx(['不错','不要'])}<p><b>一</b> (yī) wordt yí vóór een vierde toon en yì vóór de andere tonen.</p>${sndEx(['一下','一起'])}</div>`;
+  h+=`<div class="panel sndd"><h3 class="eyebrow">Tonen die veranderen</h3><p><b>3 + 3:</b> de eerste klinkt als toon 2. De spelling blijft gelijk.</p>${sndEx(['你好','水果'])}<p><b>不</b> (bù) wordt bú vóór een vierde toon.</p>${sndEx(['不错','不要'])}<p><b>一</b> (yī) wordt yí vóór een vierde toon en yì vóór de andere tonen. Los, in een getal, rangnummer of datum (十一, 第一, 一月) blijft het yī.</p>${sndEx(['一下','一起'])}</div>`;
   T.forEach(([t,n,d])=>{const ex=exWords(x=>x.n===1&&x.sy[0].t===t,3);h+=`<div class="panel sndd"><div class="tnh">${cont(t)}<h3 class="eyebrow"><span class="t${t}">${t===5?'Neutrale toon':'Toon '+t}</span> · ${n}</h3></div><p>${d}</p>${ex.length?`<div class="sndl">${ex.map(sndWordRow).join('')}</div>`:''}</div>`});
   return h}
 /* vaste balk met de laatst gekozen klank */
@@ -5377,7 +5390,7 @@ function dockHide(){$('sDock').hidden=true;document.querySelectorAll('.snon').fo
 function dock(big,txt,say,more,el){const d=$('sDock');d.hidden=false;const m=`<span class="db">${big}</span><span class="dt"><span class="dc">${txt}</span>${more?'<em>Meer uitleg ›</em>':''}</span>`;d.innerHTML=(more?`<button type="button" class="dm" data-si="${more[0]}" data-sv="${more[1]}">${m}</button>`:`<div class="dm">${m}</div>`)+`<button type="button" class="iconbtn" data-say="${say}" aria-label="Luister nog eens">${ic('speaker','solo')}</button>${UKAN?`<button type="button" class="iconbtn dz" data-zn="${say}"${more?` data-zk="${more[0]} ${more[1]}"`:''} aria-label="Zeg na" title="Zeg na">${ic('mic','solo')}</button>`:''}`;
   document.querySelectorAll('.snon').forEach(x=>x.classList.remove('snon'));if(el){el.classList.add('snon');const o=el.getBoundingClientRect().bottom+10-d.getBoundingClientRect().top;if(o>0)window.scrollBy({top:o+20,behavior:'smooth'})}}
 function sndTap(kind,v,el){const w=sndChar(kind,v);dock(esc(v),(kind==='ini'?INI_HINT:FIN_HINT)[v].split(/\.\s(?=[A-Z])/)[0].replace(/\.$/,'')+'.',w.hz,[kind,v],el);return w.hz}
-function sylTap(k,el){const d=splitSyl(k),ex=SW.find(x=>x.n===1&&x.sy[0].s.toLowerCase()===k)||SW.find(x=>x.first&&x.sy[0].s.toLowerCase()===k);
+function sylTap(k,el){const d=splitSyl(k),ex=SW.find(x=>x.n===1&&x.sy[0].s.toLowerCase()===k)||SW.find(x=>x.first&&x.sy[0].s.toLowerCase()===k)||SW.find(x=>x.sy.some(z=>z.s.toLowerCase()===k));
   dock(k,`${d.ini?`${d.ini} + ${d.fin==='i'&&ZI_INI.has(d.ini)?'-i':d.fin}`:'los'}${ex?`<br>In <span lang="zh">${ex.w.hz}</span> ${pyHTML(ex.w.py)}: ${ex.w.nl}`:'<br>Niet in je woordenlijst'}`,'韵'+k,null,el);return '韵'+k}
 async function sndPlayRow(btn){const me=++sndSeq,kind=btn.dataset.sseq,L=btn.dataset.sl.split(' '),lab=btn.innerHTML;
   btn.innerHTML=ic('stop','solo');btn.dataset.run='1';
@@ -5386,8 +5399,8 @@ async function sndPlayRow(btn){const me=++sndSeq,kind=btn.dataset.sseq,L=btn.dat
   btn.innerHTML=lab;delete btn.dataset.run;if(me===sndSeq)sndSeq++}
 const SND_ALT=(kind,v)=>[...new Set((kind==='ini'?INI_PART:FIN_PART).filter(g=>g.includes(v)).flat())].filter(x=>x!==v).concat(v==='i'?['-i']:v==='-i'?['i','e']:[]).slice(0,4);
 function openSndSheet(kind,sel){const seq=(kind==='ini'?INI_GROUPS:FIN_GROUPS).flatMap(g=>g[1]),at=seq.indexOf(sel),go=n=>openSndSheet(kind,seq[(at+n+seq.length)%seq.length]);closeSheet(true);sndSeq++;
-  const ex=exWords(sndPred(kind,sel),4),sw=sndChar(kind,sel),sx=kind==='fin'&&SND_BARE[sel]?sndChar(kind,sel,true):sel==='-i'?{hz:'韵zhi',py:'zhi1'}:null,nl=NL_DIFF.has(kind+':'+sel);
-  const syl=kind==='ini'?sndRow(sel):sel==='-i'?['zi','ci','si','zhi','chi','shi','ri']:[...new Set(ROWS.map(i=>i==='los'?spell('',sel):sel==='i'&&ZI_INI.has(i)?'':spell(i,sel)))].filter(sndHas);
+  const EP=sndPred(kind,sel),ex0=exWords(EP,4),ex=ex0.length?ex0:exWords(x=>x.sy.some(s=>EP({first:splitSyl(s.s.toLowerCase()),sy:[s]})),4),sw=sndChar(kind,sel),sx=kind==='fin'&&SND_BARE[sel]?sndChar(kind,sel,true):sel==='-i'?{hz:'韵zhi',py:'zhi1'}:null,nl=NL_DIFF.has(kind+':'+sel);
+  const syl=kind==='ini'?sndRow(sel):sel==='-i'?['zi','ci','si','zhi','chi','shi','ri']:[...new Set(ROWS.map(i=>i==='los'?spell('',sel):sel==='i'&&ZI_INI.has(i)||sel[0]==='u'&&'jqx'.includes(i)?'':spell(i,sel)))].filter(sndHas);
   const bg=document.createElement('div');bg.className='sheet-bg';const sh=document.createElement('div');sh.className='sheet snds';sh.setAttribute('role','dialog');sh.setAttribute('aria-label','Klank '+sel);
   sh.innerHTML=`<div class="grab"></div><button class="close ghost" aria-label="Sluiten">${ic('x','solo')}</button><div class="eyebrow">${kind==='ini'?'Medeklinker':'Klinker'} · ${at+1} van ${seq.length}</div>
   <div class="snh"><button type="button" class="wrarr" id="sndPrev" aria-label="Vorige klank">${ic('left','solo')}</button><div class="bigsnd">${sel}</div><button type="button" class="wrarr" id="sndNext" aria-label="Volgende klank">${ic('right','solo')}</button></div>
@@ -5428,7 +5441,7 @@ function rebuild(sy,i,s,t){return sy.map((k,j)=>j===i?{s,t:t===undefined?k.t:t}:
 function makeQ(kind){const pool=kind==='ton'?SW.filter(x=>x.n===1&&x.sy[0].t<5):kind==='par'?SW.filter(x=>x.n===2&&x.sy[0].t<5&&!(x.sy[0].t===3&&x.sy[1].t===3)):SW;const sh=shuffle(pool.slice());
   for(const x of sh){const s0=x.sy[0].s.toLowerCase(),d=x.first;let opts=null;
     if(kind==='ton'){opts=[1,2,3,4].map(t=>({txt:mark(s0,t),ok:t===x.sy[0].t,key:t,ct:[t]}))}
-    else if(kind==='par'){const a=x.sy[0].t,b=x.sy[1].t,L=[];for(let p=1;p<5;p++)for(let z=1;z<5;z++)if(!(p===a&&z===b)&&!(p===3&&z===3)&&(p===a||z===b))L.push([p,z]);
+    else if(kind==='par'){const a=x.sy[0].t,b=x.sy[1].t,L=[];for(let p=1;p<5;p++)for(let z=1;z<6;z++)if(!(p===a&&z===b)&&!(p===3&&z===3)&&(p===a||z===b))L.push([p,z]);
       opts=[[a,b],...shuffle(L).slice(0,3)].map(([p,z],i)=>({txt:mark(x.sy[0].s,p)+mark(x.sy[1].s,z),ok:i===0,ct:[p,z]}))}
     else if(kind==='ini'&&d.ini){const par=[...new Set(INI_PART.filter(g=>g.includes(d.ini)).flat())].filter(i=>i!==d.ini);const alt=shuffle(par).map(i=>spell(i,d.fin)).filter(s=>sndHas(s)&&s!==s0).slice(0,3);if(alt.length)opts=[x.sy[0].s.toLowerCase(),...alt].map((s,i)=>({txt:pyMarked(rebuild(x.sy,0,s)),ok:i===0,syl:s}))}
     else if(kind==='fin'&&d.fin){const par=[...new Set(FIN_PART.filter(g=>g.includes(d.fin)).flat())].filter(f=>f!==d.fin);const alt=shuffle(par).map(f=>spell(d.ini||(d.yw?'':''),f)).filter(s=>sndHas(s)&&s!==s0).slice(0,3);if(alt.length)opts=[s0,...alt].map((s,i)=>({txt:pyMarked(rebuild(x.sy,0,s)),ok:i===0,syl:s}))}
@@ -5447,7 +5460,7 @@ function renderQuiz(){const Z=SND.quiz;if(!Z)return renderQuizHome();const b=$('
   $('qPlay').onclick=()=>speak(q.w.hz);speak(q.w.hz);
   $('qOpts').onclick=e=>{const o=e.target.closest('[data-qo]');if(!o)return;const k=+o.dataset.qo,p=q.opts[k];
     if(Z.done===q){if(p.syl)speak(p.ok?q.w.hz:'韵'+p.syl);return}
-    Z.done=q;const ok=p.ok;if(ok)Z.score++;else{Z.miss.push({q,o:p});speak(q.w.hz)}
+    Z.done=q;actAdd();save();const ok=p.ok;if(ok)Z.score++;else{Z.miss.push({q,o:p});speak(q.w.hz)}
     $('qOpts').classList.add('done');[...$('qOpts').children].forEach((c,j)=>{if(!q.opts[j].syl)c.disabled=true;if(q.opts[j].ok)c.classList.add('right');else if(j===k)c.classList.add('wrong')});
     $('qFb').innerHTML=`<p><b class="verdict ${ok?'ok':'no'}">${ok?'Goed!':'Niet goed.'}</b> <span class="han-s">${hzHTML(q.w)}</span> ${pyHTML(q.w.py)} · ${q.w.nl}</p>${p.syl?'<p class="small muted">Tik op een antwoord om de klanken te vergelijken.</p>':''}`;$('qGo').innerHTML=`<button type="button" class="primary" id="qNext">${Z.i+1>=Z.qs.length?'Resultaat':'Volgende'}</button>`;
     $('qNext').onclick=()=>{Z.i++;Z.done=false;renderQuiz()};$('qNext').focus({preventScroll:true})}}
@@ -5474,7 +5487,7 @@ function cuRow(w){const r=document.createElement('div');r.className='li';r.tabIn
   const bx=document.createElement('div');bx.className='libtn';const ref=refOf(w.hz),kb=document.createElement('button');kb.type='button';kb.dataset.k=w.hz;knowBtn(kb,w,status(ref));kb.onclick=e=>{e.stopPropagation();toggleKnown(ref,kb)};bx.append(eb,kb);r.append(bx);
   rowOpen(r,w);return r}
 function custRows(q,body,rij){if(listLvl!==5&&!q)return 0;let n=0;
-  CUST.words.slice().reverse().forEach(cw=>{const w=CW[cw.hz];if(!w||w.id!==cw.id)return;if(q&&!wordMatch(w,q))return;n++;if(rij)rij.push(f=>f.append(cuRow(w)));else body.append(cuRow(w))});
+  CUST.words.slice().reverse().forEach(cw=>{const w=CW[cw.hz];if(!w||w.id!==cw.id)return;if(q&&!wordMatch(w,q))return;n++;if(rij){rij.push(f=>f.append(cuRow(w)));rij[rij.length-1].r=rank(w,q,$('q').value.trim())}else body.append(cuRow(w))});
   if(!q&&!n){const d=document.createElement('div');d.className='cuhint small muted';d.textContent='Nog geen eigen woorden. Tik op de knop hierboven, typ het Chinese woord en de pinyin verschijnt vanzelf. De stem kan het meteen uitspreken.';body.append(d)}
   return n}
 
@@ -5484,20 +5497,20 @@ function cwOpen(w,pre){CWE=w||null;const p=pre||{};cwDirty=!!w;
   $('cwHz').value=w?w.hz:(p.hz||'');$('cwPy').value=w?w.py:(p.py||'');$('cwNl').value=w?w.nl:'';$('cwHint').value=w?(w.hint||''):'';
   $('cwTitle').textContent=w?'Eigen woord bewerken':'Eigen woord toevoegen';$('cwDel').hidden=!w;$('cwDel').textContent='Verwijder';cwArm=false;$('cwMsg').textContent='';cwPrev();needPy();$('cwModal').hidden=false;setTimeout(()=>$('cwHz').focus(),30)}
 function cwClose(){$('cwModal').hidden=true;CWE=null}
-$('cwHz').addEventListener('input',()=>{const hz=$('cwHz').value.replace(/\s+/g,'');if(!cwDirty)$('cwPy').value=CJKRUN.test(hz)?lineSyl([...hz]).join(''):'';cwPrev()});
+$('cwHz').addEventListener('input',()=>{const hz=$('cwHz').value.replace(/\s+/g,'');if(!cwDirty){let p=CJKRUN.test(hz)?lineSyl([...hz]).join(''):'';if(!/(女|婴|幼|孤|少|胎|宠|健|男|血|托)儿$/.test(hz))p=p.replace(/([1-5])er2$/,'r$1');$('cwPy').value=p}cwPrev()});
 $('cwPy').addEventListener('input',()=>{cwDirty=!!$('cwPy').value.trim();cwPrev()});
-function cwSave(rec){const hz=$('cwHz').value.replace(/\s+/g,''),py=$('cwPy').value.trim().toLowerCase().replace(/v/g,'ü').replace(/\s+/g,' '),nl=$('cwNl').value.trim(),hint=$('cwHint').value.trim();
+function cwSave(rec){const hz=$('cwHz').value.replace(/\s+/g,''),py=$('cwPy').value.trim().toLowerCase().replace(/[’‘]/g,"'").replace(/v/g,'ü').replace(/\s+/g,' '),nl=$('cwNl').value.trim(),hint=$('cwHint').value.trim();
   const bad=m=>{$('cwMsg').textContent=m};
   if(!hz||!CJKRUN.test(hz))return bad('Typ alleen Chinese tekens, zonder spaties of leestekens.');
   if(hz.length>8)return bad('Maximaal 8 tekens.');
   if(IDX[hz]!==undefined)return bad(`${hz} zit al in HSK ${W[IDX[hz]].lvl}.`);
   if(EXTRA[hz]||FOODW[hz])return bad(`${hz} zit al in de app${FOODW[hz]?', bij het thema '+FOODW[hz].th:''}.`);
   if(CW[hz]&&(!CWE||CWE.hz!==hz))return bad('Dit eigen woord staat er al.');
-  if(!/^([a-zü']+[1-5] ?)+$/.test(py))return bad('Schrijf de pinyin met toonnummers, bijvoorbeeld ka1fei1.');
+  const ap=py.replace(/[’‘]/g,"'"),ns=(ap.match(/[1-5]/g)||[]).length,nt=[...hz].length;if(!/^([a-zü']+[1-5] ?)+$/.test(ap)||ns>nt||ns<nt-(hz.match(/儿/g)||[]).length)return bad('Geef elke lettergreep een toonnummer (neutrale toon is 5), bijvoorbeeld ka1fei1 of ma1ma5.');
   if(!nl)return bad('Vul de betekenis in.');
-  const was=CWE?CWE.hz:null;
+  const was=CWE?CWE.hz:null;if(was&&was!==hz&&S.x&&S.x[was]){setCd(hz,{...S.x[was]});setCd(was,null);save()}
   if(CWE){Object.assign(CWE,{hz,py:py.trim(),nl,hint})}else CUST.words.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),hz,py:py.trim(),nl,hint});
-  custSave();applyCustom();cwClose();if(!$('list').hidden&&listLvl!==5&&!$('q').value)listLvl=5;rerender();
+  custSave();applyCustom();recReset();cwClose();if(!$('list').hidden&&listLvl!==5&&!$('q').value)listLvl=5;rerender();
   speak(hz)}
 $('cwSave').onclick=()=>cwSave();$('cwCancel').onclick=cwClose;
 $('cwDel').onclick=()=>{if(!CWE)return;if(!cwArm){cwArm=true;$('cwDel').textContent='Zeker? Tik nog eens';setTimeout(()=>{cwArm=false;$('cwDel').textContent='Verwijder'},3500);return}
@@ -5513,7 +5526,7 @@ $('csSave').onclick=()=>{const title=$('csT').value.trim(),nl=$('csNl').value.tr
   if(text.length>12000||text.split('\n').length>120)return bad('Dit verhaal is te lang. Maak er twee van.');
   const probe=buildStory({id:'probe',title,nl,text});
   if(!probe.lines.length)return bad('Ik vind geen Chinese tekens in dit verhaal.');
-  if(probe.dropped&&!csWarn){csWarn=true;return bad(`${probe.dropped} teken${probe.dropped===1?'':'s'} (letters, cijfers of andere tekens) worden niet getoond. Tik nog eens op Bewaar om door te gaan.`)}
+  if(probe.dropped&&!csWarn){csWarn=true;return bad((probe.dropped===1?'1 bijzonder teken wordt':`${probe.dropped} bijzondere tekens worden`)+' niet getoond. Tik nog eens op Bewaar om door te gaan.')}
   let c=CSE;if(c){Object.assign(c,{title,nl,text})}else{c={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),title,nl,text};CUST.stories.push(c)}
   custSave();applyCustom();csClose();const k=STORIES.findIndex(st=>st.id===c.id);if(k>=0)openStory(k);else goStories('e')};
 $('csCancel').onclick=csClose;
@@ -5565,10 +5578,10 @@ function applyPref(){const sb=$('storyBox');sb.classList.toggle('nopy',!PREF.py)
 
 let cur=0;
 /* pinyin van een woord in een zin: bij 一 en 不 de toon die je echt zegt. In een getal, rangnummer of datum blijft 一 yī */
-function pyIn(tk,i){const L=lookup(tk[i]);if(!L)return '';const py=L.w.py,t=tk[i];if(t!=='一'&&t!=='不')return py;const n=tk[i+1]&&lookup(tk[i+1]),p=tk[i-1]||'';if(!n)return py;
+function pyIn(tk,i){const L=lookup(tk[i]);if(!L)return '';const py=L.w.py,t=tk[i];if(t==='过'&&/^(去|来|看|吃|喝|听|学|见|用|写|说|做|买|住|玩|到)$/.test(tk[i-1]||''))return 'guo5';if(t!=='一'&&t!=='不')return py;const n=tk[i+1]&&lookup(tk[i+1]),p=tk[i-1]||'';if(!n)return py;
   const a=+(/[1-5]/.exec(n.w.py)||[5])[0];if(t==='不')return a===4?'bu2':'bu4';
   if(/[第〇零一二两三四五六七八九十]$/.test(p)||/^[〇零一二三四五六七八九月号日]/.test(tk[i+1]))return 'yi1';return a===4?'yi2':'yi4'}
-function tokHTML(tk,tail){const OPEN='“‘（(《';const g=[];let lead='';
+function tokHTML(tk,tail){const OPEN='“‘（(《『「';const g=[];let lead='';
   tk.forEach((t,i)=>{const isW=!!lookup(t);const h=wordSpan(t,isW?pyIn(tk,i):'');
     if(isW){g.push(lead+h);lead=''}
     else if([...t].every(c=>OPEN.includes(c))){lead+=h}
@@ -5623,7 +5636,7 @@ function openSheet(L,src,hist){
     if(ln)ln.style.visibility=s2==='n'?'visible':'hidden';
     document.querySelectorAll('#storyBox .w,#chat .w').forEach(e=>{const l=lookup(e.dataset.t);if(l&&(L.i>=0?l.i===L.i:l.w.hz===w.hz)){e.classList.toggle('un-n',s2==='n');e.classList.toggle('un-l',s2==='l')}})};
   sh.querySelector('.close').focus();
-  let y0=null;sh.addEventListener('touchstart',e=>{y0=e.touches[0].clientY},{passive:true});
+  let y0=null;sh.addEventListener('touchstart',e=>{y0=sh.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
   sh.addEventListener('touchend',e=>{if(y0!==null&&e.changedTouches[0].clientY-y0>70)closeSheet();y0=null});
 }
 function closeSheet(now){if(!sheetEls)return;const [bg,sh]=sheetEls;sheetEls=null;sheetCur=null;sheetHist=[];document.querySelectorAll('.w.sel').forEach(x=>x.classList.remove('sel'));
@@ -5640,7 +5653,7 @@ function readFrom(j,id){
   const sents=[...document.querySelectorAll('#storyBox .sent')];
   document.querySelectorAll('.sent.reading').forEach(x=>x.classList.remove('reading'));
   if(id!==playId)return;if(j>=sents.length){stopRead();return}
-  const el=sents[j];el.classList.add('reading');el.scrollIntoView({block:'center',behavior:'smooth'});
+  const el=sents[j];el.classList.add('reading');el.scrollIntoView({block:'center',behavior:tkGlij()});
   const text=STORIES[cur].lines[j].tk.join('');
   const next=ok=>{if(id!==playId)return;if(!ok){stopRead();return}setTimeout(()=>readFrom(j+1,id),PREF.slow?600:380)};
   const toks=STORIES[cur].lines[j].tk;if(useClips())for(let a=1;a<=2;a++){const nl=STORIES[cur].lines[j+a];if(nl)prefetch(nl.tk.join(''),nl.tk)}
@@ -5720,7 +5733,7 @@ function renderWrite(){WR.ret=null;
   const g=$('wrGrid');g.innerHTML='';set.forEach(e=>{const b=document.createElement('button');b.type='button';const s=wrStat(e.c);b.className='wrc'+(s?(s.ok?' ok':' tr'):'');b.textContent=e.c;b.setAttribute('aria-label',e.c+(s?(s.ok?', gekend':', geoefend'):''));b.onclick=()=>wrOpen(WCH.indexOf(e));g.append(b)});
   const nx=set.find(e=>{const s=wrStat(e.c);return !(s&&s.ok)});$('wrGo').textContent=nx?`Oefen het volgende karakter: ${nx.c}`:`Alle karakters van HSK ${WR.lvl} geoefend`;$('wrGo').disabled=!nx;$('wrGo').onclick=()=>nx&&wrOpen(WCH.indexOf(nx));
   $('wrList').hidden=false;$('wrPrac').hidden=true;$('writeBack').hidden=true;$('wrTitle').textContent='Schrijven';$('wrPos').textContent='';setHash('schrijven')}
-async function wrOpen(i){WR.i=i;WR.writer&&WR.writer.cancelQuiz&&(()=>{try{WR.writer.cancelQuiz()}catch(x){}})();WR.writer=null;const e=WCH[i];if($('wrPrac').hidden)SCR.write=window.scrollY;$('wrTitle').textContent='Schrijven';$('wrList').hidden=true;$('wrPrac').hidden=false;$('writeBack').hidden=false;setHash('schrijven-oefenen');window.scrollTo(0,0);
+async function wrOpen(i){WR.i=i;WR.writer&&WR.writer.cancelQuiz&&(()=>{try{WR.writer.cancelQuiz()}catch(x){}})();WR.writer=null;const e=WCH[i];if($('wrPrac').hidden)SCR.write=window.scrollY;if(!wrStat(e.c))WR.mode='hint';$('wrTitle').textContent='Schrijven';$('wrList').hidden=true;$('wrPrac').hidden=false;$('writeBack').hidden=false;setHash('schrijven-oefenen');window.scrollTo(0,0);
   $('wrInfo').innerHTML=`<div class="wrbig han">${e.c}</div><div class="wrmeta"><div class="wrl2"><span class="py bigpy">${e.py?`<span class="t${e.py.t}">${mark(e.py.s,e.py.t)}</span>`:''}</span> <span class="meaning">${e.single?esc(e.single.nl):''}</span>${e.single?'':'<span class="muted small">in woorden:</span>'}</div><div class="wrwords">${e.words.filter(w=>w!==e.single).slice(0,3).map(w=>`<button type="button" class="speak" data-say="${w.hz}"><span class="han-s">${hzHTML(w)}</span> ${esc(w.nl)}</button>`).join('')}</div></div>`;
   const set=wrSet(),p=set.indexOf(e);$('wrPos').textContent=p>=0?`${p+1}/${set.length} · HSK ${e.lvl}`:'';
   $('wrPadBox').classList.add('loading');$('wrHint').innerHTML='';$('wrMsg').textContent='Laden…';$('wrExp').innerHTML='';$('wrCtl').innerHTML='';
@@ -5738,7 +5751,7 @@ function wrHint(k){const g=$('wrHint');if(WR.mode!=='hint'||!WR.json||k==null||k
   const a=Math.atan2(e[1]-q[1],e[0]-q[0]),h=sz*.036,pt=t=>`${(e[0]+h*Math.cos(a+t)).toFixed(1)},${(e[1]+h*Math.sin(a+t)).toFixed(1)}`;
   g.setAttribute('viewBox',`0 0 ${sz} ${sz}`);
   g.innerHTML=`<clipPath id="wrHc"><path transform="translate(${pd} ${pd+900*sc}) scale(${sc} ${-sc})" d="${WR.json.strokes[k]}"/></clipPath><path class="hv" transform="translate(${pd} ${pd+900*sc}) scale(${sc} ${-sc})" d="${WR.json.strokes[k]}"/><path class="ht" clip-path="url(#wrHc)" d="${d}" style="stroke-width:${(sz*.17).toFixed(0)};stroke-dasharray:${(L+sz*.1).toFixed(0)};--l:${(L+sz*.1).toFixed(0)};animation-duration:${Math.round(450+L/sz*900)}ms"/><path class="hp" d="${d}"/><polygon class="ha" points="${pt(0)} ${pt(2.3)} ${pt(-2.3)}"/><circle class="hr" cx="${P[0][0]}" cy="${P[0][1]}" r="${(sz*.03).toFixed(1)}"/><circle class="hs" cx="${P[0][0]}" cy="${P[0][1]}" r="${(sz*.03).toFixed(1)}"/>`}
-function wrModeBtns(){['hint','trace','mem'].forEach(m=>$('wrM_'+m).setAttribute('aria-pressed',String(WR.mode===m)))}
+function wrModeBtns(){['hint','trace','mem'].forEach(m=>$('wrM_'+m).setAttribute('aria-pressed',String(WR.mode===m)));$('wrInfo').querySelectorAll('.wrbig,.wrwords .han-s').forEach(x=>x.style.visibility=WR.mode==='mem'?'hidden':'')}
 function wrExplain(k){if(!WR.json||k<0||k>=WR.n){$('wrExp').innerHTML='';return}const o=WORD[WCH[WR.i].c]||'',s=o.length===WR.n?WST[o[k]]:null,rad=(WR.json.radStrokes||[]).includes(k);
   $('wrExp').innerHTML=`<div class="wrst"><span class="wrno">${k+1}<small>/${WR.n}</small></span><div>${s?`<b><span class="han-s">${s[0]}</span> ${s[1]}</b> · ${s[2]} `:''}<span class="muted">${s?'· ':''}begint ${wrWhere(WR.json.medians[k])}${rad?' · <span class="wrrad">deel van de radicaal</span>':''}</span></div></div>`}
 function wrQuiz(outline){const w=WR.writer,e=WCH[WR.i],hint=WR.mode==='hint';if(!w)return;try{w.cancelQuiz()}catch(x){}
@@ -5747,10 +5760,10 @@ function wrQuiz(outline){const w=WR.writer,e=WCH[WR.i],hint=WR.mode==='hint';if(
   w.quiz({leniency:hint?1.3:1.15,showHintAfterMisses:hint?false:outline?2:3,highlightOnComplete:true,
     onCorrectStroke:d=>{const left=d.strokesRemaining;$('wrMsg').className='verdict ok';$('wrMsg').textContent=left?`Goed! Nog ${left} ${left===1?'streek':'streken'}.`:'Goed!';if(outline&&left)wrExplain(d.strokeNum+1);wrHint(hint&&left?d.strokeNum+1:-1)},
     onMistake:d=>{WR.mistakes=d.totalMistakes;$('wrMsg').className='verdict no';$('wrMsg').textContent=d.isBackwards?(hint?'Andersom: start bij de stip.':'Goede plek, maar de verkeerde richting. Probeer het andersom.'):hint?'Bijna. Start bij de stip, volg de pijl.':d.mistakesOnStroke>=(outline?2:3)?'Kijk naar de oplichtende streek en volg die.':`Niet goed: dit is streek ${d.strokeNum+1}. Let op plek en richting.`;if(!outline&&d.mistakesOnStroke>=2)wrExplain(d.strokeNum);if(hint)wrHint(d.strokeNum)},
-    onComplete:r=>{const m=r.totalMistakes,ok=!outline&&m<=2;$('wrMsg').className='verdict '+(m<=2?'ok':'no');
+    onComplete:r=>{const m=r.totalMistakes,ok=!outline&&m<=2;actAdd();save();$('wrMsg').className='verdict '+(m<=2?'ok':'no');
       $('wrMsg').textContent=(m===0?'Perfect geschreven!':m<=2?`Goed geschreven, met ${m} ${m===1?'foutje':'foutjes'}.`:`Klaar, met ${m} fouten. Probeer het nog eens.`)+(m>2?'':hint?' Probeer het nu zonder hints.':outline?' Probeer het nu uit je hoofd.':'');
       S.wr=S.wr||{};const st=S.wr[e.c]||{n:0};st.n=(st.n||0)+1;st.t=Date.now();if(ok)st.ok=1;if(!outline)st.b=Math.min(st.b==null?99:st.b,m);S.wr[e.c]=st;save();
-      $('wrCtl').innerHTML=`<button type="button" id="wrAgain">${ic('redo')}Nog eens</button>`+(outline&&m<=2?`<button type="button" class="primary" id="wrToMem">${hint?'Overtrek':'Uit je hoofd'}</button>`:'');
+      $('wrCtl').innerHTML=`<button type="button" id="wrAgain">${ic('redo')}Nog eens</button>`+(outline&&m<=2?`<button type="button" class="primary" id="wrToMem">${hint?'Overtrek':'Uit je hoofd'}</button>`:'')+(ok&&wrSet().indexOf(e)<wrSet().length-1?`<button type="button" class="primary" id="wrDoor" style="min-height:0;padding-block:9px">Volgende</button>`:'');if($('wrDoor'))$('wrDoor').onclick=()=>wrStep(1);
       $('wrAgain').onclick=()=>wrMode(WR.mode);const tm=$('wrToMem');if(tm)tm.onclick=()=>wrMode(hint?'trace':'mem')}})}
 function wrMode(m){WR.mode=m;wrModeBtns();const w=WR.writer;if(!w)return;try{w.cancelQuiz()}catch(x){}
   $('wrMsg').className='small';const C=$('wrCtl');
@@ -5765,6 +5778,7 @@ $('writeBack').onclick=()=>{if(!$('wrPrac').hidden){if(WR.writer)try{WR.writer.c
 ['1','2','3'].forEach(l=>$('wrT'+l).onclick=()=>{WR.lvl=+l;renderWrite()});
 ['hint','trace','mem'].forEach(m=>$('wrM_'+m).onclick=()=>wrMode(m));
 $('wrPrevC').onclick=()=>wrStep(-1);$('wrNextC').onclick=()=>wrStep(1);
+if(window.ResizeObserver)new ResizeObserver(()=>{const w=WR.writer,s=Math.round($('wrPad').getBoundingClientRect().width);if(!w||!s)return;w.updateDimensions({width:s,height:s,padding:Math.round(s*.06)});if($('wrHint').innerHTML)wrHint(WR.k)}).observe($('wrPad'));
 
 
 /* ---- gesprekken: luisteren, kiezen, zelf zeggen ---- */
@@ -5825,10 +5839,10 @@ function tkStep(){if(T.wacht)return;const me=++tkSeq,d=DIALS[tk],l=d.lines[T.pos
 /* foute keuzes: zinnen van dezelfde rol, uit dit gesprek en uit gesprekken van hetzelfde niveau */
 function tkOpts(l){const d=DIALS[tk],t=tkText(l),n=t.length,ok=x=>x.me===l.me&&tkText(x)!==t&&x.nl!==l.nl,near=a=>shuffle(a.filter(ok)).sort((x,y)=>Math.abs(tkText(x).length-n)-Math.abs(tkText(y).length-n)),A=near(d.lines).slice(0,3),B=near(DIALS.filter(x=>x!==d&&x.lvl===d.lvl).flatMap(x=>x.lines)).slice(0,6);
   const o=[l,shuffle(A)[0],shuffle(B)[0]].filter(Boolean);return shuffle(o)}
-function tkDock(h){$('tkDock').innerHTML=h;requestAnimationFrame(tkDown)}
+function tkDock(h){const d=$('tkDock');d.innerHTML=h;d.scrollTop=0;requestAnimationFrame(tkDown)}
 function tkHead(l,kop){const L=DIALS[tk].lines,n=L.filter(tkMine).length,i=L.slice(0,L.indexOf(l)).filter(tkMine).length+1;return `<div class="tkq"><small>${kop}<span>${i} van ${n}</span></small><b>${l.nl}</b></div>`}
 function tkAsk(l){T.miss=false;T.ask=l;
-  if(T.mode==='k'){const O=tkOpts(l);tkDock(tkHead(l,'Hoe zeg je dit?')+`<div class="tko">${O.map((o,k)=>`<button type="button" data-tk="${k}"><span class="sent">${tokHTML(o.tk).replace(/role="button" tabindex="0"/g,'')}</span><small class="why">Dit betekent: ${o.nl}</small></button>`).join('')}</div>`);
+  if(T.mode==='k'){const O=tkOpts(l);tkDock(tkHead(l,'Hoe zeg je dit?')+`<div class="tko">${O.map((o,k)=>`<button type="button" data-tk="${k}"><span class="sent">${tokHTML(o.tk).replace(/role="button" tabindex="0"/g,'')}</span><small class="why">= ${o.nl}</small></button>`).join('')}</div>`);
     [...$('tkDock').querySelectorAll('.tko button')].forEach((b,k)=>b.onclick=()=>{if(T.ask!==l)return;if(O[k]===l){b.classList.add('right');T.ask=null;[...b.parentNode.children].forEach(x=>x.disabled=true);tkOwn(l)}else{b.classList.add('wrong');b.disabled=true;if(!T.miss){T.miss=true;T.wrong++}}})}
   else{tkDock(tkHead(l,'Zeg dit in het Chinees')+`<div class="row tkr"><button type="button" class="primary" id="tkMic">${ic('mic')}Spreek in</button><button type="button" id="tkShow">${ic('speaker')}Laat horen</button></div>`);$('tkMic').onclick=()=>{if(T.ask===l)spDial()};$('tkShow').onclick=()=>{if(T.ask!==l)return;const j=T.pos;tkAdd(j);T.pos++;T.turns++;tkLive(j,l);
       tkDock(tkHead(l,'Zei jij het ook zo?')+'<div class="row tkr"><button type="button" id="tkNo">Nog niet</button><button type="button" class="primary" id="tkYes">Ja, verder</button></div>');
@@ -5929,7 +5943,7 @@ function spFinish(){if(!SP.on||SP.st!=='bezig')return;clearTimeout(SP.t);const h
   const toon=r.M.some((m,i)=>m===2&&!SP.T.ch[i].vrij);spSay(`<b class="spg ${r.pct>=80?'g':r.pct>=60?'m':'s'}">${r.pct}%</b> ${r.pct>=95?'太好了! Alles verstaan.':r.pct>=80?(toon?'Goed! Oranje: let op de toon.':'Goed verstaanbaar!'):r.pct>=60?'Bijna. Kijk naar de kleuren.':'Luister en probeer het nog eens.'}`);spBtns(r);
   if(r.pct>=80)SP.t=setTimeout(()=>{if(me===SP.seq&&SP.st==='klaar'){SP.i++;spItem(true)}},r.pct>=95?1300:2400)}
 function spEnd(){SP.st='eind';micUit();if(!SP.res.some(Boolean)){spClose();return}if(SP.kind==='w'){kEind();return}if(SP.d)SP.d.stop().catch(()=>{});const own=SP.L.map((x,i)=>({x,r:SP.res[i]})).filter(o=>o.x.me&&o.r),n=own.length,avg=n?Math.round(own.reduce((a,o)=>a+o.r.pct,0)/n):0,alles=n===SP.L.filter(x=>x.me).length;
-  $('spI').blur();$('spP').style.width='100%';$('spN').textContent='';if(alles&&n){S.sp=S.sp||{};S.sp[SP.key]=Math.max(S.sp[SP.key]||0,avg);const rs=readSet();rs.add(SP.key);S.r=[...rs];save();if(avg>=80)burst()}
+  $('spI').blur();$('spP').style.width='100%';$('spN').textContent='';if(alles&&n){S.sp=S.sp||{};S.sp[SP.key]=Math.max(S.sp[SP.key]||0,avg);const rs=readSet();rs.add(SP.key);S.r=[...rs];actAdd(n);save();if(avg>=80)burst()}
   const W_=new Map();own.forEach(({r})=>r.G.tk.forEach(t=>{if(t.p||W_.has(t.t))return;const m=Math.min(...t.id.map(i=>r.G.ch[i].opt||r.G.ch[i].vrij?3:r.M[i]));if(m<3)W_.set(t.t,m)}));const lst=[...W_].sort((a,b)=>a[1]-b[1]).slice(0,9);
   $('spB').innerHTML=`<div class="spe"><small class="muted">${SP.kind==='v'?'Voorgelezen':'Gesprek gevoerd'}</small><div class="bigsnd">${avg}%</div><p>${avg>=90?(SP.u?'太好了! Je uitspraak klinkt goed.':'太好了! De spraakherkenning verstond je bijna helemaal.'):avg>=75?'Goed gedaan, je bent goed te volgen.':'Een mooi begin. Luister de zinnen nog eens en probeer het opnieuw.'}</p>${lst.length?`<h3>Oefen deze nog</h3><div class="opl">${lst.map(([t])=>{const w=lookup(t).w;return `<button type="button" class="opc" data-say="${t}"><b lang="zh">${t}</b><small>${pyHTML(w.py)}</small></button>`}).join('')}</div>`:''}
     <h3>Per zin</h3><div class="splst">${own.map(({x,r})=>`<button type="button" data-say="${tkText(x.l)}"><span lang="zh">${tkText(x.l)}</span><b class="spg ${r.pct>=80?'g':r.pct>=60?'m':'s'}">${r.pct}%</b></button>`).join('')}</div></div>`;
@@ -5946,7 +5960,7 @@ $('spk').addEventListener('click',e=>{if(e.target.closest('#uSaf')){uSafari();re
   else if(id==='spM'){if(SP.u){if(uRood())uZetUit();else uNeem()}else spMic()}else if(id==='spHow')spHelp();else if(id==='spHowX'&&SP.u){spDraw(SP.st==='klaar'?SP.r:null,SP.st==='klaar');if(SP.st!=='klaar')uHint()}else if(id==='spHowX'){const k=SP.st==='bezig'||SP.st==='hoor';spDraw(SP.txt.length>SP.base?spJudge(SP.T.ch,SP.txt.slice(SP.base)):null,!k);if(k)spHint();spFocus()}});
 $('spI').addEventListener('input',v=>{const e=$('spI');SP.comp=!!(v&&v.isComposing);spText(e.value);e.scrollTop=e.scrollHeight});
 $('spI').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();const b=$('spA').querySelector('.primary');if(b)b.click()}else if(e.key==='Escape')spClose()});
-function spHelp(){$('spk').classList.add('hulp');$('spB').innerHTML=`<div class="sphow"><b>Chinees inspreken op je iPhone</b><p>De taal kiest je iPhone, niet deze app.</p><ol><li>Houd de wereldbol ingedrukt, kies het Chinese toetsenbord (简体拼音) en tik <b>daarna</b> pas op de microfoon.</li><li><b>Toch Nederlands?</b> Houd de microfoon ingedrukt. Zie je een lijst met talen, kies dan Chinees (Mandarijn).</li><li><b>Springt hij steeds terug?</b> Ga naar Instellingen › Algemeen › Toetsenbord en laat bij de dicteertalen alleen Chinees aan. Dicteren in het Nederlands werkt dan niet tot je het terugzet.</li><li><b>Nederlands en Chinees samen in één toetsenbord?</b> Haal dat weg bij Toetsenborden en voeg ze los toe.</li></ol><p>Nog geen Chinees toetsenbord? Voeg bij Toetsenborden Chinees (vereenvoudigd), Pinyin toe en zet Dicteren aan.</p><button type="button" id="spHowX">Terug naar de zin</button></div>`;$('spB').scrollTop=0}
+function spHelp(){$('spk').classList.add('hulp');$('spB').innerHTML=`<div class="sphow"><b>Chinees inspreken op je iPhone of iPad</b><p>De taal kiest je iPhone, niet deze app.</p><ol><li>Houd de wereldbol ingedrukt, kies het Chinese toetsenbord (简体拼音) en tik <b>daarna</b> pas op de microfoon.</li><li><b>Toch Nederlands?</b> Houd de microfoon ingedrukt. Zie je een lijst met talen, kies dan Chinees (Mandarijn).</li><li><b>Springt hij steeds terug?</b> Ga naar Instellingen › Algemeen › Toetsenbord en laat bij de dicteertalen alleen Chinees aan. Dicteren in het Nederlands werkt dan niet tot je het terugzet.</li><li><b>Nederlands en Chinees samen in één toetsenbord?</b> Haal dat weg bij Toetsenborden en voeg ze los toe.</li></ol><p>Nog geen Chinees toetsenbord? Voeg bij Toetsenborden Chinees (vereenvoudigd), Pinyin toe en zet Dicteren aan.</p><button type="button" id="spHowX">Terug naar de zin</button></div>`;$('spB').scrollTop=0}
 /* op de computer (Chrome of Edge) luistert Claude zelf mee */
 (async()=>{try{const d=window.claude&&claude.use?await claude.use('dictation'):null;if(!d)return;SP.dd=d;d.onPartial(e=>{SP.part=e.text||'';spText(SP.fin+SP.part)});d.onFinal(e=>{SP.fin+=e.text||'';SP.part='';spText(SP.fin)});
   d.onState(e=>{const on=e.state==='listening',b=$('spM');b.setAttribute('aria-pressed',on);b.classList.toggle('wacht',e.state==='starting');if(SP.on&&SP.st==='bezig'&&(on||e.state==='idle'))spHint()})}catch(e){}})();
@@ -6026,12 +6040,12 @@ function uKlank(r,G){const UKO=.52*uDr(r),o=r.o.L[0],F=[],nm=s=>s?s.replace(/^-.
   return{pct:Math.min(mis?79:100,Math.round(q/tot*100)),M:[m],D:F.length?[{k:0,m,F}]:[],E:1,anders:laag===aant,kl:SP.T0.kl,stem:r.stem,o:r.o,hoor:[],f0:r.f0,reach:1,end:true,over:0,u:true}}
 const nmk=s=>s?s.replace(/^-.$/,'i'):s;
 function uReken(r,G){if(uLos())return uKlank(r,G);const W=uDoel(G);const nn=G.length,dr=uDr(r),dz=z=>.5*(z==='t'?.4+.6*dr:dr),st=(p,z)=>p>=(nn>3||nn>1&&z!=='t'?.6:1)*dz(z)?3:p>=.3*dz(z)?2:0,D=[],M=[],vm=G.length===1?uVorm(r.f0):null;let q=0,tot=0,mist=0,E=0,en=0;
-  r.o.L.forEach((o,k)=>{const g=G[k];if(!o){M.push(3);return}if(g.vrij){M.push(3);return}const w=W[k],F=[];let m=3;/* één lettergreep: het oor voor losse klanken beslist mee */if(o.oor&&G.length===1)o.oor.forEach((q,n)=>{const z=n?'f':'i',x=o[z];if(!q||!x)return;const p=uSm(z,q.w,q.n,x.p),h=z==='i'?'ri':'rf';x.p=Math.min(1,p*.5/.45);o[h]=Math.max(o[h],p);if(q.b!==q.w){x.b=nmk(q.b);x.a=x.b}else{x.b=z==='i'?w.i:w.f;x.a=nmk(q.a)}});/* klinkt er op die plek wel iets dat erop lijkt? */const kort=G.length<3,ga=.25,gf=Math.min(1,o.rf/ga),gi=o.i?Math.min(1,o.ri/ga):gf,hf=Math.min(1,Math.max(o.rf,o.qf)/ga),hi=o.i?Math.min(1,Math.max(o.ri,o.qi)/ga):hf,weg=Math.max(hf,hi)<.2;E+=kort?Math.max(o.rf,o.qf)+(o.i?Math.max(o.ri,o.qi):0):o.rf+(o.i?o.ri:0);en+=o.i?2:1;if(o.i)o.i.p*=gi;o.f.p*=gf;if(vm&&vm[g.t]&&!w.T.slice(1).length&&o.t.p<.5){const st2=[1,2,3,4].filter(t=>t!==g.t&&vm[t]);o.t.p=st2.length?Math.max(o.t.p,.3):.55}o.t.p*=hf;[['i',.3],['f',.35],['t',.35]].forEach(([z,wt])=>{if(!o[z]||(z==='t'&&(w.T.length>3||o.zt)))return;const p=o[z].p,s=st(p,z);tot+=wt;q+=wt*Math.min(1,p/dz(z));o[z].p=Math.min(1,p*.5/dz(z));if(s<m)m=s;if(s<3)F.push({z,s,moet:z==='i'?w.i:z==='f'?w.f:g.t,als:z==='t'?(w.T.includes(o.t.b)?o.t.a:o.t.b):o[z].b!==(z==='i'?w.i:w.f)?o[z].b:o[z].a})});M.push(m);if(weg){mist++;D.push({k,m:0,F:[{z:'x',s:0}]})}else if(F.length)D.push({k,m,F})});
+  r.o.L.forEach((o,k)=>{const g=G[k];if(!o){M.push(3);return}if(g.vrij){M.push(3);return}const w=W[k],F=[];let m=3;/* één lettergreep: het oor voor losse klanken beslist mee */if(o.oor&&G.length===1)o.oor.forEach((q,n)=>{const z=n?'f':'i',x=o[z];if(!q||!x)return;const p=uSm(z,q.w,q.n,x.p),h=z==='i'?'ri':'rf';x.p=Math.min(1,p*.5/.45);o[h]=Math.max(o[h],p);if(q.b!==q.w){x.b=nmk(q.b);x.a=x.b}else{x.b=z==='i'?w.i:w.f;x.a=nmk(q.a)}});/* klinkt er op die plek wel iets dat erop lijkt? */const kort=G.length<3,ga=.25,gf=Math.min(1,o.rf/ga),gi=o.i?Math.min(1,o.ri/ga):gf,hf=Math.min(1,Math.max(o.rf,o.qf)/ga),hi=o.i?Math.min(1,Math.max(o.ri,o.qi)/ga):hf,weg=Math.max(hf,hi)<.2;E+=kort?Math.max(o.rf,o.qf)+(o.i?Math.max(o.ri,o.qi):0):o.rf+(o.i?o.ri:0);en+=o.i?2:1;if(o.i)o.i.p*=gi;o.f.p*=gf;if(vm&&vm[g.t]&&!w.T.slice(1).length&&o.t.p<.5){const st2=[1,2,3,4].filter(t=>t!==g.t&&vm[t]);o.t.p=st2.length?Math.max(o.t.p,.3):.55}o.t.p*=hf;[['i',.3],['f',.35],['t',.35]].forEach(([z,wt])=>{if(!o[z]||(z==='t'&&(w.T.length>3||o.zt)))return;const p=o[z].p,s=st(p,z);tot+=wt;q+=wt*Math.min(1,p/dz(z));o[z].p=Math.min(1,p*.5/dz(z));if(s<m)m=s;if(s<3)F.push({z,s,sandhi:z==='t'&&w.T.join()==='2,3',moet:z==='i'?w.i:z==='f'?w.f:g.t,als:z==='t'?(w.T.includes(o.t.b)?o.t.a:o.t.b):o[z].b!==(z==='i'?w.i:w.f)?o[z].b:o[z].a})});M.push(m);if(weg){mist++;D.push({k,m:0,F:[{z:'x',s:0}]})}else if(F.length)D.push({k,m,F})});
   /* zei je maar een stukje van de zin, dan kan de rest niet goed zijn */const deelg=nn>3?Math.min(1,r.hoor.filter(h=>!UINI.includes(h[0])).length/nn/.45):1;
   E=en?E/en:0;return{pct:tot?Math.min(G.length===1&&D.length?79:100,Math.round(q/tot*100*deelg*Math.max(.12,Math.min(1,G.length<3?(E-.04)/.24:(E-.12)/.28)))):0,M,D,E,anders:E<(G.length<3?.2:.28),o:r.o,hoor:r.hoor,f0:r.f0,reach:G.length,end:true,over:0,u:true}}
 const uPy=h=>{let o='',v=false;h.forEach(([t])=>{const ini=UINI.includes(t);if(ini&&!v&&o)o+=' ';if(!ini&&!v&&o)o+=' ';o+=t;v=ini});return o.trim()};
 function uFout(f){if(f.z==='x')return '<span>Niet gehoord, of het klonk heel anders.</span>';const n=f.s===2?'leek op':'klonk als';if(f.z==='t')return `<span>${cont(f.moet)}<b>Toon ${f.moet}</b> ${n} toon ${f.als}</span>`;return `<span><b>${esc(f.moet.replace(/^-.$/,'i'))}</b> ${n} <b>${esc(f.als||'niets')}</b></span>`}
-function uTip(f){if(f.z==='x')return '';if(f.z==='t')return UTIP[f.moet]||'';const H=f.z==='i'?INI_HINT:FIN_HINT,t=H[f.moet==='-r'?'-i':f.moet];return t?t.split(/\.\s(?=[A-Z])/).slice(0,2).join('. ').replace(/\.?$/,'.'):''}
+function uTip(f){if(f.z==='x')return '';if(f.z==='t')return f.sandhi?'Voor nog een derde toon gaat deze omhoog, als een tweede toon.':UTIP[f.moet]||'';const H=f.z==='i'?INI_HINT:FIN_HINT,t=H[f.moet==='-r'?'-i':f.moet];return t?t.split(/\.\s(?=[A-Z])/).slice(0,2).join('. ').replace(/\.?$/,'.'):''}
 function uUitleg(r){const G=SP.T.ch,w=SP.kind==='w',tkv=k=>{const t=SP.T.tk.find(t=>t.id&&t.id.includes(k));return t?t.t:''};let h='';
   if(w&&r.o){h+=`<div class="ume">${G.length===1?[['i','Begin'],['f','Eind'],['t','Toon']].filter(([z])=>r.o.L[0]&&r.o.L[0][z]&&!(z==='t'&&r.kl)&&!(z==='t'&&G[0].t===5)).map(([z,n])=>{const p=r.o.L[0][z].p,v=Math.round(Math.min(1,p/.5)*100);return `<div class="${p>=.5?'ok':p>=.15?'half':'mis'}"><small>${n}</small><b>${z==='t'?'toon '+G[0].t:esc(r.kl?r.o.L[0][z].w.replace(/^-.$/,'i'):uDoel(G)[0][z])}</b><i><u style="width:${v}%"></u></i></div>`}).join(''):''}</div>`}
   if(r.D.length&&!r.anders)h+=`<div class="ufs">${r.D.slice(0,5).map((d,i)=>{const g=G[d.k];return `<button type="button" class="uf" data-say="${esc(tkv(d.k))}"><span class="uh ${d.m?'half':'mis'}" lang="zh">${g.c===g.s?'':esc(g.c)}<small>${esc(g.py)}</small></span><span class="ud">${d.F.map(uFout).join('')}${i<2&&uTip(d.F[0])?`<em>${uTip(d.F[0])}</em>`:''}</span>${ic('speaker')}</button>`}).join('')}</div>`;
@@ -6079,7 +6093,7 @@ function uHint(){uKnop('');const g=MIC.soort==='geen';$('spk').classList.toggle(
   if(MIC.soort==='bestand')spSay('<span>Tik op de knop en neem de zin op. <button type="button" class="lnk" id="uAnders">Andere manieren</button></span>');else spSay(SP.kind==='w'?'Tik op de microfoon en zeg het na.':SP.kind==='g'?'Tik op de microfoon en zeg het in het Chinees.':'Tik op de microfoon en lees de zin voor.')}
 /* de link gaat ook mee op het klembord, voor als de app Safari niet zelf opent */
 function uSafari(){const u='https://'+ULINK+'#'+curHash,na=ok=>setTimeout(()=>{if(SP.on&&!document.hidden){const b=INAPP?'Safari':'je browser',t=`<span>Opent ${b} niet? ${ok?`De link is gekopieerd. Plak hem in de adresbalk van ${b}.`:`Typ dit in ${b}:`} <span class="ulk">${u}</span></span>`,c=document.querySelector('.ucode');if(c)c.innerHTML=t;else spSay(t)}},1200);try{navigator.clipboard.writeText(u).then(()=>na(true),()=>na(false))}catch(e){na(false)}}
-function uKlaar(r,x){if(!SP.on)return;SP.opn=x;clearTimeout(SP.t);if(!r){SP.st='bezig';uKnop('');spBtns();MIC.nul=(MIC.nul||0)+1;if(MIC.nul>2)MIC.aan=false;if(MIC.aan){uNeem(true,'Ik hoorde niets. Probeer het nog eens, wat dichter bij de microfoon.');return}spSay('Ik hoorde niets. Tik op de microfoon en probeer het nog eens.');return}
+function uKlaar(r,x){if(!SP.on)return;SP.opn=x;clearTimeout(SP.t);if(!r){SP.st='bezig';uKnop('');spBtns();MIC.nul=(MIC.nul||0)+1;if(MIC.nul>2)MIC.aan=false;if(!MIC.aan&&!MIC.bezig)micUit();if(MIC.aan){uNeem(true,'Ik hoorde niets. Probeer het nog eens, wat dichter bij de microfoon.');return}spSay('Ik hoorde niets. Tik op de microfoon en probeer het nog eens.');return}
   if(!MIC.aan&&!MIC.bezig)micUit();MIC.nul=0;SP.st='klaar';SP.ok=r.pct>=80;SP.r=r;const druk=typeof r.ru==='number'&&r.ru<URU&&r.pct<70,o=SP.res[SP.i];if(!o||r.pct>=o.pct)SP.res[SP.i]={pct:r.pct,M:r.M,G:SP.T};spDraw(r,true);uKnop('');{const q=(SP.L[SP.i]||{}).kv;if(q&&r.kl){S.sk=S.sk||{};if(!(S.sk[q]>=r.pct)){S.sk[q]=r.pct;save()}}}
   spSay(`<b class="spg ${r.pct>=80?'g':r.pct>=60?'m':'s'}">${r.pct}%</b> ${r.pct>=95?'太好了! Dit klinkt goed.':r.pct>=80?(r.D.length?'Goed! Kijk nog even naar de kleuren.':'Goed!'):druk?'Het is hier te rumoerig om dit goed te beoordelen. Zeg het nog eens, dichter bij de microfoon.':r.kl&&r.anders?'Dit klonk als een andere klank.':r.anders?(r.hoor.filter(([t])=>!UINI.includes(t)).length<SP.T.ch.length*.6?'Ik hoorde maar een deel. Zeg de hele '+(SP.kind==='w'?'tekst':'zin')+'.':'Dit klonk als een andere tekst.'):r.pct>=60?'Bijna. Hieronder zie je wat beter kan.':'Luister naar het voorbeeld en probeer het nog eens.'}`);spBtns(r);if(SP.kind==='w')uToon(r);const me=SP.seq;uWacht();
   if((SP.kind!=='w'||SP.L.length>1)&&r.pct>=95&&!r.D.some(d=>!d.m))SP.t=setTimeout(()=>{if(me===SP.seq&&SP.st==='klaar'){SP.i++;spItem()}},1900)}
@@ -6102,19 +6116,19 @@ async function uWacht(){const me=SP.seq;if(!MIC.aan||!SP.on||MIC.soort!=='mic'||
   catch(e){if(me!==SP.seq||!SP.on)return;if(e&&e.name==='stil'){if(++MIC.leeg<3)uWacht();else{MIC.leeg=0;MIC.aan=false;micUit()}return}if(SP.st==='op'){SP.st='bezig';uKnop('');spBtns();uHint()}}}
 /* opnieuw luisteren zodra dat kan: bij een nieuw woord, na het voorbeeld, of als je terugkomt in de app */
 function uDoor(){if(!MIC.aan||!SP.on||!SP.u||MIC.soort!=='mic'||document.hidden)return;if(MIC.bezig){if(MIC.bezig.weg){const me=SP.seq;setTimeout(()=>{if(me===SP.seq)uDoor()},80)}return}if(SP.st==='bezig')uNeem(true);else if(SP.st==='klaar')uWacht()}
-async function uNeem(auto,zeg){if(!SP.on)return;if(auto!==true)auto=false;if(SP.st==='op'){if(MIC.bezig&&MIC.bezig.stop)MIC.bezig.stop('ok');return}if(SP.st==='werk'||SP.st==='wacht'||SP.st==='ander')return;clearTimeout(SP.t);stopAudio();
+async function uNeem(auto,zeg){if(!SP.on)return;if(auto!==true)auto=false;if(SP.st==='op'){if(MIC.bezig&&MIC.bezig.stop)MIC.bezig.stop('ok');return}if(SP.st==='werk'||SP.st==='wacht'||SP.st==='ander')return;clearTimeout(SP.t);stopAudio();if(SP.st==='bezig'&&$('spk').classList.contains('hulp')){spDraw(null);spBtns()}
   if(SP.st==='klaar'){SP.seq++;micWeg();spDraw(null);spBtns()}
   if(MIC.soort==='bestand'){SP.st='bezig';$('uF').value='';$('uF').click();return}
   if(MIC.soort!=='geen')MIC.aan=true;const me=SP.seq;SP.st='wacht';if(!micOpen()){uKnop('wacht');spSay('De microfoon gaat aan…')}uBewaar();oorAan().catch(()=>{});
   try{const p=micNeem();if(zeg){const w=setInterval(()=>{if(me!==SP.seq||SP.st!=='wacht'){clearInterval(w);if(me===SP.seq&&SP.st==='op')spSay('<b>'+zeg+'</b>')}},30)}const id=await p;if(me!==SP.seq||!SP.on)return;await uBeoordeel(id)}
   catch(e){if(me!==SP.seq||!SP.on)return;SP.st='bezig';uKnop('');spBtns();const n=e&&e.name;if(n==='weg'){uHint();return}MIC.aan=false;micUit();if(n==='model'){uStuk(e.fout);return}
     if(n==='NotAllowedError'||n==='SecurityError'){const s=await micState();let b='';try{b=(await navigator.permissions.query({name:'microphone'})).state}catch(q){}if(me!==SP.seq)return;if(INAPP||s==='unavailable'){uVergeet();MIC.soort=GEEN;uHint();return}uMicHulp(e,s,b);return}
-    if(n==='NotFoundError'){MIC.soort=GEEN;uHint();return}spSay('De microfoon werkte niet. Tik nog eens om het opnieuw te proberen.')}}
+    if(n==='NotFoundError'){uVergeet();spSay('Er is geen microfoon gevonden. Sluit er een aan en tik nog eens op de microfoon.');return}spSay('De microfoon werkte niet. Tik nog eens om het opnieuw te proberen.')}}
 $('uF').setAttribute('accept',/Android/.test(navigator.userAgent)?'audio/*':'audio/*,video/*');$('uF').setAttribute('capture','user');
 $('uF').onchange=async()=>{const f=$('uF').files[0];if(!f||!SP.on)return;const me=SP.seq;SP.st='werk';uKnop('werk');spSay('Opname wordt gelezen…');oorAan().catch(()=>{});let x;try{x=await uBestand(f)}catch(e){if(me===SP.seq){SP.st='bezig';uKnop('');spSay('Dit bestand kon ik niet lezen. Neem het nog eens op.')}return}if(me===SP.seq)await uBeoordeel(x)};
 function uAnders(){$('spk').classList.add('hulp');$('spB').innerHTML='<div class="sphow"><b>Zo kan de app je stem horen</b><ol><li><b>Live microfoon.</b> Werkt als je deze pagina opent in Safari of Chrome.</li><li><b>Opnemen.</b> Tik op de microfoonknop en neem de zin op.</li><li><b>Dicteren met je toetsenbord.</b> Dan herkent je telefoon de woorden, maar de app hoort je klanken en tonen niet.</li></ol><p>Je opname blijft op je toestel en wordt nergens bewaard.</p><div class="row"><button type="button" id="spHowX">Terug naar de zin</button><button type="button" id="uToets">Dicteren</button></div></div>';$('spB').scrollTop=0}
 /* je eigen opname terughoren */
-function uTerug(){if(!SP.opn)return;stopAudio();const x=SP.opn,n=x.length,B=new ArrayBuffer(44+n*2),v=new DataView(B),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]))*32767,true);if(SP.ou)URL.revokeObjectURL(SP.ou);SP.ou=URL.createObjectURL(new Blob([B],{type:'audio/wav'}));AUD=HOOFD;try{AUD.onended=AUD.onerror=AUD.oncanplaythrough=AUD.onplaying=AUD.onpause=null;AUD.muted=false;AUD.src=SP.ou;AUD.playbackRate=1;const p=AUD.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function uTerug(){if(!SP.opn)return;clearTimeout(SP.t);stopAudio();const x=SP.opn,n=x.length,B=new ArrayBuffer(44+n*2),v=new DataView(B),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]))*32767,true);if(SP.ou)URL.revokeObjectURL(SP.ou);SP.ou=URL.createObjectURL(new Blob([B],{type:'audio/wav'}));AUD=HOOFD;try{AUD.onended=AUD.onerror=AUD.oncanplaythrough=AUD.onplaying=AUD.onpause=null;AUD.muted=false;AUD.src=SP.ou;AUD.playbackRate=1;const p=AUD.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 /* een los woord of een losse klank nazeggen */
 const UINL='bo po mo fo de te ne le ge ke he ji qi xi zhi chi shi ri zi ci si'.split(' ');
 function uWoord(k,terug,srt,vk){const kl=k.startsWith('韵'),s=k.slice(1),w=kl?null:lookup(k).w,l={tk:[k],nl:w?w.nl:srt&&vk?`<b>${vk}</b> klinkt als: ${SND_SHORT[srt][vk]}`:'Klank '+s};spOpen({kind:'w',key:'w:'+k,L:[{l,me:true,kv:kl&&srt&&vk?srt+':'+vk:null}],T:kl?{ch:[{c:s,s,t:1,py:mark(s,1)}],tk:[{t:k,id:[0]}],kl:srt?srt==='ini'?'i':'f':UINL.includes(s)?'i':'f'}:null,done:terug})}
@@ -6138,7 +6152,7 @@ const naamOk=n=>/^[\p{L}\p{N}](?:[\p{L}\p{N} ._-]*[\p{L}\p{N}])?$/u.test(n)&&n.l
   const kies=nw=>{$('pIn').setAttribute('aria-pressed',!nw);$('pNw').setAttribute('aria-pressed',nw);$('inlogForm').hidden=nw;$('nieuwForm').hidden=!nw;$('meeRij').hidden=!ACC.heeft();if(nw&&!$('nieuwe-naam').value)$('nieuwe-naam').value=$('username').value};
   $('pIn').onclick=()=>kies(false);$('pNw').onclick=()=>kies(true);
   P.addEventListener('click',e=>{const b=e.target.closest('[data-oog]');if(!b)return;e.preventDefault();const i=$(b.dataset.oog),t=i.type==='password';i.type=t?'text':'password';b.textContent=t?'Verberg':'Toon';b.setAttribute('aria-label',t?'Wachtwoord verbergen':'Wachtwoord tonen');i.focus()});
-  const gaan=async(f,nw)=>{const n=f.elements.username.value.trim(),wi=f.elements.password,w=wi.value;meld(f,'');if(nw&&!naamOk(n)){meld(f,'Kies een naam van 3 tot 30 letters of cijfers.');f.elements.username.focus();return}if(nw&&w.length<8){meld(f,'Kies een wachtwoord van minstens 8 tekens.');wi.focus();return}
+  const gaan=async(f,nw)=>{const n=f.elements.username.value.trim(),wi=f.elements.password,w=wi.value;meld(f,'');if(nw&&!naamOk(n)){meld(f,'Kies een naam van 3 tot 30 tekens: letters en cijfers, met ertussen eventueel een spatie, punt of streepje.');f.elements.username.focus();return}if(nw&&w.length<8){meld(f,'Kies een wachtwoord van minstens 8 tekens.');wi.focus();return}
     knop(f,true);try{const B=await fbKlaar();if(!B.aan)throw{code:'uit'};const u=nw?await B.nieuw(n,w):await B.login(n,w);wi.type='password';ACC.in({id:u.id,naam:u.naam||n},nw&&!$('meeRij').hidden&&$('mee').checked);
       /* de browser vraagt nu of hij het wachtwoord mag bewaren */
       try{if(window.PasswordCredential)await Promise.race([navigator.credentials.store(new PasswordCredential({id:n,name:n,password:w})),new Promise(z=>setTimeout(z,1500))])}catch(e){}location.reload()}
@@ -6152,7 +6166,8 @@ const naamOk=n=>/^[\p{L}\p{N}](?:[\p{L}\p{N} ._-]*[\p{L}\p{N}])?$/u.test(n)&&n.l
     <details class="field"><summary>Wachtwoord wijzigen</summary><form id="wwForm" method="post" action="./"><input type="text" name="username" autocomplete="username" hidden><label for="wwOud">Huidig wachtwoord<input class="fld" id="wwOud" name="current" type="password" autocomplete="current-password" required></label><label for="wwNw">Nieuw wachtwoord<input class="fld" id="wwNw" name="new" type="password" autocomplete="new-password" minlength="8" passwordrules="minlength: 8;" required></label><p class="pm" role="alert"></p><button type="submit">Wijzigen</button></form></details>
     <details class="field"><summary>Account verwijderen</summary><form id="wegForm" method="post" action="./"><p class="small muted">Je account en al je voortgang worden voorgoed gewist. Dit kan niet ongedaan worden gemaakt.</p><input type="text" name="username" autocomplete="username" hidden><label for="wegWw">Wachtwoord<input class="fld" id="wegWw" name="current" type="password" autocomplete="current-password" required></label><p class="pm" role="alert"></p><button type="submit">Account voorgoed verwijderen</button></form></details>`;
   $('accNaam').textContent=ACC.ik.naam;document.querySelectorAll('#accPaneel [name=username]').forEach(i=>i.value=ACC.ik.naam);
-  $('accUit').onclick=async()=>{const b=$('accUit');b.disabled=true;$('accMsg').textContent='Voortgang opslaan…';let ok=false;try{clearTimeout(cloudT);if(CLOUD){await CLOUD.set({state:JSON.stringify(S),u:S.u||(S.u=Date.now())});if(CUDOC&&(CUST.words.length||CUST.stories.length))await CUDOC.set({json:JSON.stringify({words:CUST.words,stories:CUST.stories}),u:CUST.u||Date.now()});ok=true}}catch(e){}
+  $('accUit').onclick=async()=>{const b=$('accUit');b.disabled=true;$('accMsg').textContent='Voortgang opslaan…';let ok=false;try{clearTimeout(cloudT);if(CLOUD){const R=cloudRead(await CLOUD.get());if(R&&R.u!==SYNCU&&R.u!==S.u)mergeCloud(R.st);await CLOUD.set({state:JSON.stringify(S),u:S.u||(S.u=Date.now())});if(CUDOC){const C=custRead(await CUDOC.get());if(C&&C.u!==CUSY&&C.u!==CUST.u)custMerge(C.p)}if(CUDOC&&(CUST.words.length||CUST.stories.length))await CUDOC.set({json:JSON.stringify({words:CUST.words,stories:CUST.stories}),u:CUST.u||Date.now()});ok=true}}catch(e){}
+    if(!ok&&!b.dataset.toch){b.dataset.toch=1;b.disabled=false;b.textContent='Toch uitloggen';$('accMsg').textContent='Je voortgang opslaan in je account lukte niet. Controleer je internet en probeer het later nog eens. Log je toch uit, dan blijft hij alleen op dit toestel staan.';return}
     try{const B=await fbKlaar();if(B.aan)await B.uit()}catch(e){}CLOUD=null;ACC.uit(ok);try{sessionStorage.removeItem('hsk-gast')}catch(e){}location.hash='';location.reload()};
   $('wwForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,m=f.querySelector('.pm');m.classList.remove('goed');m.textContent='';if($('wwNw').value.length<8){m.textContent='Kies een wachtwoord van minstens 8 tekens.';return}knop(f,true);try{const B=await fbKlaar();await B.klaar;await B.wachtwoord($('wwOud').value,$('wwNw').value);try{if(window.PasswordCredential)navigator.credentials.store(new PasswordCredential({id:ACC.ik.naam,name:ACC.ik.naam,password:$('wwNw').value}))}catch(x){}f.reset();f.elements.username.value=ACC.ik.naam;m.classList.add('goed');m.textContent='Je wachtwoord is gewijzigd.'}catch(x){m.textContent=/credential|wrong-password/.test(x&&x.code||'')?'Het huidige wachtwoord klopt niet.':fbFout(x)}knop(f,false)});
   $('wegForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,m=f.querySelector('.pm');m.textContent='';knop(f,true);try{const B=await fbKlaar();await B.klaar;await B.weg($('wegWw').value);CLOUD=null;clearTimeout(cloudT);ACC.uit(true);location.hash='';location.reload()}catch(x){m.textContent=/credential|wrong-password/.test(x&&x.code||'')?'Het wachtwoord klopt niet.':fbFout(x);knop(f,false)}})})();
@@ -6171,17 +6186,17 @@ const naamOk=n=>/^[\p{L}\p{N}](?:[\p{L}\p{N} ._-]*[\p{L}\p{N}])?$/u.test(n)&&n.l
         if(r.body&&r.body.getReader){const R=r.body.getReader(),D=[];for(;;){const x=await R.read();if(x.done)break;D.push(x.value);const m=Math.min(x.value.length,n-got);got+=m;tel(m)}d=new Blob(D,{type:h['content-type']})}else d=await r.blob();
         await c.put(u,new Response(d,{headers:h}));tel(n-got);return}
       catch(e){tel(-got);if(sig.aborted||i>=2)throw e;await new Promise(z=>setTimeout(z,900*(i+1)))}}}
-  async function maak(){AF=new AbortController();const sig=AF.signal;zet('bezig');let af=0,tot=0;const teken=()=>toon('bezig',tot?`Bezig: ${mb(af)} van ${mb(tot)} MB. Je kunt de app intussen gewoon gebruiken.`:'Bezig…','Stoppen',tot?af/tot:0),tel=n=>{af+=n;teken()};teken();
+  async function maak(){AF=new AbortController();const sig=AF.signal;zet('bezig');let af=0,tot=0;const teken=()=>sig.aborted||toon('bezig',tot?`Bezig: ${mb(af)} van ${mb(tot)} MB. Je kunt de app intussen gewoon gebruiken.`:'Bezig…','Stoppen',tot?af/tot:0),tel=n=>{af+=n;teken()};teken();
     try{const s=await(await fetch('sw.js',{cache:'no-store',signal:sig})).text(),ver=/VERSIE = '(\w+)'/.exec(s)[1],L=JSON.parse(/LIJST = (\{.*?\})[,;]/.exec(s)[1]),J=await stemLijst(),S=Object.values(J.files).flat();
       const W=Object.entries(L).map(([u,h])=>[u,+h.split('-')[1]]);tot=W.reduce((a,x)=>a+x[1],0)+S.reduce((a,x)=>a+x.n,0);teken();
-      const c=await caches.open(NAAM+ver),q=[...W],loop=async()=>{while(q.length){const[u,n]=q.shift();await haal(c,u,n,tel,sig)}};await Promise.all([loop(),loop(),loop(),loop()]);
+      const c=await caches.open(NAAM+ver);await c.put('_lijst',new Response(JSON.stringify(L)));for(const k of await caches.keys()){if(!k.startsWith(NAAM)||k===NAAM+ver)continue;const o=await caches.open(k),l=await o.match('_lijst');if(l){const OL=await l.json();for(const u in L)if(OL[u]===L[u]&&!await c.match(u)){const r=await o.match(u);if(r)await c.put(u,r)}}await caches.delete(k)}const q=[...W],loop=async()=>{while(q.length){const[u,n]=q.shift();await haal(c,u,n,tel,sig)}};await Promise.all([loop(),loop(),loop(),loop()]);
       /* de stem laadt zichzelf al; daarna alleen aanvullen wat nog ontbreekt */
       if(TTS.st==='loading'){const b=af,n=S.reduce((a,x)=>a+x.n,0);while(TTS.st==='loading'){if(sig.aborted)throw new Error('stop');af=b+TTS.prog*n;teken();await new Promise(z=>setTimeout(z,250))}af=b}
       const cs=await caches.open(STEM),H=new Set((await cs.keys()).map(r=>r.url.split('?')[0].split('/').pop()));for(const x of S){if(H.has(x.u.split('?')[0].split('/').pop()))tel(x.n);else await haal(cs,new URL(x.u,location.href).href,x.n,tel,sig)}
       await c.put('_lijst',new Response(JSON.stringify(L)));if(sig.aborted)throw new Error('stop');
       const r=await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});await new Promise((z,n)=>{const w=r.installing||r.waiting||r.active;if(!w||w.state==='activated')return z();const k=setTimeout(()=>n(new Error('traag')),30000);w.addEventListener('statechange',()=>{if(w.state==='activated'){clearTimeout(k);z()}else if(w.state==='redundant'){clearTimeout(k);n(new Error('installeren'))}})});
       zet('1');try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}aan()}
-    catch(e){if(sig.aborted){half('Gestopt. Wat al binnen is, blijft bewaard.');return}half(e&&e.name==='QuotaExceededError'?'Er is te weinig ruimte op dit toestel. Maak ruimte vrij en ga dan verder.':navigator.onLine?'Dit lukte niet helemaal. Wat al binnen is, blijft bewaard.':'Je internet viel weg. Ga verder zodra je weer verbinding hebt.')}finally{AF=null}}
+    catch(e){const gestopt=sig.aborted;AF.abort();if(gestopt){half('Gestopt. Wat al binnen is, blijft bewaard.');return}half(e&&e.name==='QuotaExceededError'?'Er is te weinig ruimte op dit toestel. Maak ruimte vrij en ga dan verder.':navigator.onLine?'Dit lukte niet helemaal. Wat al binnen is, blijft bewaard.':'Je internet viel weg. Ga verder zodra je weer verbinding hebt.')}finally{AF=null}}
   K.onclick=async()=>{if(stand==='bezig'){if(AF)AF.abort();return}if(stand==='aan'){K.disabled=true;zet(null);await wis();K.disabled=false;uit();return}if(!AF)maak()};
   if(!kan)toon('niet','Deze browser kan de app niet bewaren voor gebruik zonder internet.','');
   else if(lees()==='1'){aan();navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})}
