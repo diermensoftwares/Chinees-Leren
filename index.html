@@ -1163,7 +1163,7 @@ span.opc,.sheet span.opc{background:transparent;border:1px dashed var(--fill2);b
   @keyframes fbup{from{transform:translateY(60%);opacity:0}}
 }
 @media (max-width:899px) and (max-height:740px){.stage.q .opts{gap:8px}}
-@media (max-width:899px) and (max-height:500px) and (orientation:landscape){#quiz .stage.q{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:center;column-gap:16px;padding-bottom:80px}.stage.q .qleft{min-height:0!important;height:200px}.stage.q .opts button{min-height:60px}}
+@media (max-width:899px) and (max-height:500px) and (orientation:landscape){#quiz .stage.q{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:center;column-gap:16px;padding-bottom:80px}.stage.q .qleft{min-height:0!important;height:200px}.stage.q .qleft>.mizi>.cell{--c:min(calc(var(--w) * var(--k)),100cqh,calc((100cqw - (var(--n) - 1) * 6px) / var(--n)))}.stage.q .opts button{min-height:60px}}
 .finl{border-radius:var(--r2)}
 .stile{border-color:transparent;background:var(--fill)}
 /* woordenlijst */
@@ -3199,7 +3199,7 @@ S.v=2;
 function saveLocal(){S.u=Date.now();const t=JSON.stringify(S);try{localStorage.setItem(KEY,t)}catch(e){try{localStorage.removeItem(KEY+'-overrides');localStorage.setItem(KEY,t)}catch(x){}}}
 function save(){saveLocal();cloudPush()}
 /* een ander tabblad heeft bewaard: neem dat over, anders overschrijft dit tabblad het bij de volgende keer bewaren */
-addEventListener('storage',e=>{if(e.key==='hsk-eigenaar'){location.reload();return}if(!e.newValue||e.key!==KEY&&e.key!==KEY+'-custom')return;try{const p=JSON.parse(e.newValue);if(e.key===KEY){if(p.v!==2||typeof p.c!=='object')return;S=p}else{if(!Array.isArray(p.words)||!Array.isArray(p.stories))return;CUST=p;applyCustom()}if(!Q)rerender()}catch(x){}});
+addEventListener('storage',e=>{if(e.key==='hsk-eigenaar'){location.reload();return}if(!e.newValue||e.key!==KEY&&e.key!==KEY+'-custom')return;try{const p=JSON.parse(e.newValue);if(e.key===KEY){if(p.v!==2||typeof p.c!=='object')return;S=p}else{if(!Array.isArray(p.words)||!Array.isArray(p.stories))return;CUST=p;if(CWE)CWE=CUST.words.find(x=>x.id===CWE.id)||null;if(CSE)CSE=CUST.stories.find(x=>x.id===CSE.id)||null;applyCustom()}if(!Q)rerender()}catch(x){}});
 /* tijdstip van de versie die dit apparaat en de app het laatst samen hadden: is de app verder dan dat, dan eerst samenvoegen */
 let SYNCU=0,cloudSeen=0;try{SYNCU=+localStorage.getItem(KEY+'-sync')||0}catch(e){}
 function setSyncU(u){SYNCU=u;cloudSeen=Date.now();try{localStorage.setItem(KEY+'-sync',u)}catch(e){}}
@@ -4620,7 +4620,7 @@ const STORIES=[
 我 认为 学习 语言 最 重要 的 是 坚持 。|Ik vind dat volhouden het belangrijkste is bij het leren van een taal.
 如果 你 也 想 学 中文 ， 一定 不要 害怕 说 错 。|Als jij ook Chinees wilt leren, wees dan vooral niet bang om fouten te maken.`},
 {lvl:3,t:"小 狗 不见 了",nl:"Het hondje is weg",s:`
-我 的 小 狗 很 可爱 ， 我 每 天 都 带 它 出去 玩儿 。|Mijn hondje is heel lief, ik neem hem elke dag mee naar buiten om te spelen.
+我 的 小 狗 很 可爱 ， 我 每 天 都 带 它 出去 玩 。|Mijn hondje is heel lief, ik neem hem elke dag mee naar buiten om te spelen.
 有 一 天 ， 我 打开 门 ， 它 突然 跑 出去 了 。|Op een dag deed ik de deur open en rende hij ineens naar buiten.
 我 到处 找 它 ， 可是 找 不 到 。|Ik zocht hem overal, maar kon hem niet vinden.
 我 很 难过 ， 也 很 着急 。|Ik was heel verdrietig en ook erg ongerust.
@@ -4679,8 +4679,8 @@ function readSet(){return new Set((S.r||[]).filter(x=>typeof x==='string'))}
 /* ---------- eigen woorden en verhalen ---------- */
 const CJK=/[㐀-鿿]/,CJKRUN=/^[㐀-鿿]+$/;
 const PMAP={';':'，','；':'，',',':'，','.':'。','?':'？','!':'！',':':'：','…':'。','—':'，','、':'、','，':'，','。':'。','？':'？','！':'！','：':'：','“':'“','”':'”','‘':'‘','’':'’','《':'《','》':'》','（':'（','）':'）','「':'“','」':'”','『':'‘','』':'’'};
-const HZC='零一二三四五六七八九';function getalHz(n){if(n<10)return HZC[n];let o='',nul=false;for(const [w,t] of [[1000,'千'],[100,'百'],[10,'十'],[1,'']]){const c=Math.floor(n/w)%10;if(c){if(nul&&o)o+='零';o+=(w===10&&c===1&&!o?'':HZC[c])+t;nul=false}else nul=true}return o}
-const cijfers=t=>t.normalize('NFKC').length&&t.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/(^|[^\w.:,])(\d{1,12})(?![\w:%]|[.,]\d)/g,(m,v,d,i,h)=>{const na=h[i+m.length]||'',N=+d;if(d.length>4||d.length===4&&na==='年'||d.length>1&&d[0]==='0')return v+[...d].map(c=>HZC[c]).join('');if(N===2&&/[个只本杯件张口位天年岁点块次条家辆瓶碗双把]/.test(na)&&v!=='第')return v+'两';return v+getalHz(N)});
+const HZC='零一二三四五六七八九';function getalHz(n){if(n<10)return HZC[n];if(n>9999){const h=Math.floor(n/1e4),r=n%1e4;return(h===2?'两':getalHz(h))+'万'+(r?(r<1000?'零':'')+getalHz(r):'')}let o='',nul=false;for(const [w,t] of [[1000,'千'],[100,'百'],[10,'十'],[1,'']]){const c=Math.floor(n/w)%10;if(c){if(nul&&o)o+='零';o+=(w===10&&c===1&&!o?'':w===1000&&c===2?'两':HZC[c])+t;nul=false}else nul=true}return o}
+const cijfers=t=>String(t||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/(^|[^\d.,])(\d{1,3}(?:,\d{3})+)(?![\d,.])/g,(m,v,d)=>v+d.replace(/,/g,'')).replace(/(^|[^\w.:,])(\d{1,12})(?![\w:%]|[.,]\d)/g,(m,v,d,i,h)=>{const rest=h.slice(i+m.length).trimStart(),na=rest[0]||'',N=+d;if(d.length>4&&!(d.length<9&&d[0]!=='0'&&(/[元块人个米公次本天名只张件]/.test(na)||N%1000===0))||d.length===4&&na==='年'||d.length>1&&d[0]==='0')return v+[...d].map(c=>HZC[c]).join('');if(N===2&&/^(?:[个只本杯件张口位天岁点块次条家辆瓶碗双把人种周]|年(?!级)|小时|分钟)/.test(rest)&&v!=='第')return v+'两';return v+getalHz(N)});
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let CHPY=null;
 function chPy(){if(CHPY)return CHPY;CHPY={};W.concat(Object.values(EXTRA)).forEach(w=>{const ch=[...w.hz],sy=tokens(w.py).filter(k=>!k.sp);if(ch.length===sy.length)ch.forEach((c,i)=>{if(!CHPY[c])CHPY[c]=sy[i].s+sy[i].t})});return CHPY}
