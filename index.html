@@ -1477,7 +1477,6 @@ html.poort #poort{display:grid;min-height:calc(100svh - env(safe-area-inset-top,
 .offb{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
 .offb i{display:block;height:100%;width:0;border-radius:99px;background:var(--jade);transition:width .2s linear}
 #offT{min-height:2.9em}
-.sgrp .rgb:only-child{border-radius:999px}
 </style>
 
 <div class="wrap">
@@ -1499,7 +1498,7 @@ html.poort #poort{display:grid;min-height:calc(100svh - env(safe-area-inset-top,
   <label class="fl">Titel in het Chinees<input id="csT" class="fld han" lang="zh" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="我的家"></label>
   <label class="fl">Titel in het Nederlands (niet verplicht)<input id="csNl" class="fld" autocomplete="off" placeholder="Mijn huis"></label>
   <label class="fl">Verhaal, één zin per regel<textarea id="csS" class="fld han" lang="zh" rows="8" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="我家有四个人。|Mijn gezin heeft vier personen.&#10;我喜欢喝咖啡。"></textarea></label>
-  <p class="small muted">Zet een | achter een zin voor de vertaling. Pinyin en woordgrenzen maakt de app zelf. Wil je zelf bepalen welke tekens één woord zijn? Zet er dan spaties tussen: 我 喜欢 咖啡。</p>
+  <p class="small muted">Zet de vertaling achter de zin, met een streepje (|) ertussen. Pinyin en woordgrenzen maakt de app zelf. Wil je zelf bepalen welke tekens één woord zijn? Zet er dan spaties tussen: 我 喜欢 咖啡。</p>
   <p class="small" id="csMsg" aria-live="polite"></p>
   <div class="row"><button type="button" id="csSave" class="primary">Bewaar en lees</button></div>
   <div class="row"><button type="button" id="csDel" class="ghost" hidden>Verwijder verhaal</button><button type="button" id="csCancel" class="ghost" style="margin-left:auto">Annuleer</button></div>
@@ -4689,10 +4688,13 @@ function segLine(raw){const tk=[];let dropped=0;const chunks=raw.replace(/　/g,
   return {tk,dropped}}
 function autoFor(tk){const chars=[...tk.join('')],syl=lineSyl(chars);let off=0;
   tk.forEach(t=>{const n=[...t].length;if(CJK.test(t)&&!knownTok(t)&&!AUTO[t])AUTO[t]={hz:t,py:syl.slice(off,off+n).join(''),nl:'Nog geen betekenis. Voeg het toe als eigen woord.',hint:'',lvl:0,auto:true};off+=n})}
-/* het streepje voor de vertaling: een Chinees toetsenbord maakt er ｜ van, of zelfs het teken 丨 */
-const STREEP=/[|｜│┃∣❘¦︱]|丨(?=.*[A-Za-z])/;
+const STREEP=/\s*[|｜丨│┃︱︳∣❘ǀ¦]+\s*/;
+function zinDelen(raw){const m=STREEP.exec(raw);if(m)return[raw.slice(0,m.index),raw.slice(m.index+m[0].length).split(STREEP).join(' ')];
+  const v=/^(.*[\u3400-\u9fff][。！？!?.…”"』」]*)(\s*)([^\u3400-\u9fff]*[A-Za-zÀ-ÿ]{2}[^\u3400-\u9fff]*)$/.exec(raw);
+  if(v&&(/[。！？!?.…”"』」]$/.test(v[1])||v[2]&&/[a-zà-ÿ]\s+\S/i.test(v[3])))return[v[1],v[3].replace(/^[\s\-–—:=(（]+/,'').replace(/^([^(（]*)[)）]$/,'$1')];
+  return[raw,'']}
 function buildStory(c){const lines=[];let dropped=0;
-  String(c.text).split('\n').forEach(raw=>{const i=raw.search(STREEP);const zh=i<0?raw:raw.slice(0,i),nl=i<0?'':raw.slice(i+1);if(!zh.trim())return;
+  String(c.text).split('\n').forEach(raw=>{const [zh,nl]=zinDelen(raw);if(!zh.trim())return;if(!CJK.test(zh)){const l=lines[lines.length-1];if(l&&!l.nl&&/[A-Za-zÀ-ÿ]{2}/.test(raw))l.nl=esc(raw.trim());return}
     const r=segLine(zh);if(!r.tk.some(t=>CJK.test(t)))return;dropped+=r.dropped;autoFor(r.tk);lines.push({tk:r.tk,nl:esc(nl.trim())})});
   let tt=segLine(c.title||'');if(!tt.tk.some(t=>CJK.test(t))){const f=lines[0]?lines[0].tk.filter(t=>CJK.test(t)).join('').slice(0,6):'';tt=segLine(f)}
   tt.tk=tt.tk.filter(t=>CJK.test(t));autoFor(tt.tk);
@@ -5580,7 +5582,7 @@ function openStory(k,keep){const y=window.scrollY;if(!keep)stopRead();
   if(st.lines[0])prefetch(st.lines[0].tk.join(''),st.lines[0].tk);
   $('readMeta').innerHTML=st.custom?'Eigen verhaal':`<span class="rmh">HSK ${st.lvl} · </span>verhaal ${k+1} van ${NB}`;$('editStory').hidden=!st.custom;
   $('storyBox').innerHTML=`<h2 class="ttl">${st.t.split(' ').map((t,i,a)=>wordSpan(t,pyIn(a,i))).join('')}<span class="tr" style="font-size:1rem">${st.nl}</span></h2>`+
-    st.lines.map((l,j)=>`<p class="sent" data-j="${j}">${tokHTML(l.tk)}<span class="nb sgrp"><button type="button" class="rgb pl" data-ps="${j}" title="Zin afspelen" aria-label="Zin afspelen">${ic('play','solo')}</button>${l.nl?`<button type="button" class="rgb nlb" data-nl="${j}" aria-pressed="false" title="Vertaling van deze zin" aria-label="Vertaling van deze zin">NL</button>`:''}</span><span class="tr">${l.nl}</span></p>`).join('');
+    st.lines.map((l,j)=>`<p class="sent" data-j="${j}">${tokHTML(l.tk)}<span class="nb sgrp"><button type="button" class="rgb pl" data-ps="${j}" title="Zin afspelen" aria-label="Zin afspelen">${ic('play','solo')}</button><button type="button" class="rgb nlb" data-nl="${j}" aria-pressed="false" title="Vertaling van deze zin" aria-label="Vertaling van deze zin">NL</button></span><span class="tr">${l.nl}</span></p>`).join('');
   $('storyBox').querySelector('.ttl .tr').style.display='block';
   {const n=srcNew(SRC.st(k)).length,b=$('learnStory');b.hidden=!n;b.textContent=n===1?'Leer 1 woord uit dit verhaal':`Leer ${Math.min(n,BATCH)} woorden uit dit verhaal`;b.onclick=()=>startLearn(null,SRC.st(k))}
   $('nextStory').hidden=k>=STORIES.length-1;applyPref();clearTimeout(readMsgT);setReadBtn();if(keep)window.scrollTo(0,y);
