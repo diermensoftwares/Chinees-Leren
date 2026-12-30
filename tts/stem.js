@@ -8,12 +8,13 @@ async function openCache() { try { if (self.caches) return await caches.open(CAC
 function leaf(u) { return String(u).split('?')[0].split('/').pop(); }
 
 /* wat al op dit apparaat staat, op bestandsnaam: na een nieuwe versie van de pagina blijft het model bruikbaar */
+var OUD = [];
 async function cacheMap(cache, keep) {
   var m = {};
   if (!cache) return m;
   try {
     var ks = await cache.keys();
-    for (var i = 0; i < ks.length; i++) { var n = leaf(ks[i].url); if (keep[n] && !m[n]) m[n] = ks[i]; else cache.delete(ks[i]); }
+    for (var i = 0; i < ks.length; i++) { var n = leaf(ks[i].url); if (keep[n] && !m[n]) m[n] = ks[i]; else OUD.push(ks[i]); }
   } catch (e) {}
   return m;
 }
@@ -36,7 +37,11 @@ async function loadPart(cache, have, p, out, off, onBytes) {
       break;
     } catch (e) { onBytes(-got); if (tr >= 2) throw e; await new Promise(function (z) { setTimeout(z, 700 * (tr + 1)); }); }
   }
-  if (cache) { try { await cache.put(BASE + p.u, new Response(out.slice(off, off + p.n), { headers: { 'Content-Type': 'application/octet-stream' } })); STORED++; } catch (e) {} }
+  /* opslag vol: het bewaarde geluid weg (dat maakt de stem zo weer), anders wordt de hele stem elke keer opnieuw opgehaald */
+  for (tr = 0; cache && tr < 2; tr++) {
+    try { await cache.put(BASE + p.u, new Response(out.slice(off, off + p.n), { headers: { 'Content-Type': 'application/octet-stream' } })); STORED++; break; }
+    catch (e) { try { var ks = await caches.keys(); for (var i = 0; i < ks.length; i++) if (/^hsk-clips-/.test(ks[i])) await caches.delete(ks[i]); } catch (x) {} }
+  }
 }
 
 async function loadModel(cache, have, parts, onBytes) {
@@ -120,7 +125,7 @@ var MC = new MessageChannel(), waiting = null;
 MC.port1.onmessage = function () { var w = waiting; waiting = null; if (w) w(); };
 function breathe() { return new Promise(function (r) { waiting = r; MC.port2.postMessage(0); }); }
 /* hoe sterk de toonvorm telt bij de neutrale toon en bij een derde toon aan het eind, en hoe zacht de neutrale toon is */
-var NEUT = 0.75, DRIE = 0.85, LICHT = 0.72, STEMV = '17', queue = Promise.resolve();
+var NEUT = 0.75, DRIE = 0.85, LICHT = 0.72, STEMV = '18', queue = Promise.resolve();
 var SA = null, SB = null, SC = null, SV = null, SM = null, SJ = null, PIX = {}, NST = 3, KN = ['sa', 'sb', 'sm', 'sc', 'sv'];
 var KFIN = 'a o e er ai ei ao ou an en ang eng ong i ii iii ia ie iao iu ian in iang ing iong u ua uo uai ui uan un uang v ve'.split(' '), KINI = 'b p m f d t n l g k h j q x zh ch sh r z c s y w'.split(' ');
 
@@ -131,9 +136,13 @@ async function stemInit(base) {
   var keep = {}, total = 0, done = 0, last = 0, cache = await openCache(); KN.forEach(function (k) { SJ.files[k].forEach(function (p) { keep[leaf(p.u)] = 1; total += p.n; }); });
   var have = await cacheMap(cache, keep), local = Object.keys(have).length === Object.keys(keep).length;
   var prog = function (n) { done += n; var t = Date.now(); if (t - last > 120) { last = t; post({ type: 'progress', done: done, total: total, local: local }); } };
-  var opt = { executionProviders: ['wasm'], graphOptimizationLevel: 'all' }, b = await Promise.all(KN.map(function (k) { return loadModel(cache, have, SJ.files[k], prog); }));
-  post({ type: 'progress', done: total, total: total, stage: 'start', local: local });
-  SA = await ORT.InferenceSession.create(b[0], opt); SB = await ORT.InferenceSession.create(b[1], opt); SM = await ORT.InferenceSession.create(b[2], opt); SC = await ORT.InferenceSession.create(b[3], opt); SV = await ORT.InferenceSession.create(b[4], opt);
+  var opt = { executionProviders: ['wasm'], graphOptimizationLevel: 'all' }, b = KN.map(function (k) { return loadModel(cache, have, SJ.files[k], prog); }), R = [];
+  /* de rekenmotor start al terwijl de rest nog binnenkomt */
+  Promise.all(b).then(function () { if (R.length < 5) post({ type: 'progress', done: total, total: total, stage: 'start', local: local }); }, function () {}); b.forEach(function (x) { x.catch(function () {}); });
+  for (var i = 0; i < 5; i++) R.push(await ORT.InferenceSession.create(await b[i], opt)); SA = R[0]; SB = R[1]; SM = R[2]; SC = R[3]; SV = R[4];
+  /* de vorige stem pas weg als de nieuwe helemaal binnen is */
+  OUD.forEach(function (k) { cache.delete(k); });
+
   post({ type: 'ready', cached: STORED === Object.keys(keep).length });
 }
 /* 儿 achter een woord smelt samen met de lettergreep ervoor: 点儿 is diǎr, niet dian-er. De n en de i aan het eind vallen weg doordat dat stuk heel kort is */
@@ -285,6 +294,19 @@ function hoorbaar(x, p, b, o) {
 function dobbel(s) { return function () { s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function ruis(n, d, k) { var a = new Float32Array(n); for (var i = 0; i < n; i += 2) { var r = Math.sqrt(-2 * Math.log(1 - d())) * k, v = 2 * Math.PI * d(); a[i] = r * Math.cos(v); if (i + 1 < n) a[i + 1] = r * Math.sin(v); } return a; }
 function zaad(q) { var h = 2166136261; q = q.join(' '); for (var i = 0; i < q.length; i++) h = Math.imul(h ^ q.charCodeAt(i), 16777619); return h >>> 0; }
+/* tussen twee zinnen een duidelijke pauze. Er komt alleen stilte bij, de klanken zelf blijven precies gelijk */
+function pauzes(x, p, b, speed) {
+  var W = 120, n = Math.floor(x.length / W), r = new Float32Array(n), pk = 0, i, j, k;
+  for (i = 0; i < n; i++) { var a = 0; for (j = i * W; j < i * W + W; j++) a += x[j] * x[j]; r[i] = Math.sqrt(a / W); if (r[i] > pk) pk = r[i]; }
+  for (i = p.length - 2; i > 0; i--) {
+    if (p[i][0] !== PIX['.'] && p[i][0] !== PIX['?']) continue;
+    var s = Math.max(0, Math.floor((b[i] * HOP - 1200) / W)), e = Math.min(n, Math.ceil((b[i + 1] * HOP + 2400) / W)), bs = 0, bl = 0, c = 0;
+    for (j = s; j < e; j++) { c = r[j] < pk * 0.03 ? c + 1 : 0; if (c > bl) { bl = c; bs = j - c + 1; } }
+    var v = Math.round((SR * 0.42 / speed - bl * W) / 240) * 240, m = Math.round((bs + bl / 2) * W); if (!bl || v < 480) continue;
+    var A = x.slice(0, m), B = x.slice(m), y = new Float32Array(x.length + v); for (k = 0; k < 120; k++) { A[m - 1 - k] *= k / 120; B[k] *= k / 120; } y.set(A); y.set(B, m + v); x = y;
+  }
+  return x;
+}
 async function stemZeg(id, q, speed, o) {
   o = Object.assign({}, o); var zk = zaad(q), PO = SJ.op && SJ.op[zk.toString(36)]; if (PO) for (var pk in PO) if (o[pk] === undefined) o[pk] = PO[pk]; speed *= o.tm || 1; var DR = o.dr || DRIE, D = dobbel(zk + 7919 * (o.seed === undefined ? SJ.rec[zk.toString(36)] || 0 : o.seed) | 0); 
   /* kort rustpuntje tussen twee woorden die anders in elkaar overlopen, zoals 不冷 | 也不热 */
@@ -328,7 +350,7 @@ async function stemZeg(id, q, speed, o) {
   uit = o.kaal ? sterk(glans(uit, lf, vv, SJ.glans), p, b) : SJ.vast && S.length < 5 ? sterk(vast(uit, lf, vv), p, b) : SJ.glans ? glans(uit, lf, vv, SJ.glans) : uit;
   /* de neutrale toon is lichter: zachter dan de rest */
   G = G.map(function (v, i) { var a = 0; for (var k = -2; k <= 2; k++) a += G[Math.min(L - 1, Math.max(0, i + k))]; return a / 5; });
-  for (i = 0; i < uit.length; i++) { var q0 = i / HOP, q1 = Math.min(L - 1, q0 | 0), q2 = Math.min(L - 1, q1 + 1); uit[i] *= G[q1] + (G[q2] - G[q1]) * (q0 - q1); } return SJ.hoor ? hoorbaar(uit, p, b, SJ.hoor) : uit;
+  for (i = 0; i < uit.length; i++) { var q0 = i / HOP, q1 = Math.min(L - 1, q0 | 0), q2 = Math.min(L - 1, q1 + 1); uit[i] *= G[q1] + (G[q2] - G[q1]) * (q0 - q1); } return pauzes(SJ.hoor ? hoorbaar(uit, p, b, SJ.hoor) : uit, p, b, speed);
 }
 self.onmessage = function (e) {
   var m = e.data || {};
