@@ -1,6 +1,5 @@
 /* de stem van de app: tekens -> duur en melodie -> klankbeeld -> geluid. Zelf getraind, alles draait op je eigen toestel */
-/* ZipVoice (distill, int8) + Vocos op onnxruntime-web, in een eigen worker */
-var BASE = '', ORT = null, SR = 24000;
+var BASE = '', SR = 24000;
 var CACHE_NAME = 'hsk-stem-v1', CANCEL = 0, STORED = 0;
 
 function post(m, t) { try { self.postMessage(m, t || []); } catch (e) {} }
@@ -44,18 +43,51 @@ async function loadPart(cache, have, p, out, off, onBytes) {
   }
 }
 
-async function loadModel(cache, have, parts, onBytes) {
-  var tot = 0, jobs = parts.map(function (p) { var j = { p: p, o: tot }; tot += p.n; return j; }), out = new Uint8Array(tot), i = 0;
-  async function run() { while (i < jobs.length) { var j = jobs[i++]; await loadPart(cache, have, j.p, out, j.o, onBytes); } }
-  await Promise.all([run(), run(), run(), run()]);
-  return out;
+/* ---------- eigen rekenmotor ----------
+   Alleen de paar rekenstappen die de vijf modellen nodig hebben (motor-stem/kern.c). Er is één blok geheugen: eerst de gewichten, daarachter een kladblok */
+var K = null, G = null, F32 = null, NET = null, W0 = 0, KL0 = 0, KLP = 0;
+function ruimte(eind) { var b = G.buffer.byteLength; if (eind > b) G.grow(Math.ceil((eind - b) / 65536)); if (!F32 || F32.buffer !== G.buffer) F32 = new Float32Array(G.buffer); }
+/* n plaatsen (4 bytes) in het kladblok */
+function nieuw(n) { var o = KLP; KLP = o + n * 4 + 15 & -16; ruimte(KLP); return o; }
+function erin(a) { var o = nieuw(a.length); F32.set(a, o >> 2); return o; }
+function eruit(o, n) { return F32.slice(o >> 2, (o >> 2) + n); }
+function vol(x, T, l, y) { var q = nieuw(l.k), p = nieuw(l.m * 2); K.d16(x, T, l.k, W0 + l.w, l.v ? W0 + l.v : 0, W0 + l.s, W0 + l.b, l.m, y, q, p); KLP = q; return y; }
+/* één laag: x wordt ter plekke bijgewerkt. e = het tijdstip van de ruisstap */
+function laagje(x, T, L, e) {
+  var k0 = KLP, d = L.d, h = nieuw(T * d); K.dw(x, T, d, W0 + L.dw, W0 + L.db, L.K, L.D, h); K.ln(h, T, d, W0 + L.nw, W0 + L.nb, 1e-5);
+  if (L.c) { var c = nieuw(L.c.m); vol(e, 1, L.c, c); K.ada(h, T, d, c); }
+  var a = nieuw(T * L.a.m); vol(h, T, L.a, a); K.gelu(a, T * L.a.m); vol(a, T, L.b, h); K.res(x, h, T, d, W0 + L.g); KLP = k0;
 }
-
-/* de rekenmotor vraagt standaard 4 GB geheugenruimte in één keer; oudere iPhones en iPads weigeren dat. Vraag wat nodig is, en zo nodig minder */
-function zuinig(max, min) {
-  var M = WebAssembly.Memory; if (!M) return;
-  WebAssembly.Memory = function (o) { var m = Math.min(max, o.maximum || max); for (;;) { try { return new M({ initial: o.initial, maximum: m, shared: !!o.shared }); } catch (e) { if (m >> 1 < min) throw e; m >>= 1; } } };
-  WebAssembly.Memory.prototype = M.prototype;
+function letters(N, p, t) {
+  var d = N.d, n = p.length, x = nieuw(n * d), i, k, s, e = W0 + N.e >> 2, tt = W0 + N.t >> 2, h = N.L.length >> 1;
+  for (i = 0; i < n; i++) for (k = 0; k < d; k++) F32[(x >> 2) + i * d + k] = F32[e + p[i] * d + k] + F32[tt + t[i] * d + k];
+  for (i = 0; i < h; i++) laagje(x, n, N.L[i]);
+  var y = nieuw(n * NST * d), st = W0 + N.st >> 2; for (i = 0; i < n; i++) for (s = 0; s < NST; s++) for (k = 0; k < d; k++) F32[(y >> 2) + (i * NST + s) * d + k] = F32[(x >> 2) + i * d + k] + F32[st + s * d + k];
+  for (i = h; i < N.L.length; i++) laagje(y, n * NST, N.L[i]);
+  return vol(y, n * NST, N.o, nieuw(n * NST * N.o.m));
+}
+/* klanken -> wat ze betekenen (h, c) en hoe lang ze duren (d) */
+function netA(p, t, sp) {
+  KLP = KL0; var N = NET.a, n = p.length * NST, H = N.P.o.m, C = N.D.o.m, h = letters(N.P, p, t), x = nieuw(n * (H + 1)), i;
+  for (i = 0; i < n; i++) { F32.copyWithin((x >> 2) + i * (H + 1), (h >> 2) + i * H, (h >> 2) + i * H + H); F32[(x >> 2) + i * (H + 1) + H] = sp; }
+  var g = vol(x, n, N.du[0], nieuw(n * N.du[0].m)); K.gelu(g, n * N.du[0].m); var d = vol(g, n, N.du[1], nieuw(n)), u = { h: eruit(h, n * H), H: H, d: eruit(d, n), C: C }; KLP = KL0; u.c = eruit(letters(N.D, p, t), n * C); return u;
+}
+/* rijen van A (a breed) en B (b breed) naast elkaar */
+function naast(A, a, B, b, L) { var x = nieuw(L * (a + b)), o = x >> 2, i; for (i = 0; i < L; i++) { F32.set(A.subarray(i * a, i * a + a), o + i * (a + b)); F32.set(B.subarray(i * b, i * b + b), o + i * (a + b) + a); } return x; }
+function netB(h, H, ps, L) { KLP = KL0; var N = NET.b, x = vol(naast(h, H, ps, 3, L), L, N.i, nieuw(L * N.i.m)); N.L.forEach(function (l) { laagje(x, L, l); }); return eruit(vol(x, L, N.o, nieuw(L * 2)), L * 2); }
+/* één ruisstap: van de melodie (m) of van het klankbeeld (c) */
+function netS(N, x, a, c, b, t, L) {
+  KLP = KL0; var n = N.nf, e = nieuw(n * 2), i, fr = W0 + N.fr >> 2; for (i = 0; i < n; i++) { var v = Math.fround(t * F32[fr + i]); F32[(e >> 2) + i] = Math.sin(v); F32[(e >> 2) + n + i] = Math.cos(v); }
+  var g = vol(e, 1, N.t0, nieuw(N.t0.m)); K.gelu(g, N.t0.m); var u = vol(g, 1, N.t2, nieuw(N.t2.m)), h = vol(naast(x, a, c, b, L), L, N.i, nieuw(L * N.i.m));
+  N.L.forEach(function (l) { laagje(h, L, l, u); }); K.ln(h, L, N.i.m, W0 + N.nw, W0 + N.nb, 1e-5); return eruit(vol(h, L, N.o, nieuw(L * N.o.m)), L * N.o.m);
+}
+/* klankbeeld M [100][L] -> per beeldje 513 sterktes (log) en 513 fases */
+function netV(M, L) {
+  KLP = KL0; var N = NET.v, d = 512, x = nieuw(L * d), r = nieuw(700), i, j, k, B = 32, w = 0;
+  for (i = 0; i < L; i++) { for (k = 0; k < 7; k++) { j = i + k - 3; for (w = 0; w < 100; w++) F32[(r >> 2) + k * 100 + w] = j < 0 || j >= L ? 0 : M[w * L + j]; } K.df(r, 1, 700, W0 + N.e, W0 + N.eb, d, x + i * d * 4); }
+  K.ln(x, L, d, W0 + N.nw, W0 + N.nb, 1e-6);
+  N.L.forEach(function (l) { var k0 = KLP, h = nieuw(L * d), a = nieuw(B * l.a.m); K.dw(x, L, d, W0 + l.dw, W0 + l.db, 7, 1, h); K.ln(h, L, d, W0 + l.nw, W0 + l.nb, 1e-6); for (i = 0; i < L; i += B) { var m = Math.min(B, L - i), z = h + i * d * 4; vol(z, m, l.a, a); K.gelu(a, m * l.a.m); vol(a, m, l.b, z); } K.res(x, h, L, d, W0 + l.g); KLP = k0; });
+  K.ln(x, L, d, W0 + N.fw, W0 + N.fb, 1e-6); return eruit(vol(x, L, N.o, nieuw(L * N.o.m)), L * N.o.m);
 }
 var FFT_N = 1024, HOP = 256;
 var rev = null, cosT = null, sinT = null, WIN = null;
@@ -85,16 +117,13 @@ function ifft(re, im) {
   for (i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
 }
 
-function istft(mag, cx, sy, bins, T) {
+function istft(U, T) {
   if (!rev) prepFFT();
-  var n = FFT_N, L = n + HOP * (T - 1);
+  var n = FFT_N, bins = 513, L = n + HOP * (T - 1);
   var out = new Float64Array(L), ws = new Float64Array(L);
   var re = new Float64Array(n), im = new Float64Array(n);
   for (var t = 0; t < T; t++) {
-    for (var f = 0; f < bins; f++) {
-      var idx = f * T + t, m = mag[idx];
-      re[f] = m * cx[idx]; im[f] = m * sy[idx];
-    }
+    for (var f = 0, o = t * 1026; f < bins; f++) { var m = Math.min(100, Math.exp(U[o + f])), a = U[o + 513 + f]; re[f] = m * Math.cos(a); im[f] = m * Math.sin(a); }
     im[0] = 0; im[bins - 1] = 0;
     for (var g = 1; g < bins - 1; g++) { re[n - g] = re[g]; im[n - g] = -im[g]; }
     ifft(re, im);
@@ -125,25 +154,25 @@ var MC = new MessageChannel(), waiting = null;
 MC.port1.onmessage = function () { var w = waiting; waiting = null; if (w) w(); };
 function breathe() { return new Promise(function (r) { waiting = r; MC.port2.postMessage(0); }); }
 /* hoe sterk de toonvorm telt bij de neutrale toon en bij een derde toon aan het eind, en hoe zacht de neutrale toon is */
-var NEUT = 0.75, DRIE = 0.85, LICHT = 0.72, STEMV = '21', queue = Promise.resolve();
-var SA = null, SB = null, SC = null, SV = null, SM = null, SJ = null, PIX = {}, NST = 3, KN = ['sa', 'sb', 'sm', 'sc', 'sv'];
+var NEUT = 0.75, DRIE = 0.85, LICHT = 0.72, STEMV = '24', queue = Promise.resolve();
+var SJ = null, PIX = {}, NST = 3;
 var KFIN = 'a o e er ai ei ao ou an en ang eng ong i ii iii ia ie iao iu ian in iang ing iong u ua uo uai ui uan un uang v ve'.split(' '), KINI = 'b p m f d t n l g k h j q x zh ch sh r z c s y w'.split(' ');
 
 async function stemInit(base) {
-  BASE = base; zuinig(16384, 2048); importScripts(BASE + 'tts/ort.wasm.min.js?v=2'); ORT = self.ort;
-  ORT.env.wasm.wasmPaths = BASE + 'tts/'; ORT.env.wasm.numThreads = 1; ORT.env.wasm.proxy = false;
-  SJ = await fetch(BASE + 'tts/stem4.json?v=' + STEMV).then(function (r) { return r.json(); }); SJ.ph.forEach(function (p, i) { PIX[p] = i; });
-  var keep = {}, total = 0, done = 0, last = 0, cache = await openCache(); KN.forEach(function (k) { SJ.files[k].forEach(function (p) { keep[leaf(p.u)] = 1; total += p.n; }); });
-  var have = await cacheMap(cache, keep), local = Object.keys(have).length === Object.keys(keep).length;
+  BASE = base; var kern = async function (n) { var r = await fetch(BASE + 'tts/' + n + '?v=1'); if (!r.ok) throw new Error('motor ' + r.status); return (await WebAssembly.instantiate(await r.arrayBuffer(), {})).instance.exports; };
+  SJ = await fetch(BASE + 'tts/stem4.json?v=' + STEMV).then(function (r) { return r.json(); }); SJ.ph.forEach(function (p, i) { PIX[p] = i; }); NET = SJ.net;
+  /* de snelle motor als dit toestel die aankan, anders de gewone */
+  try { K = await kern('ks.wasm'); } catch (e) { K = await kern('kg.wasm'); }
+  var P = SJ.files.st, keep = {}, total = 0, done = 0, last = 0, cache = await openCache(), at = 0, i = 0; P.forEach(function (p) { keep[leaf(p.u)] = 1; p.o = total; total += p.n; });
+  G = K.memory; W0 = K.begin() + 63 & -64; KL0 = W0 + NET.n + 63 & -64; ruimte(KL0);
+  var have = await cacheMap(cache, keep), local = P.every(function (p) { return have[leaf(p.u)]; }), doel = new Uint8Array(G.buffer, W0, NET.n);
   var prog = function (n) { done += n; var t = Date.now(); if (t - last > 120) { last = t; post({ type: 'progress', done: done, total: total, local: local }); } };
-  var opt = { executionProviders: ['wasm'], graphOptimizationLevel: 'all' }, b = KN.map(function (k) { return loadModel(cache, have, SJ.files[k], prog); }), R = [];
-  /* de rekenmotor start al terwijl de rest nog binnenkomt */
-  Promise.all(b).then(function () { if (R.length < 5) post({ type: 'progress', done: total, total: total, stage: 'start', local: local }); }, function () {}); b.forEach(function (x) { x.catch(function () {}); });
-  for (var i = 0; i < 5; i++) R.push(await ORT.InferenceSession.create(await b[i], opt)); SA = R[0]; SB = R[1]; SM = R[2]; SC = R[3]; SV = R[4];
+  /* van je toestel: één voor één, dat houdt het geheugen laag. Van internet: twee tegelijk */
+  var loop = async function () { while (i < P.length) { var p = P[i++]; await loadPart(cache, have, p, doel, p.o, prog); } }; await Promise.all(local ? [loop()] : [loop(), loop()]);
   /* de vorige stem pas weg als de nieuwe helemaal binnen is */
   OUD.forEach(function (k) { cache.delete(k); });
 
-  post({ type: 'ready', cached: STORED === Object.keys(keep).length });
+  post({ type: 'ready', cached: STORED === P.length });
 }
 /* 儿 achter een woord smelt samen met de lettergreep ervoor: 点儿 is diǎr, niet dian-er. De n en de i aan het eind vallen weg doordat dat stuk heel kort is */
 var ERH = { an: 'a', ian: 'ia', uan: 'ua', van: 've', ai: 'a', uai: 'ua', en: 'e', ei: 'e', un: 'u', ui: 'u', 'in': 'i', vn: 'v' };
@@ -337,20 +366,20 @@ async function stemZeg(id, q, speed, o) {
   /* kort rustpuntje tussen twee woorden die anders in elkaar overlopen, zoals 不冷 | 也不热 */
   var pz = o.pz || SJ.pz && SJ.pz[zk.toString(36)] || [], KP = {}; if (pz.length) { q = q.slice(); pz.slice().sort(function (a, b) { return b - a; }).forEach(function (i) { q.splice(i, 0, ','); }); pz.slice().sort(function (a, b) { return a - b; }).forEach(function (i, n) { KP[fonen(q.slice(0, i + n), o).length - 1] = 1; }); }
   GLF = o.glf || 1500; YK = o.yk || 1; DI = o.di || 0; GEO = !!o.eo; ERD = o.ed || 0.3;
-  var T = ORT.Tensor, p = fonen(q, o), n = p.length, N = n * NST, i64 = function (k) { return new T('int64', BigInt64Array.from(p.map(function (x) { return BigInt(x[k]); })), [1, n]); };
+  var p = fonen(q, o), n = p.length, N = n * NST;
   /* rustig spreken: de klinker wordt langer, de medeklinker blijft kort en scherp */
   var syl = p.filter(function (x) { return x[0] >= PIX.Fa; }).length; if (!syl) return new Float32Array(2400);
-  var sp = lin(p.filter(function (x) { return x[0] >= PIX.Ib; }).length / 1.8, [1, 2, 3, 5, 12], SJ.tempo) - Math.log(speed), s1 = Math.max(-0.3, Math.min(0.7, sp)), rek = Math.exp(sp - s1), A = await SA.run({ p: i64(0), t: i64(1), sp: new T('float32', Float32Array.from([s1]), [1]) });
-  var d = Array.from(A.d.data, function (v, i) { return Math.max(1, Math.round(Math.exp(v + SJ.rit[p[i / NST | 0][0]][i % NST]) * (p[i / NST | 0][0] >= PIX.Fa || p[i / NST | 0][0] < PIX.Ib ? rek : Math.pow(rek, 0.35)))); }); for (var kp in KP) for (var kq = 0; kq < NST; kq++) d[kp * NST + kq] = Math.max(1, Math.round((o.pl || SJ.pl || 14) / NST)); if (SJ.doel) d = gelijk(d, p, NST, PIX.Fa, PIX.Ib, SJ.doel, speed); if (o.du) { var dn = -1; p.forEach(function (q, x) { if (q[0] >= PIX.Fa && q[1] > 0 && o.du[++dn]) for (var k = 0; k < NST; k++) d[x * NST + k] = Math.round(d[x * NST + k] * o.du[dn]); }); }
+  var sp = lin(p.filter(function (x) { return x[0] >= PIX.Ib; }).length / 1.8, [1, 2, 3, 5, 12], SJ.tempo) - Math.log(speed), s1 = Math.max(-0.3, Math.min(0.7, sp)), rek = Math.exp(sp - s1), A = netA(p.map(function (x) { return x[0]; }), p.map(function (x) { return x[1]; }), Math.fround(s1));
+  var d = Array.from(A.d, function (v, i) { return Math.max(1, Math.round(Math.exp(v + SJ.rit[p[i / NST | 0][0]][i % NST]) * (p[i / NST | 0][0] >= PIX.Fa || p[i / NST | 0][0] < PIX.Ib ? rek : Math.pow(rek, 0.35)))); }); for (var kp in KP) for (var kq = 0; kq < NST; kq++) d[kp * NST + kq] = Math.max(1, Math.round((o.pl || SJ.pl || 14) / NST)); if (SJ.doel) d = gelijk(d, p, NST, PIX.Fa, PIX.Ib, SJ.doel, speed); if (o.du) { var dn = -1; p.forEach(function (q, x) { if (q[0] >= PIX.Fa && q[1] > 0 && o.du[++dn]) for (var k = 0; k < NST; k++) d[x * NST + k] = Math.round(d[x * NST + k] * o.du[dn]); }); }
   /* de neutrale toon duurt wat langer dan in snel gesproken Chinees, zodat een leerling hem goed hoort. De rest van de zin blijft precies gelijk */
   var d0 = d.slice(), NL = o.nl === undefined ? 0.35 : o.nl; p.forEach(function (q, x) { if (q[0] < PIX.Fa || q[1] !== 5 || !GEO && isErh(p, x)) return; var a = 0, m = 0, k; for (k = 0; k < NST; k++) { a += d[x * NST + k]; if (p[x - 1] && p[x - 1][0] >= PIX.Ib && p[x - 1][0] < PIX.Fa) m += d[(x - 1) * NST + k]; } var e = Math.round((a + m) * NL); for (k = 0; e > 0; e--, k++) d[x * NST + [1, 2, 1, 0][k % 4] % NST]++; });
   var L0 = d0.reduce(function (a, b) { return a + b; }, 0), extra = function (r0, B, k) { var y = new Float32Array(L * B), n = 0, m = 0; for (var i = 0; i < N; i++) for (var f = 0; f < d[i]; f++, n++) { if (f < d0[i]) { y.set(r0.subarray(m * B, m * B + B), n * B); m++; } else for (var c = 0; c < B; c++) y[n * B + c] = Math.sqrt(-2 * Math.log(1 - DX())) * Math.cos(2 * Math.PI * DX()) * k; } return y; }, DX = (function (a) { return function () { a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; })(zk);
-  var L = d.reduce(function (a, b) { return a + b; }, 0), H = A.h.dims[2], CD = A.c.dims[2], h = new Float32Array(L * H), ps = new Float32Array(L * 3), ix = new Int32Array(L), b = [0], j = 0;
-  for (var i = 0; i < N; i++) { for (var k = 0; k < d[i]; k++, j++) { ix[j] = i; h.set(A.h.data.subarray(i * H, i * H + H), j * H); ps[j * 3] = (k + 0.5) / d[i]; ps[j * 3 + 1] = Math.log1p(d[i]) / 3; } if (i % NST === NST - 1) { var s = b[b.length - 1], m = j - s; for (var f = s; f < j; f++) ps[f * 3 + 2] = (f - s + 0.5) / m; b.push(j); } }
-  var u = (await SB.run({ h: new T('float32', h, [1, L, H]), ps: new T('float32', ps, [1, L, 3]) })).u.data, l = new Float32Array(L), vv = new Float32Array(L); for (i = 0; i < L; i++) { l[i] = u[i * 2]; vv[i] = u[i * 2 + 1] > 0 ? 1 : 0; }
+  var L = d.reduce(function (a, b) { return a + b; }, 0), H = A.H, CD = A.C, h = new Float32Array(L * H), ps = new Float32Array(L * 3), ix = new Int32Array(L), b = [0], j = 0;
+  for (var i = 0; i < N; i++) { for (var k = 0; k < d[i]; k++, j++) { ix[j] = i; h.set(A.h.subarray(i * H, i * H + H), j * H); ps[j * 3] = (k + 0.5) / d[i]; ps[j * 3 + 1] = Math.log1p(d[i]) / 3; } if (i % NST === NST - 1) { var s = b[b.length - 1], m = j - s; for (var f = s; f < j; f++) ps[f * 3 + 2] = (f - s + 0.5) / m; b.push(j); } }
+  var u = netB(h, H, ps, L), l = new Float32Array(L), vv = new Float32Array(L); for (i = 0; i < L; i++) { l[i] = u[i * 2]; vv[i] = u[i * 2 + 1] > 0 ? 1 : 0; }
   /* levendige melodie */
-  var tM = new T('float32', (function () { var c = new Float32Array(L * (H + 5)); for (var i = 0; i < L; i++) { var r = i * (H + 5); c.set(h.subarray(i * H, i * H + H), r); c.set(ps.subarray(i * 3, i * 3 + 3), r + H); c[r + H + 3] = u[i * 2]; c[r + H + 4] = u[i * 2 + 1]; } return c; })(), [1, L, H + 5]), lx = extra(ruis(L0, D, SJ.lev), 1, SJ.lev);
-  for (k = 0; k < 6; k++) { var w0 = (await SM.run({ x: new T('float32', lx, [1, L, 1]), c: tM, t: new T('float32', Float32Array.from([k / 6]), [1]) })).v.data; lx = lx.map(function (v, i) { return v + w0[i] / 6; }); }
+  var tM = (function () { var c = new Float32Array(L * (H + 5)); for (var i = 0; i < L; i++) { var r = i * (H + 5); c.set(h.subarray(i * H, i * H + H), r); c.set(ps.subarray(i * 3, i * 3 + 3), r + H); c[r + H + 3] = u[i * 2]; c[r + H + 4] = u[i * 2 + 1]; } return c; })(), lx = extra(ruis(L0, D, SJ.lev), 1, SJ.lev);
+  for (k = 0; k < 6; k++) { var w0 = netS(NET.m, lx, 1, tM, H + 5, k / 6, L); lx = lx.map(function (v, i) { return v + w0[i] / 6; }); }
   for (i = 0; i < L; i++) l[i] += lx[i] * (syl < 2 ? 0 : 0.1);
   /* de stem blijft dezelfde man: een vraag of uitroep mag omhoog, maar niet zo hoog dat het iemand anders lijkt */
   var hg = l.slice().sort()[L >> 1] - 0.1; if (hg > 0) for (i = 0; i < L; i++) l[i] -= hg;
@@ -364,15 +393,15 @@ async function stemZeg(id, q, speed, o) {
   var z = Float32Array.from(l, function (v, i) { var q = (1 - X[i]) * v + X[i] * Y[i]; return q > 0.27 ? 0.27 + 0.1 * Math.tanh((q - 0.27) / 0.1) : q < -0.34 ? -0.34 - 0.06 * Math.tanh((-0.34 - q) / 0.06) : q; }), lf = z.map(function (v, i) { var a = 0, w = 0; for (var k = -6; k <= 6; k++) { var q = Math.exp(-k * k / 9); a += q * z[Math.min(L - 1, Math.max(0, i + k))]; w += q; } return a / w; });
   /* de stem blijft aan zolang de klinker duurt */
   S.forEach(function (x) { var ee = b[x + 1 + (!GEO && isErh(p, x + 1))]; for (var f = b[x]; f < b[x] + 0.93 * (ee - b[x]); f++) vv[f] = 1; });
-  var C = new Float32Array(L * (CD + 5)); for (i = 0; i < L; i++) { C.set(A.c.data.subarray(ix[i] * CD, ix[i] * CD + CD), i * (CD + 5)); var r = i * (CD + 5) + CD; C[r] = lf[i] * 3; C[r + 1] = vv[i]; C[r + 2] = ps[i * 3]; C[r + 3] = ps[i * 3 + 1]; C[r + 4] = ps[i * 3 + 2]; }
-  var x = extra(ruis(L0 * 100, D, o.temp || SJ.temp), 100, o.temp || SJ.temp), st = o.steps || (syl > 4 ? 8 : SJ.steps), tC = new T('float32', C, [1, L, CD + 5]);
-  var vo = null; for (k = 0; k < st; k++) { if (id <= CANCEL) return null; var v = (await SC.run({ x: new T('float32', x, [1, L, 100]), c: tC, t: new T('float32', Float32Array.from([k / st]), [1]) })).v.data; for (i = 0; i < x.length; i++) x[i] += (vo ? 1.5 * v[i] - 0.5 * vo[i] : v[i]) / st; vo = v; await breathe(); }
+  var C = new Float32Array(L * (CD + 5)); for (i = 0; i < L; i++) { C.set(A.c.subarray(ix[i] * CD, ix[i] * CD + CD), i * (CD + 5)); var r = i * (CD + 5) + CD; C[r] = lf[i] * 3; C[r + 1] = vv[i]; C[r + 2] = ps[i * 3]; C[r + 3] = ps[i * 3 + 1]; C[r + 4] = ps[i * 3 + 2]; }
+  var x = extra(ruis(L0 * 100, D, o.temp || SJ.temp), 100, o.temp || SJ.temp), st = o.steps || (syl > 4 ? 8 : SJ.steps), tC = C;
+  var vo = null; for (k = 0; k < st; k++) { if (id <= CANCEL) return null; var v = netS(NET.c, x, 100, tC, CD + 5, k / st, L); for (i = 0; i < x.length; i++) x[i] += (vo ? 1.5 * v[i] - 0.5 * vo[i] : v[i]) / st; vo = v; await breathe(); }
   var M = new Float32Array(L * 100); for (i = 0; i < L; i++) for (k = 0; k < 100; k++) M[k * L + i] = x[i * 100 + k] * SJ.sd + SJ.mu[k];
   /* z, c, s en ts: meer hoge ruis dan zh, ch, sh; andersom bij zh, ch, sh */
   if (o.scz) for (var sx = 1; sx < n; sx++) { var sm = SJ.ph[p[sx][0]], sq = /^I(z|c|s|j|q|x)$/.test(sm) ? 1 : /^I(zh|ch|sh|r)$/.test(sm) ? -1 : 0; if (sq) for (var sf = b[sx]; sf < b[sx + 1]; sf++) for (k = 0; k < 100; k++) M[k * L + sf] += o.scz * sq * lin(k, [55, 72, 92], [-0.6, 0, 0.8]); }
   if (o.il) for (var lx1 = 1; lx1 < n; lx1++) if (SJ.ph[p[lx1][0]] === 'Il') for (var lf1 = b[lx1], lg = o.iu || 0; lf1 < b[lx1 + 1] + lg; lf1++) { var lw = Math.min(1, (b[lx1 + 1] + lg - lf1) / ((lg || 0) + 2)); for (k = 0; k < 100; k++) M[k * L + lf1] += lw * (lin(k, [26, 33, 45, 50], [0, -1, -1, 0]) * o.il + lin(k, [47, 53, 68, 80], [0, 1, 1, 0]) * o.il); }
   if (SJ.scherp && !o.ns) scherp(M, L, p, d, b, SJ.scherp);
-  var R = await SV.run({ mels: new T('float32', M, [1, 100, L]) }); var uit = istft(R.mag.data, R.x.data, R.y.data, 513, L); /* zinnen: zachte behandeling, anders vervagen medeklinkers. Losse klanken en woorden: trillen helemaal weg */
+  var uit = istft(netV(M, L), L); await breathe(); /* zinnen: zachte behandeling, anders vervagen medeklinkers. Losse klanken en woorden: trillen helemaal weg */
   uit = o.kaal ? sterk(glans(uit, lf, vv, SJ.glans), p, b) : SJ.vast && S.length < 5 ? sterk(vast(uit, lf, vv), p, b) : SJ.glans ? glans(uit, lf, vv, SJ.glans) : uit;
   var na = o.nat === undefined ? SJ.nat : o.nat; if (na) { var ks = new Float32Array(L); /* het begin van een klinker verraadt de medeklinker ervoor: dat blijft zoals het is */ p.forEach(function (q, z) { if (q[0] >= PIX.Fa) for (var f = b[z]; f < b[z + 1]; f++) ks[f] = vv[f] * Math.min(1, Math.max(0, (f - b[z] - na.v[0] * (z && p[z - 1][0] >= PIX.Ib && p[z - 1][0] < PIX.Fa)) / na.v[1])); }); uit = mens(uit, ks, na, dobbel((zk ^ 77) + 101 * (o.nz || 0) | 0)); }
   /* de neutrale toon is lichter: zachter dan de rest */
