@@ -3480,7 +3480,7 @@ function ttsStatus(){const n=$('ttsState'),b=$('ttsLoad'),pill=$('ttsPill'),pct=
   if(uit);else if(TTS.st==='loading'){t=TTS.stage==='start'||TTS.local?'De stem start…':`De stem wordt één keer opgehaald: ${Math.round(TTS.prog*STEM_MB)} van ${STEM_MB} MB.`;pl=TTS.local?'':TTS.stage==='start'?'Stem starten…':'Stem laden '+pct+'%'}
   else if(TTS.st==='ready')t='De stem staat klaar op dit toestel en leest elke tekst voor, ook je eigen woorden en verhalen.';
   else if(TTS.st==='error'){t='De stem kon niet laden ('+TTS.err+'). Tik nog eens op een geluid of kies Opnieuw proberen.';btn='Opnieuw proberen'}
-  else t='De stem wordt zo klaargezet.';
+  else t=ZWAK?'De geluiden komen van de site. De stem zelf wordt opgehaald zodra hij nodig is, bijvoorbeeld voor je eigen woorden.':'De stem wordt zo klaargezet.';
   if(n)n.textContent=t;$('voiceNote').hidden=!uit;if(b){b.hidden=uit;b.style.visibility=btn?'visible':'hidden';b.textContent=btn||'Opnieuw proberen'}
   if(pill){pill.hidden=!pl;pill.textContent=pl;pill.style.setProperty('--w',pct+'%')}const l=document.getElementById('ldn');if(l&&!l.hidden)ldNote(true)}
 function ttsStart(){if(TTS.st==='loading'||TTS.st==='ready')return;TTS.st='loading';TTS.prog=0;TTS.stage='';TTS.local=false;ttsStatus();
@@ -3517,13 +3517,16 @@ const REC={urls:new Map()};
 /* wat al eens gemaakt is, blijft op je toestel staan: dan klinkt het ook meteen als de stem nog start */
 let CLIPN=0;
 async function clipPak(k){try{const c=self.caches&&await caches.open(CLIPC),h=c&&await c.match('clip/'+k);return h?await h.blob():null}catch(e){return null}}
-async function clipZet(k,b){try{if(!self.caches||b.size>4e5)return;const c=await caches.open(CLIPC);await c.put('clip/'+k,new Response(b,{headers:{'content-type':'audio/wav'}}));if(++CLIPN%40===1)clipRuim()}catch(e){}}
+async function clipZet(k,b){try{if(!self.caches||b.size>4e5)return;const c=await caches.open(CLIPC);await c.put('clip/'+k,new Response(b,{headers:{'content-type':b.type||'audio/wav'}}));if(++CLIPN%40===1)clipRuim()}catch(e){}}
 /* van elke tekst alleen het nieuwste geluid bewaren, en hoogstens 1500 in totaal */
 async function clipRuim(){try{const c=await caches.open(CLIPC),L=await c.keys(),G=new Map(),W=[];L.forEach(r=>{const p=r.url.split('/clip/')[1].split('-'),k=p[0]+'|'+p.slice(3).join('-');if(G.has(k))W.push(G.get(k));G.delete(k);G.set(k,r)});[...G.values()].slice(0,Math.max(0,G.size-1500)).forEach(r=>W.push(r));for(const r of W)await c.delete(r)}catch(e){}}
 /* het bewaarde geluid hoort bij de instellingen van die ene tekst: na een update blijft al het andere gewoon staan. KERN omhoog als de stem zelf verandert */
 const KERN='d';let STJ=null;const stemLijst=()=>STJ||(STJ=fetch('tts/stem4.json?v='+STEMU.split('=')[1]).then(r=>r.json()).catch(()=>{STJ=null;return null}));
 async function clipSleutel(q,v){const J=await stemLijst(),s=q.join(' ');let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h=(h>>>0).toString(36);return KERN+(/(^| )(?!er5)[a-z]+5( |$)/.test(s)?'n':'')+(/ [.!?] /.test(s)?'p':'')+fnv(s)+'-'+(J?(J.rec[h]||0)+'-'+fnv(JSON.stringify([(J.op||{})[h]||0,(J.pz||{})[h]||0])):'x'+STEMU.split('=')[1])+'-'+v}
-async function recRaw(t,now){const tr=t+'|'+RATE;let q;try{q=stemQ(t)}catch(e){return null}if(!q.some(x=>/[1-5]$/.test(x)))return null;const v=Math.round(RATE*20)/20,k=await clipSleutel(q,v),h=await clipPak(k);if(h)return h;
+/* alle vaste teksten staan kant-en-klaar op de site (k/, gemaakt met deze stem): ophalen gaat veel sneller dan zelf uitrekenen. Lukt het niet, dan spreekt het toestel zelf */
+const KLIPV='8a13be2a';let KLL=null;const klipLijst=()=>KLL||(KLL=fetch('k/l.txt?v='+KLIPV).then(r=>r.ok?r.text():Promise.reject()).then(t=>new Set(t.match(/.{8}/g))).catch(()=>{KLL=null;return new Set()}));
+async function klipHaal(k){if(navigator.onLine===false)return null;const n=fnv(k);if(!(await klipLijst()).has(n))return null;const A=new AbortController(),w=setTimeout(()=>A.abort(),TTS.st==='ready'&&!ZWAK?1500:7000);try{const r=await fetch('k/'+n+'.mp3',{signal:A.signal});if(!r.ok)return null;const b=await r.blob();clipZet(k,b);return b}catch(e){return null}finally{clearTimeout(w)}}
+async function recRaw(t,now,alleen){const tr=t+'|'+RATE;let q;try{q=stemQ(t)}catch(e){return null}if(!q.some(x=>/[1-5]$/.test(x)))return null;const v=Math.round(RATE*20)/20,k=await clipSleutel(q,v),h=await clipPak(k)||await klipHaal(k);if(h||alleen)return h;
   if(TTS.st==='error'){if(!now)return null;TTS.her=2;TTS.st='idle'}const p=stemMaak(k,q,now,v,undefined,tr);
   const m=await p;if(!m)return null;const b=wavBlob(m.y,m.sr);clipZet(k,b);return b}
 function recReset(){REC.urls.clear();for(const o of WA.m.values())if(o.url&&!spBezet(o.url))URL.revokeObjectURL(o.url);WA.m.clear();waSoon()}
@@ -3579,13 +3582,13 @@ let waSeq=0,waT=0;
 function waKey(d){try{return d.say||d.pk||d.o||d.oc||d.dw||(d.syl?'韵'+d.syl:d.sk?sndChar(d.sk,d.sv).hz:d.ps?STORIES[cur].lines[+d.ps].tk.join(''):d.t?lookup(d.t).w.hz:d.k)||null}catch(e){return null}}
 function waKeys(){const root=document.querySelector('.rgm:not([hidden])')?null:!$('spk').hidden&&!sheetEls?$('spk'):document.querySelector('.sheet:not(.closing)')||VIEWS.map($).find(v=>!v.hidden),L=new Set();if(!root)return L;const H=innerHeight+160;
   for(const e of root.querySelectorAll('[data-say],[data-ps],[data-oc],[data-sk],[data-syl],[data-dw],.w[data-t],.li [data-k],[data-o],[data-pk]')){const r=e.getBoundingClientRect();if(r.top>H){if(e.closest('.li'))break;continue}if(!r.height||r.bottom<-40)continue;const d=e.dataset;let k;
-    k=waKey(d);if(k)L.add(k);if(L.size>=(ZWAK?14:40))break}return L}
+    k=waKey(d);if(k)L.add(k);if(L.size>=(ZWAK?24:40))break}return L}
 async function waScan(){if(WA.stop||!WA.ok||!useClips()||document.hidden||RUST&&TTS.st==='idle'||ZWAK&&self.OFFB)return;const me=++waSeq;waVolg();const L=[...waKeys()];spVul(L);
-  let n=0;for(const k of L){if(me!==waSeq||WA.stop)return;if(!WA.m.has(k)){await waGet(k).p;if(++n%3===0){spVul(L);await new Promise(z=>setTimeout(z,8))}}}if(me===waSeq){spVul(L);waVoorraad(me)}}
+  const N=L.filter(k=>!WA.m.has(k));for(let i=0;i<N.length;i+=4){if(me!==waSeq||WA.stop)return;await Promise.all(N.slice(i,i+4).map(k=>waGet(k).p));spVul(L);await new Promise(z=>setTimeout(z,8))}if(me===waSeq){spVul(L);waVoorraad(me)}}
 /* is alles in beeld klaar en gebeurt er niets, dan ook de rest van deze les, lijst of tekst */
-const VRD=new Set();async function waVoorraad(me){if(ZWAK)return;await new Promise(z=>setTimeout(z,500));const L=new Set();try{if(!$('quiz').hidden&&Q&&Q.items)Q.items.forEach(x=>L.add(WD(x.i).hz));if(!$('talk').hidden)DIALS[tk].lines.forEach(l=>L.add(tkText(l)));if(!$('read').hidden&&STORIES[cur])STORIES[cur].lines.forEach(l=>L.add(tkText(l)));
-  const v=VIEWS.map($).find(v=>!v.hidden);if(v)for(const e of v.querySelectorAll('[data-say],[data-sk],[data-syl],[data-dw],.li [data-k],[data-ps]')){const k=waKey(e.dataset);if(k)L.add(k);if(L.size>=160)break}}catch(e){}
-  for(const k of L){if(me!==waSeq||WA.stop||document.hidden||TTS.st!=='ready')return;const s=k+'|'+RATE;if(VRD.has(s)||WA.m.has(k))continue;await recRaw(k,false);VRD.add(s);await new Promise(z=>setTimeout(z,40))}}
+const VRD=new Set();async function waVoorraad(me){await new Promise(z=>setTimeout(z,500));const L=new Set();try{if(!$('quiz').hidden&&Q&&Q.items)Q.items.forEach(x=>L.add(WD(x.i).hz));if(!$('talk').hidden)DIALS[tk].lines.forEach(l=>L.add(tkText(l)));if(!$('read').hidden&&STORIES[cur])STORIES[cur].lines.forEach(l=>L.add(tkText(l)));
+  const v=VIEWS.map($).find(v=>!v.hidden);if(v)for(const e of v.querySelectorAll('[data-say],[data-sk],[data-syl],[data-dw],.li [data-k],[data-ps]')){const k=waKey(e.dataset);if(k)L.add(k);if(L.size>=(ZWAK?40:160))break}}catch(e){}
+  for(const k of L){if(me!==waSeq||WA.stop||document.hidden||!ZWAK&&TTS.st!=='ready')return;const s=k+'|'+RATE;if(VRD.has(s)||WA.m.has(k))continue;await recRaw(k,false,ZWAK);VRD.add(s);await new Promise(z=>setTimeout(z,40))}}
 function spVul(L){if(!SPL.length)return;const U=[];for(const k of L){const o=WA.m.get(k);if(o&&o.url)U.push(o.url);if(U.length>=SPLN)break}const h=new Set(U),me=waSeq;let n=0;for(const u of U){if(spBezet(u))continue;if(++n>4){setTimeout(()=>{if(me===waSeq)spVul(L)},16);return}spLaad(u,h)}}
 function waSoon(){clearTimeout(waT);waT=setTimeout(waScan,60)}
 async function playClip(t,slow,toks){let r=await playClip0(t,slow,toks);if(r==='missing'&&TTS.st!=='error'){const m=audToken;await new Promise(z=>setTimeout(z,250));if(m!==audToken)return 'stop';r=await playClip0(t,slow,toks)}if(r==='missing'&&TTS.st==='error'&&useClips()){clearTimeout(ldT);ldNote(true);$('ldn').textContent='Geluid laadt niet. Controleer je internet en tik nog eens.';ldT=setTimeout(()=>ldNote(false),3500);return 'stop'}return r}
@@ -3596,7 +3599,7 @@ async function playClip0(t,slow,toks){if(toks)TKM.set(t,toks);if(WA.ok){const q=
 /* lukt de stem niet op dit toestel, dan leest het toestel een karakter met deze klank voor */
 function klankTeken(t){if(!String(t).startsWith('韵'))return '';const s=t.slice(1);if(SYLOWN[s]&&/^[一-鿿]$/.test(SYLOWN[s]))return SYLOWN[s];const L=[...W,...Object.values(AUTO)].filter(w=>w&&w.hz&&w.py&&w.hz.length===1),v=s.replace(/ü/g,'v');for(const n of '1423'){const w=L.find(w=>w.py===v+n);if(w)return w.hz}return ''}
 /* de stem laadt meteen na het openen; oude opnames en de grote stem gaan van het toestel af */
-setTimeout(()=>{if(useClips()&&!RUST){ttsStart();stemLijst()}},150);(self.requestIdleCallback||(f=>setTimeout(f,900)))(()=>{if(useClips())try{ttsG()}catch(e){}},{timeout:2500});
+setTimeout(()=>{if(useClips()){stemLijst();klipLijst();/* op een ouder toestel alleen als hij echt nodig is: voor eigen woorden en zonder internet */if(!ZWAK||!RUST&&(navigator.onLine===false||CUST.words.length||CUST.stories.length))ttsStart()}},150);(self.requestIdleCallback||(f=>setTimeout(f,900)))(()=>{if(useClips())try{ttsG()}catch(e){}},{timeout:2500});
 setTimeout(async()=>{try{for(const k of await caches.keys())if(/^hsk-(tts|rec)-/.test(k)||k.startsWith('hsk-clips-')&&k!==CLIPC)caches.delete(k);if(self.caches&&await caches.has(CLIPC))clipRuim()}catch(e){}},4000);
 function sysSpeak(t,rate,onend){if(useClips()){onend&&setTimeout(()=>onend(false),300);return}try{if(!('speechSynthesis' in window)){onend&&onend(false);return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(klankTeken(t)||String(t).replace(/^韵/,''));u.lang='zh-CN';u.rate=rate*RATE;const v=pickVoice();if(v)u.voice=v;
   if(onend){u.onend=()=>onend(true);u.onerror=()=>onend(false)}speechSynthesis.speak(u)}catch(e){onend&&onend(false)}}
