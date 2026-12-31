@@ -56,10 +56,11 @@ function sommen(N) { if (Array.isArray(N)) { N.forEach(sommen); return; } if (!N
 var ARM = 0;
 /* er zijn vier manieren van vermenigvuldigen. Alleen manieren die op dit toestel precies hetzelfde antwoord geven tellen mee; daarvan de snelste */
 function snelst(max) {
-  var l = NET.v.L[0].b, n = 8 * l.k, x = nieuw(n), y = nieuw(8 * l.m), g = [], best = 9e9, r, i, a, t;
+  var l = NET.v.L[4].b, n = 8 * l.k, x = nieuw(n), y = nieuw(8 * l.m), g = [], best = 9e9, r, i, a, t;
   for (i = 0; i < n; i++) F32[(x >> 2) + i] = i % 97 === 0 ? 3 : i % 89 === 0 ? -3 : Math.sin(i * i) * (i & 512 ? 3 : 1); 
   for (ARM = 0; ARM < max; ARM++) { vol(x, 8, l, y); var u = eruit(y, 8 * l.m); if (!ARM) g.goed = u; g[ARM] = u.every(function (v, i) { return v === g.goed[i]; }) && rand(ARM) ? 9e9 : Infinity; }
-  for (r = 0; r < 6; r++) for (ARM = 0; ARM < max; ARM++) if (g[ARM] < Infinity) { a = performance.now(); vol(x, 8, l, y); vol(x, 8, l, y); g[ARM] = Math.min(g[ARM], performance.now() - a); }
+  /* lang genoeg proberen: de browser maakt de code pas na een paar keer echt snel */
+  var tot = performance.now() + 40; for (r = 0; r < 6 || r < 40 && performance.now() < tot; r++) for (ARM = 0; ARM < max; ARM++) if (g[ARM] < Infinity) { a = performance.now(); vol(x, 8, l, y); vol(x, 8, l, y); g[ARM] = Math.min(g[ARM], performance.now() - a); }
   for (ARM = 0, i = 0; i < max; i++) if (g[i] < best) { best = g[i]; ARM = i; } return g;
 }
 /* de grootste getallen die kunnen voorkomen: daar gaat een te krappe rekenmanier de fout in */
@@ -200,7 +201,7 @@ var MC = new MessageChannel(), waiting = null;
 MC.port1.onmessage = function () { var w = waiting; waiting = null; if (w) w(); };
 function breathe() { return new Promise(function (r) { waiting = r; MC.port2.postMessage(0); }); }
 /* hoe sterk de toonvorm telt bij de neutrale toon en bij een derde toon aan het eind, en hoe zacht de neutrale toon is */
-var NEUT = 0.75, DRIE = 0.85, LICHT = 0.72, STEMV = '27', queue = Promise.resolve();
+var NEUT = 0.75, DRIE = 0.85, LICHT = 0.72, STEMV = '28', queue = Promise.resolve();
 var SJ = null, PIX = {}, NST = 3;
 var KFIN = 'a o e er ai ei ao ou an en ang eng ong i ii iii ia ie iao iu ian in iang ing iong u ua uo uai ui uan un uang v ve'.split(' '), KINI = 'b p m f d t n l g k h j q x zh ch sh r z c s y w'.split(' ');
 
