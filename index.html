@@ -3,11 +3,11 @@
 <meta name="description" content="Leer Chinees met de woorden van HSK 1, 2 en 3: woorden, klanken en tonen, uitspraak, schrijven, verhalen en gesprekken."><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icoon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icoon-180.png"><meta name="apple-mobile-web-app-title" content="Chinees leren"><meta name="referrer" content="strict-origin-when-cross-origin">
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <script>/* wie is er? ingelogd: meteen door. Anders eerst het inlogscherm; een gast ziet het pas weer in een nieuw tabblad */
-const ACC=(()=>{const K='hsk12-trainer-v1',DELEN=['','-custom','-sync','-custsync','-read'],lees=k=>{try{return localStorage.getItem(k)}catch(e){return null}},zet=(k,v)=>{try{v===null||v===undefined?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+const ACC=(()=>{const K='hsk12-trainer-v1',DELEN=['','-custom','-sync','-custsync','-basis','-read'],lees=k=>{try{return localStorage.getItem(k)}catch(e){return null}},zet=(k,v)=>{try{v===null||v===undefined?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
   let ik=null;try{ik=JSON.parse(lees('hsk-account')||'null')}catch(e){}let gast=false;try{gast=sessionStorage.getItem('hsk-gast')==='1'}catch(e){}
   const eig=()=>lees('hsk-eigenaar')||'gast';
   /* elke gebruiker heeft op dit toestel zijn eigen vakje */
-  function wissel(naar,mee){const van=eig();if(van===naar)return;if(mee){zet(K+'-sync',null);zet(K+'-custsync',null);zet('hsk-vak:'+naar,null);zet('hsk-vak:'+van,null)}else{const o={};DELEN.forEach(d=>{const v=lees(K+d);if(v!==null)o[d]=v});zet('hsk-vak:'+van,Object.keys(o).length?JSON.stringify(o):null);let n={};try{n=JSON.parse(lees('hsk-vak:'+naar)||'{}')||{}}catch(e){}DELEN.forEach(d=>zet(K+d,n[d]===undefined?null:n[d]))}zet('hsk-eigenaar',naar)}
+  function wissel(naar,mee){const van=eig();if(van===naar)return;if(mee){zet(K+'-sync',null);zet(K+'-custsync',null);zet(K+'-basis',null);zet('hsk-vak:'+naar,null);zet('hsk-vak:'+van,null)}else{const o={};DELEN.forEach(d=>{const v=lees(K+d);if(v!==null)o[d]=v});zet('hsk-vak:'+van,Object.keys(o).length?JSON.stringify(o):null);let n={};try{n=JSON.parse(lees('hsk-vak:'+naar)||'{}')||{}}catch(e){}DELEN.forEach(d=>zet(K+d,n[d]===undefined?null:n[d]))}zet('hsk-eigenaar',naar)}
   const t=ik?ik.id:'gast';if(eig()!==t)wissel(t);
   if(!ik&&!gast)document.documentElement.classList.add('poort');
   const heeft=()=>{try{const s=JSON.parse(lees(K)||'null'),c=JSON.parse(lees(K+'-custom')||'null');return !!(s&&((s.r||[]).length||['c','x','wr','snd','sk','sp','dg','a'].some(k=>Object.keys(s[k]||{}).length))||c&&((c.words||[]).length||(c.stories||[]).length))}catch(e){return false}};
@@ -27,7 +27,7 @@ window.FIREBASE_CONFIG = {
   messagingSenderId: '648274608927',
   appId: '1:648274608927:web:54b133f49ce745ef1d662a'
 };
-;window.FBSRC='fb.js?v=027e59e8'</script>
+;window.FBSRC='fb.js?v=67ad28e4'</script>
 <script id="themaVroeg">
 /* weergave: automatisch volgt het toestel of Claude, licht en donker gaan daarvoor. buiten = wat Claude zelf op de pagina zet */
 const THEMA=(()=>{const R=document.documentElement,A='data-theme',SL='hsk12-trainer-v1-weergave';let keuze='auto',buiten=R.getAttribute(A);
@@ -3215,7 +3215,9 @@ const H=3600e3,D=24*H,INT=[0,4*H,D,3*D,8*D,21*D,50*D,120*D],KEY='hsk12-trainer-v
 let S={n:0,c:{}};
 try{const r=localStorage.getItem(KEY);if(r){const p=JSON.parse(r);if(p&&typeof p.n==='number'&&p.v===2)S=p}}catch(e){}
 S.v=2;
-function saveLocal(){S.u=Date.now();const t=JSON.stringify(S);try{localStorage.setItem(KEY,t)}catch(e){try{localStorage.removeItem(KEY+'-overrides');localStorage.setItem(KEY,t)}catch(x){}}}
+/* tijdstip met een toevallig staartje: twee toestellen krijgen nooit hetzelfde nummer */
+const stempel=()=>Date.now()+Math.floor(Math.random()*4000)/4096;
+function saveLocal(){S.u=stempel();const t=JSON.stringify(S);try{localStorage.setItem(KEY,t)}catch(e){try{localStorage.removeItem(KEY+'-overrides');localStorage.setItem(KEY,t)}catch(x){}}}
 function save(){saveLocal();cloudPush()}
 /* een ander tabblad heeft bewaard: neem dat over, anders overschrijft dit tabblad het bij de volgende keer bewaren */
 addEventListener('storage',e=>{if(e.key==='hsk-eigenaar'){location.reload();return}if(e.key===KEY+'-sync'){SYNCU=+e.newValue||0;return}if(e.key===KEY+'-custsync'){CUSY=+e.newValue||0;return}if(!e.newValue||e.key!==KEY&&e.key!==KEY+'-custom')return;try{const p=JSON.parse(e.newValue);if(e.key===KEY){if(p.v!==2||typeof p.c!=='object')return;S=p}else{if(!Array.isArray(p.words)||!Array.isArray(p.stories))return;CUST=p;if(CWE)CWE=CUST.words.find(x=>x.id===CWE.id)||null;if(CSE)CSE=CUST.stories.find(x=>x.id===CSE.id)||null;applyCustom()}if(!Q)rerender()}catch(x){}});
@@ -3236,9 +3238,15 @@ function setSync(txt,ok){if(!ok&&ACC.ik&&!navigator.onLine)txt='Geen internet. J
   const r=document.getElementById('retryBtn');if(r)r.hidden=!!ok||/laden|Verbinden/.test(txt);
   const g=document.getElementById('prefsBtn');if(g)g.classList.toggle('warn',!ok&&!/laden|Verbinden/.test(txt))}
 function cloudPush(){if(!CLOUD)return;clearTimeout(cloudT);cloudT=setTimeout(cloudWrite,700)}
+/* de versie die dit toestel en je account het laatst samen hadden. Daarmee is te zien wat hier en wat op een ander toestel veranderde, ook weggehaalde woorden */
+const basis=()=>{try{return JSON.parse(localStorage.getItem(KEY+'-basis')||'null')}catch(e){return null}},gelijk=(u,t)=>{setSyncU(u);try{localStorage.setItem(KEY+'-basis',t)}catch(e){try{localStorage.removeItem(KEY+'-basis')}catch(x){}}};
+/* niet het scherm verversen terwijl je een oefening doet of inspreekt */
+const verse=()=>{if(!Q&&$('spk').hidden)rerender()};
+/* samenvoegen en bewaren als één geheel, zodat twee toestellen tegelijk elkaar niet overschrijven */
+async function cloudTx(){let uit=null,anders=false;await CLOUD.wijzig(d=>{const R=cloudRead({exists:!!d,data:()=>d});uit=null;if(R&&R.u===S.u)return null;if(R&&R.u!==SYNCU){mergeCloud(R.st,basis());gelijk(R.u,JSON.stringify(R.st));anders=true}
+    const u=S.u||(S.u=stempel());return uit={state:JSON.stringify(S),u}});if(uit)gelijk(uit.u,uit.state);else setSyncU(S.u);if(anders)verse()}
 async function cloudWrite(){if(!CLOUD)return;if(cloudBusy){cloudAgain=true;return}cloudBusy=true;
-  try{if(Date.now()-cloudSeen>5000){const R=cloudRead(await CLOUD.get());if(R&&R.u!==SYNCU&&R.u!==S.u){mergeCloud(R.st);if(!Q)rerender()}}
-    const u=S.u||(S.u=Date.now());await CLOUD.set({state:JSON.stringify(S),u});setSyncU(u);cloudFail=0;setSync('Opgeslagen in je account',true)}
+  try{await cloudTx();cloudFail=0;setSync('Opgeslagen in je account',true)}
   catch(e){const cd=e&&e.code;
     if(cd==='unavailable'){setTimeout(cloudPush,1500+Math.random()*1500)}
     else if(cd==='revoked'||cd==='not_granted'){setSync('Opslaan lukte niet (code: '+cd+'). Alleen bewaard in deze browser.',false);CLOUD=null}
@@ -3250,21 +3258,21 @@ let cloudFail=0;
 const hasProg=()=>!!(knownCount()||(S.r||[]).length||extras().length||Object.keys(S.wr||{}).length);
 /* per woord telt de laatste keer oefenen; zonder tijd de verste herhaling */
 const newer=(b,a)=>!a||((b.t||0)!==(a.t||0)?(b.t||0)>(a.t||0):(b.d||0)>(a.d||0));
-function mergeCloud(st){if(!st||typeof st.c!=='object'||st.v!==2)return;
-  for(const i in st.c)if(newer(st.c[i],S.c[i]))S.c[i]=st.c[i];
-  S.x=S.x||{};for(const i in st.x||{})if(newer(st.x[i],S.x[i]))S.x[i]=st.x[i];
+function mergeCloud(st,B){if(!st||typeof st.c!=='object'||st.v!==2)return;
+  const zelfde=(a,b)=>a&&b&&(a.t||0)===(b.t||0)&&(a.d||0)===(b.d||0);
+  for(const z of['c','x']){const A=S[z]=S[z]||{},N=st[z]||{},O=B&&B[z]||{};for(const i in N)if(A[i]?newer(N[i],A[i]):!zelfde(N[i],O[i]))A[i]=N[i];for(const i in A)if(!N[i]&&zelfde(A[i],O[i]))delete A[i]}
   S.snd=S.snd||{};for(const k in st.snd||{})S.snd[k]=Math.max(S.snd[k]||0,st.snd[k]);S.sk=S.sk||{};for(const k in st.sk||{})S.sk[k]=Math.max(S.sk[k]||0,st.sk[k]);S.lk=S.lk||{};for(const k in st.lk||{})if(!S.lk[k]||st.lk[k][1]>S.lk[k][1])S.lk[k]=st.lk[k];
   S.wr=S.wr||{};for(const k in st.wr||{}){const a=S.wr[k],b=st.wr[k];S.wr[k]=!a?b:{...((b.t||0)>(a.t||0)?b:a),...(a.ok||b.ok?{ok:1}:{}),n:Math.max(a.n||0,b.n||0)}}
-  S.r=[...new Set((S.r||[]).concat(st.r||[]))];S.sp=S.sp||{};for(const k in st.sp||{})S.sp[k]=Math.max(S.sp[k]||0,st.sp[k]);S.dg=S.dg||{};for(const k in st.dg||{})S.dg[k]|=st.dg[k];S.a=S.a||{};for(const k in st.a||{})S.a[k]=Math.max(S.a[k]||0,st.a[k]);syncN();saveLocal()}
+  {const l=new Set(S.r||[]),n=new Set(st.r||[]),o=B&&Array.isArray(B.r)?B.r:[];S.r=[...new Set([...l,...n])].filter(x=>!(o.includes(x)&&!(l.has(x)&&n.has(x))))}S.sp=S.sp||{};for(const k in st.sp||{})S.sp[k]=Math.max(S.sp[k]||0,st.sp[k]);S.dg=S.dg||{};for(const k in st.dg||{})S.dg[k]|=st.dg[k];S.a=S.a||{};for(const k in st.a||{})S.a[k]=B?st.a[k]+Math.max(0,(S.a[k]||0)-((B.a||{})[k]||0)):Math.max(S.a[k]||0,st.a[k]);syncN();saveLocal()}
 function applyCloud(st){if(!st||typeof st.n!=='number'||typeof st.c!=='object'||st.v!==2)return false;S=st;
-  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncN();rerender();return true}
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncN();verse();return true}
 function rerender(){if(!$('home').hidden)renderHome();else if(!$('list').hidden)renderList();else if(!$('stories').hidden)renderCards();else if(!$('read').hidden)openStory(Math.min(cur,STORIES.length-1),true);else if(!$('talk').hidden){if(T.mode==='l'&&!T.play&&$('spk').hidden){const c=$('chat'),y=c.scrollTop,a=T.at;renderTalk();c.scrollTop=y;T.at=a;tkPlayUI()}}else if(!$('prefs').hidden)codeVul()}
-async function cloudPull(){if(!CLOUD)return;
-  try{const s0=SYNCU,snap=await CLOUD.get(),R=cloudRead(snap),lu=S.u||0;if(SYNCU!==s0)return;
+async function cloudPull(){if(!CLOUD||cloudBusy)return;
+  try{const s0=SYNCU,snap=await CLOUD.get(),R=cloudRead(snap),lu=S.u||0;if(SYNCU!==s0||cloudBusy)return;
     if(R){if(R.u===lu)setSyncU(lu);
-      else if(lu===SYNCU&&(lu||!hasProg())){if(!Q){if(applyCloud(R.st))setSyncU(R.u)}else{mergeCloud(R.st);setSyncU(R.u);cloudWrite()}}
-      else{if(R.u!==SYNCU){mergeCloud(R.st);setSyncU(R.u);if(!Q)rerender()}cloudWrite()}}
-    else if(hasProg())cloudWrite();
+      else if(lu===SYNCU&&(lu||!hasProg())){if(applyCloud(R.st))gelijk(R.u,JSON.stringify(R.st))}
+      else cloudWrite()}
+    else{/* nog niets in je account: alles van dit toestel is nieuw */try{localStorage.setItem(KEY+'-basis','{"c":{}}')}catch(e){}if(hasProg())cloudWrite()}
     setSync(snap.exists?'Opgeslagen in je account':'Verbonden. Je voortgang wordt bewaard.',true)}
   catch(e){setSync('Opslaan is nu niet bereikbaar (code: '+((e&&e.code)||'onbekend')+'). Bewaard in deze browser.',false)}}
 async function cloudInit(){
@@ -3273,7 +3281,9 @@ async function cloudInit(){
     /* op een ander toestel verwijderd of verlopen: opnieuw inloggen, de voortgang op dit toestel blijft in het eigen vakje staan */
     if(!B.user||B.user.id!==ACC.ik.id){ACC.uit(false);location.reload();return}
     CLOUD=B.doc(ACC.ik.id,'progress');CUDOC=B.doc(ACC.ik.id,'custom');custPull();await cloudPull();
-    if(!cloudInit.vis){cloudInit.vis=true;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){cloudPull();custPull()}})}
+    if(!cloudInit.vis){cloudInit.vis=true;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){cloudPull();custPull()}});
+      /* ook zonder iets te doen zie je wat er op een ander toestel bij kwam; alleen als je de app net nog gebruikte */
+      let act=Date.now();['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>act=Date.now(),{passive:true}));setInterval(()=>{if(!document.hidden&&!Q&&Date.now()-cloudSeen>25e3&&Date.now()-act<6e5)cloudPull()},1e4)}
   }catch(e){setSync('Opslaan startte niet (code: '+((e&&e.code)||'onbekend')+'). Bewaard in deze browser.',false)}}
 const now=()=>Date.now();
 const dueIdx=()=>{const t=now();const a=[];for(let i=0;i<NT;i++){const c=S.c[i];if(c&&!c.k&&c.d<=t)a.push(i)}extras().forEach(h=>{const c=S.x[h];if(!c.k&&c.d<=t)a.push(h)});return a.sort((x,y)=>cd(x).d-cd(y).d)};
@@ -4745,7 +4755,7 @@ function applyCustom(){OUD.l=OUD.k='';hanNodig();if(CUST.words.length||CUST.stor
   CUST.words.forEach(w=>{if(w&&w.hz&&IDX[w.hz]===undefined)CW[w.hz]={hz:w.hz,py:w.py||'',nl:esc(w.nl),hint:esc(w.hint),lvl:0,custom:true,id:w.id}});
   STORIES.length=NB;CUST.stories.forEach(c=>{try{const st=buildStory(c);if(st.lines.length)STORIES.push(st)}catch(e){}});
   TTS.G=null;TTS.Gz=null}
-function custSave(){CUST.u=Date.now();try{localStorage.setItem(KEY+'-custom',JSON.stringify(CUST))}catch(e){}custPush()}
+function custSave(){CUST.u=stempel();try{localStorage.setItem(KEY+'-custom',JSON.stringify(CUST))}catch(e){}custPush()}
 let CUSY=0;try{CUSY=+localStorage.getItem(KEY+'-custsync')||0}catch(e){}
 const custLocal=()=>{try{localStorage.setItem(KEY+'-custom',JSON.stringify(CUST))}catch(e){}},setCuSy=u=>{CUSY=u;try{localStorage.setItem(KEY+'-custsync',u)}catch(e){}};
 function custRead(sn){if(!sn||!sn.exists)return null;const d=sn.data();let p=null;try{p=JSON.parse(d.json)}catch(e){}return p&&Array.isArray(p.words)&&Array.isArray(p.stories)?{p,u:d.u||0}:null}
@@ -4753,10 +4763,11 @@ function custRead(sn){if(!sn||!sn.exists)return null;const d=sn.data();let p=nul
 const custJson=()=>JSON.stringify({words:CUST.words,stories:CUST.stories,weg:CUST.weg||{}}),custWeg=id=>{CUST.weg=CUST.weg||{};CUST.weg[id]=Date.now()};
 function custMerge(p){const weg={...(p.weg||{})};for(const k in CUST.weg||{})weg[k]=Math.max(weg[k]||0,CUST.weg[k]);const T=x=>x.t||0,
     sam=(A,B,f)=>{const M=new Map();A.concat(B).forEach(x=>{if(!x||x.id&&weg[x.id]>=T(x))return;const k=f(x),o=M.get(k);if(!o||T(x)>=T(o))M.set(k,x)});return[...M.values()]};
-  CUST.words=sam(sam(p.words,CUST.words,x=>x.id||x.hz),[],x=>x.hz);CUST.stories=sam(p.stories,CUST.stories,x=>x.id);CUST.weg=weg;CUST.u=Date.now();custLocal();applyCustom()}
-function custPush(){if(!CUDOC)return;clearTimeout(cuT);cuT=setTimeout(async()=>{try{const R=custRead(await CUDOC.get());if(R&&R.u!==CUSY&&R.u!==CUST.u){custMerge(R.p);if(!Q)rerender()}const u=CUST.u;await CUDOC.set({json:custJson(),u});setCuSy(u)}catch(e){}},900)}
+  CUST.words=sam(sam(p.words,CUST.words,x=>x.id||x.hz),[],x=>x.hz);CUST.stories=sam(p.stories,CUST.stories,x=>x.id);CUST.weg=weg;CUST.u=stempel();custLocal();applyCustom()}
+async function custTx(){let u=0,anders=false;await CUDOC.wijzig(d=>{const R=custRead({exists:!!d,data:()=>d});if(R&&R.u!==CUSY&&R.u!==CUST.u){custMerge(R.p);setCuSy(R.u);anders=true}u=CUST.u||(CUST.u=stempel());return{json:custJson(),u}});setCuSy(u);if(anders)verse()}
+let cuF=0;function custPush(){if(!CUDOC)return;clearTimeout(cuT);cuT=setTimeout(()=>custTx().then(()=>{cuF=0},()=>{if(++cuF<5)setTimeout(custPush,cuF*3000)}),900)}
 async function custPull(){if(!CUDOC)return;try{const s0=CUSY,R=custRead(await CUDOC.get());if(CUSY!==s0)return;const lu=CUST.u||0,vol=CUST.words.length||CUST.stories.length;if(!$('cwModal').hidden||!$('csModal').hidden)return;
-  if(R){if(R.u===lu)setCuSy(lu);else if(lu===CUSY&&(lu||!vol)){CUST={words:R.p.words,stories:R.p.stories,weg:R.p.weg||{},u:R.u};custLocal();setCuSy(R.u);applyCustom();if(!Q)rerender()}else custPush()}
+  if(R){if(R.u===lu)setCuSy(lu);else if(lu===CUSY&&(lu||!vol)){CUST={words:R.p.words,stories:R.p.stories,weg:R.p.weg||{},u:R.u};custLocal();setCuSy(R.u);applyCustom();verse()}else custPush()}
   else if(vol)custPush()}catch(e){}}
 applyCustom();
 
@@ -6247,7 +6258,7 @@ const naamOk=n=>/^[\p{L}\p{N}](?:[\p{L}\p{N} ._-]*[\p{L}\p{N}])?$/u.test(n)&&n.l
     <details class="field"><summary>Wachtwoord wijzigen</summary><form id="wwForm" method="post" action="./"><input type="text" name="username" autocomplete="username" hidden><label for="wwOud">Huidig wachtwoord<input class="fld" id="wwOud" name="current" type="password" autocomplete="current-password" required></label><label for="wwNw">Nieuw wachtwoord<input class="fld" id="wwNw" name="new" type="password" autocomplete="new-password" minlength="8" passwordrules="minlength: 8;" required></label><p class="pm" role="alert"></p><button type="submit">Wijzigen</button></form></details>
     <details class="field"><summary>Account verwijderen</summary><form id="wegForm" method="post" action="./"><p class="small muted">Je account en al je voortgang worden voorgoed gewist. Dit kan niet ongedaan worden gemaakt.</p><input type="text" name="username" autocomplete="username" hidden><label for="wegWw">Wachtwoord<input class="fld" id="wegWw" name="current" type="password" autocomplete="current-password" required></label><p class="pm" role="alert"></p><button type="submit">Account voorgoed verwijderen</button></form></details>`;
   $('accNaam').textContent=ACC.ik.naam;document.querySelectorAll('#accPaneel [name=username]').forEach(i=>i.value=ACC.ik.naam);
-  $('accUit').onclick=async()=>{const b=$('accUit');b.disabled=true;$('accMsg').textContent='Voortgang opslaan…';let ok=false;try{clearTimeout(cloudT);if(CLOUD){const R=cloudRead(await CLOUD.get());if(R&&R.u!==SYNCU&&R.u!==S.u)mergeCloud(R.st);await CLOUD.set({state:JSON.stringify(S),u:S.u||(S.u=Date.now())});if(CUDOC){const C=custRead(await CUDOC.get());if(C&&C.u!==CUSY&&C.u!==CUST.u)custMerge(C.p)}if(CUDOC&&(CUST.words.length||CUST.stories.length||(CUST.u||0)!==CUSY))await CUDOC.set({json:custJson(),u:CUST.u||Date.now()});ok=true}}catch(e){}
+  $('accUit').onclick=async()=>{const b=$('accUit');b.disabled=true;$('accMsg').textContent='Voortgang opslaan…';let ok=false;try{clearTimeout(cloudT);if(CLOUD){await cloudTx();if(CUDOC&&(CUST.words.length||CUST.stories.length||(CUST.u||0)!==CUSY))await custTx();ok=true}}catch(e){}
     if(!ok&&!b.dataset.toch){b.dataset.toch=1;b.disabled=false;b.textContent='Toch uitloggen';$('accMsg').textContent='Je voortgang opslaan in je account lukte niet. Controleer je internet en probeer het later nog eens. Log je toch uit, dan blijft hij alleen op dit toestel staan.';return}
     try{const B=await fbKlaar();if(B.aan)await B.uit()}catch(e){}CLOUD=null;ACC.uit(ok);try{sessionStorage.removeItem('hsk-gast')}catch(e){}location.hash='';location.reload()};
   $('wwForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,m=f.querySelector('.pm');m.classList.remove('goed');m.textContent='';if($('wwNw').value.length<8){m.textContent='Kies een wachtwoord van minstens 8 tekens.';return}knop(f,true);try{const B=await fbKlaar();await B.klaar;await B.wachtwoord($('wwOud').value,$('wwNw').value);try{if(window.PasswordCredential)navigator.credentials.store(new PasswordCredential({id:ACC.ik.naam,name:ACC.ik.naam,password:$('wwNw').value}))}catch(x){}f.reset();f.elements.username.value=ACC.ik.naam;m.classList.add('goed');m.textContent='Je wachtwoord is gewijzigd.'}catch(x){m.textContent=/credential|wrong-password/.test(x&&x.code||'')?'Het huidige wachtwoord klopt niet.':fbFout(x)}knop(f,false)});
