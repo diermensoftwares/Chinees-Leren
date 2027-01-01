@@ -221,7 +221,7 @@ Omzet.prototype.neem = function (x) {
   var weg = Math.max(0, Math.floor(p) - h - 1); this.b = b.slice(weg); this.p = p - weg; return new Float32Array(o);
 };
 var LV = null;
-function lvBegin(m) { eind(); if (LV && LV.vo) LV.vo.R.stop = true; LV = { id: m.id, W: m.W, los: m.los, kort: m.W.length === 1 ? 0.6 : m.W.length === 2 ? 0.85 : 0, S: new Stem(), EN: new Stem(true), om: new Omzet(m.sr), x: new Float32Array(16000 * 8), n: 4800, r: new Float32Array(16000 * 8), E: new Float32Array(200 * D), F: new Float32Array(80 * 45), t: 0, vast: 0, st: begin(), T: 0, y: [0, 0], o: [], pk: 0.012, g: 1, vo: null }; }
+function lvBegin(m) { eind(); if (LV && LV.vo) LV.vo.R.stop = true; LV = { id: m.id, W: m.W, los: m.los, kort: m.W.length === 1 ? 0.6 : m.W.length === 2 ? 0.85 : 0, S: new Stem(), EN: new Stem(true), om: new Omzet(m.sr), x: new Float32Array(16000 * 8), n: 4800, r: new Float32Array(16000 * 8), E: new Float32Array(200 * D), F: new Float32Array(80 * 45), t: 0, vast: 0, st: begin(), T: 0, y: [0, 0], o: [], pk: 0.012, g: 1, vo: null, kk: 0 }; }
 var ruimer = function (a, n) { if (n <= a.length) return a; var b = new Float32Array(Math.max(n, a.length * 2)); b.set(a); return b; };
 /* alle volle stukken tot n doorrekenen; wat eruit komt blijft bewaard voor het oordeel */
 function lvReken(L, n) {
@@ -236,20 +236,29 @@ function lvStuk(m) {
   var L = LV, x = L.om.neem(m.x), i, q; if (!x.length) return; L.x = ruimer(L.x, L.n + x.length + 8800); L.r = ruimer(L.r, L.n + x.length);
   for (i = 0; i < x.length; i++) { var a = Math.abs(x[i]); if (a > L.pk) L.pk += (a - L.pk) * 0.05; } L.g = Math.min(30, Math.max(1, 0.35 / L.pk));
   for (i = 0; i < x.length; i++) { L.r[L.n + i] = x[i]; L.x[L.n + i] = x[i] * L.g; } L.n += x.length; L.EN.neem(x);
-  if (L.kort && !L.klaar) { L.S.neem(x); q = L.S.f.length > 50 ? L.S.kijk(L.W.length > 1 ? 12 : 8) : null; if (q && q.praat >= 0.1 && q.stil >= (L.o.length ? (L.W.length === 2 && volg(L).n < 2 ? 2 : L.kort) : 1.2)) { L.klaar = true; post({ t: 'stil', id: L.id }); } }
+  L.S.neem(x); var W = L.W.length, ver = L.o.length && volg(L).n >= W * 0.6; if (!L.klaar && L.S.f.length > 50 && (L.kort || ver && L.S.f.length >= L.kk + 3)) { L.kk = L.S.f.length; q = L.S.kijk(W > 1 ? 12 : 8); }
+  if (L.kort && !L.klaar) { if (q && q.praat >= 0.1 && q.stil >= (L.o.length ? (L.W.length === 2 && volg(L).n < 2 ? 2 : L.kort) : 1.2)) { L.klaar = true; post({ t: 'stil', id: L.id }); } }
   if (L.snel) return; var nieuw = lvReken(L, L.n), s, rust;
+  /* even stil? Dan het laatste stukje alvast doorrekenen. Is alles al goed herkend, dan hoeft de volle stilte niet afgewacht te worden */
+  if (L.vo && !lvVers(L, q)) { L.vo.R.stop = true; L.vo = null; }
+  if (q && !L.los && !L.klaar && !L.vo && q.praat >= 0.1 && q.stil >= 0.12 && (W < 3 ? true : ver)) lvVooruit(L, true, q);
+  if (q && L.vo && L.vo.af && q.stil >= L.vo.na && !L.klaar) { L.klaar = true; s = L.vo.af; post({ t: 'live', id: L.id, M: s.M, reach: s.reach, n: s.n, rust: q.stil, na: q.stil, iets: true, los: false }); post({ t: 'stil', id: L.id }); return; }
   if (nieuw) { s = volg(L); rust = L.T * 0.04 - (L.o.length ? L.o[L.o.length - 1][1] * 0.04 : 0); post({ t: 'live', id: L.id, M: s.M, reach: s.reach, n: s.n, rust: +rust.toFixed(2), na: +((L.T - s.t) * 0.04).toFixed(2), iets: L.o.length > 0, los: !!L.los }); }
   /* klinkt het af? Dan nu al beginnen met het oordeel, nog voor de opname stopt */
-  if (L.vo && L.vo.n !== L.o.length) { L.vo.R.stop = true; L.vo = null; }
-  if (!L.vo && (L.los ? q && q.praat >= 0.1 && q.stil >= 0.35 : nieuw && s.n >= L.W.length * 0.5 && rust >= (s.reach >= L.W.length ? 0.3 : 0.6))) lvVooruit(L);
+  if (!L.vo && (L.los ? q && q.praat >= 0.1 && q.stil >= 0.35 : nieuw && s.n >= L.W.length * 0.5 && rust >= (s.reach >= L.W.length ? 0.3 : 0.6))) lvVooruit(L, false, q);
 }
-function lvVooruit(L) { var R = { stop: false, snel: false }, A = lvAlles(L); L.vo = { n: L.o.length, tot: L.n, R: R, p: null }; if (A.x.length < 1600) { L.vo = null; return; } L.vo.p = beoordeel(A.x, L.los ? null : lvEnc(L, A), L.W, L.los, A.ru, L.W.length < 3, R).then(function (o) { return [A, o]; }, function () { return null; }); }
+function lvVooruit(L, vroeg, q) { var R = { stop: false, snel: false }, A = lvAlles(L), e; L.vo = { n: L.o.length, tot: L.n, R: R, p: null }; if (A.x.length < 1600) { L.vo = null; return; } e = L.los ? null : lvEnc(L, A);
+  if (!e && vroeg) { L.vo = null; return; }
+  if (e) { var s = volg({ W: L.W, o: L.o.concat(e.bij) }); L.vo.max = L.o.length + e.bij.length; if (!s.n && vroeg) { L.vo = null; L.kk += 10; return; } /* hoe kort mag de stilte zijn? alles goed: 0,3 s (één lettergreep 0,4 s: een derde toon zakt halverwege even weg); een zin die bijna helemaal klopt en af is: 0,35 s; en als het om je heen stil is: een kort woord waarvan alle lettergrepen gezegd zijn 0,55 s, een zin die zo goed als af is 1,3 s */
+    var n = L.W.length, g = s.M.filter(function (v) { return v >= 2; }).length; L.vo.na = s.reach >= n && g === n ? (n > 1 ? 0.3 : 0.4) : n > 3 && s.reach >= n && s.M[n - 1] >= 2 && g >= n * 0.75 && s.n >= n * 0.75 ? 0.35 : !q || q.dB < 14 ? 0 : n > 1 && n < 4 && s.n >= n ? 0.55 : n > 3 && s.n >= n * 0.85 ? 1.3 : 0; if (L.vo.na) L.vo.af = s; }
+  L.vo.p = beoordeel(A.x, e, L.W, L.los, A.ru, L.W.length < 3, R).then(function (o) { return [A, o]; }, function () { return null; }); }
 /* is er na het vooruit rekenen niets meer gezegd? */
-function lvGeldig(L) { var v = L.vo; if (!v || v.n !== L.o.length) return false; if (!L.los) return true; var q = L.S.kijk(8); return !!q && 4800 + (L.S.f.length - q.stil * 100) * 160 <= v.tot; }
+function lvVers(L, q) { var v = L.vo; if (v.max === undefined) return v.n === L.o.length; if (q === undefined) return L.o.length <= v.max; /* te veel lawaai om stilte te horen: dan telt alleen wat er herkend is */ if (!q) return v.n === L.o.length; return L.o.length <= v.max && 4800 + (L.S.f.length - q.stil * 100) * 160 <= v.tot; }
+function lvGeldig(L) { var v = L.vo; if (!v) return false; if (v.max !== undefined) return lvVers(L, L.S.kijk(L.W.length > 1 ? 12 : 8)); if (v.n !== L.o.length) return false; if (!L.los) return true; var q = L.S.kijk(8); return !!q && 4800 + (L.S.f.length - q.stil * 100) * 160 <= v.tot; }
 /* de berekening van tijdens het praten hergebruiken: alleen het staartje erbij. Lukt dat niet (het geluid stond toen heel anders), dan opnieuw */
 function lvEnc(L, A) {
   var v = L.g / A.g; if (v > 2 || v < 0.05) return null; var K = { x: L.x, n: L.n, E: L.E.slice(0, L.T * D), F: L.F.slice(), t: L.t, vast: L.vast, st: L.st.slice(), T: L.T, y: L.y.slice(), o: [] }; lvReken(K, L.n + 8000);
-  var a = Math.max(0, Math.round((A.a - 4800) / 640)), b = Math.min(K.T, Math.ceil((A.z + 8000) / 640)); return { E: K.E.slice(a * D, b * D), T: b - a, nul: (A.a - a * 640) / 16000 };
+  var a = Math.max(0, Math.round((A.a - 4800) / 640)), b = Math.min(K.T, Math.ceil((A.z + 8000) / 640)); return { E: K.E.slice(a * D, b * D), T: b - a, nul: (A.a - a * 640) / 16000, bij: K.o };
 }
 /* gehoorde lettergrepen naast de zin leggen: waar ben je, en hoe ging het tot nu toe */
 function volg(L) {
@@ -272,7 +281,7 @@ Stem.prototype.kijk = function (zakt) {
   var gr = Math.max(laag + Math.max(4.5, 0.35 * (hoog - laag)), Math.min(grens(f), hoog - 6)), stuk = function (g) { var R = [], a = -1; for (var i = 0; i <= n; i++) { var op = i < n && f[i] > g; if (op && a < 0) a = i; else if (!op && a >= 0) { if (R.length && a - R[R.length - 1][1] < 12) R[R.length - 1][1] = i; else R.push([a, i]); a = -1; } } return R.filter(function (q) { return q[1] - q[0] >= 6; }); };
   var R = stuk(gr); if (!R.length) return null; var som = function (q) { var t = 0; for (var i = q[0]; i < q[1]; i++) t += f[i] - gr; return t; }, H = R.reduce(function (p, q) { return som(q) > som(p) ? q : p; }), L = f.slice(H[0], H[1]).sort(function (a, b) { return b - a; })[Math.floor((H[1] - H[0]) * 0.25)];
   var P = stuk(Math.max(gr, L - (zakt || 8))), k = R.indexOf(H), C = H.slice(), q; if (!P.length) return null; for (q = k - 1; q >= 0 && C[0] - R[q][1] <= 45; q--) C[0] = R[q][0]; for (q = k + 1; q < R.length && R[q][0] - C[1] <= 45; q++) C[1] = R[q][1];
-  return { H: H, C: C, L: L, f: f, stil: (n - P[P.length - 1][1]) / 100, praat: P.reduce(function (t, q) { return t + q[1] - q[0]; }, 0) / 100 };
+  return { H: H, C: C, L: L, /* hoeveel harder dan de achtergrond */ dB: L - laag, f: f, stil: (n - P[P.length - 1][1]) / 100, praat: P.reduce(function (t, q) { return t + q[1] - q[0]; }, 0) / 100 };
 };
 /* hoeveel harder dan de omgeving is de stem (dB)? van a tot b (in stukjes van 10 ms) praat je zelf */
 function rumoer(f, a, b) { var i = [], o = []; f.forEach(function (v, k) { if (k >= a && k < b) i.push(v); else if (k < a - 25 || k > b + 25) o.push(v); }); if (i.length < 5) return null; var s = function (x, d) { x.sort(function (p, q) { return p - q; }); return x[Math.floor((x.length - 1) * d)]; }; return Math.round(s(i, 0.75) - (o.length < 15 ? s(f.slice(), 0.08) + 4 : s(o, 0.7))); }
@@ -343,6 +352,8 @@ function lvAlles(L) {
 function sneller(x, v) { var n = Math.floor(x.length / v) - 1, y = new Float32Array(Math.max(0, n)); for (var i = 0; i < n; i++) { var p = i * v, k = p | 0, f = p - k; y[i] = x[k] * (1 - f) + x[k + 1] * f; } return y; }
 async function nogeens(x, W, o, ru, ms, R) {
   var n = W.length, X = [], neem = function (L) { L.forEach(function (q, k) { var a = o.L[k % n]; if (!q) return; if (!a) { o.L[k % n] = q; return; } ['i', 'f', 't'].forEach(function (c) { if (a[c] && q[c] && q[c].p > a[c].p) a[c] = q[c]; }); ['ri', 'rf', 'qi', 'qf'].forEach(function (c) { if (q[c] > a[c]) a[c] = q[c]; }); }); };
+  /* klinkt alles al duidelijk goed, dan kan een tweede lezing er niets meer aan veranderen */
+  if (o.L.every(function (q) { return !q || q.f.p >= 0.9 && q.rf >= 0.5 && (!q.i || q.i.p >= 0.9 && q.ri >= 0.5) && (!q.t || q.t.p >= 0.9); })) return;
   if (n < 3) {
     var S = new Stem(); S.neem(x); var k = S.kijk(12), y = k ? x.slice(Math.max(0, k.C[0] * 160 - 3200), Math.min(x.length, k.C[1] * 160 + 3200)) : x; if (y.length > 64000) return; var z = new Float32Array(2 * y.length + 1600); z.set(y); z.set(y, y.length + 1600); var d = await oordeel(await encodeer(z, R), W.concat(W), R); if (!d) return;
     /* het gemiddelde van de twee helften */var A = d.L.slice(0, n), B = d.L.slice(n); neem(A.map(function (a, k) { var b = B[k]; if (!a || !b) return a || b; ['i', 'f', 't'].forEach(function (c) { if (a[c] && b[c]) { var g = (a[c].p + b[c].p) / 2; a[c] = b[c].p > a[c].p ? b[c] : a[c]; a[c].p = g; } }); ['ri', 'rf', 'qi', 'qf'].forEach(function (c) { a[c] = (a[c] + b[c]) / 2; }); return a; })); return;
