@@ -255,7 +255,7 @@ function lvVooruit(L, vroeg, q) { var R = { stop: false, snel: false }, A = lvAl
   if (!e && vroeg) { L.vo = null; return; }
   if (e) { var s = volg({ W: L.W, o: L.o.concat(e.bij), deel: L.deel }); L.vo.max = L.o.length + e.bij.length; if (!s.n && vroeg) { L.vo = null; L.kk += 10; return; } /* hoe kort mag de stilte zijn? alles goed: 0,3 s (één lettergreep 0,4 s: een derde toon zakt halverwege even weg); een zin die bijna helemaal klopt en af is: 0,35 s; en als het om je heen stil is: een kort woord waarvan alle lettergrepen gezegd zijn 0,55 s, een zin die zo goed als af is 1,3 s */
     var n = L.W.length, g = s.M.filter(function (v) { return v >= 2; }).length; L.vo.na = s.reach >= n && g === n ? (n > 1 ? 0.2 : 0.28) : n > 3 && s.reach >= n && s.M[n - 1] >= 2 && g >= n * 0.75 && s.n >= n * 0.75 ? 0.27 : !q || q.dB < 14 ? 0 : n > 1 && n < 4 && s.n >= n ? 0.42 : n > 3 && s.n >= n && s.reach >= n - 2 ? 0.5 : n > 3 && s.n >= n * 0.85 ? 1.3 : 0; /* een stuk opnieuw: precies het gevraagde stuk gezegd */ if (L.deel && !L.vo.na && L.punt && s.n <= L.punt[1] - L.punt[0] + 1 && s.M.every(function (v, k) { return k < L.punt[0] || k > L.punt[1] || v >= 2; })) L.vo.na = 0.35; /* een ander stuk, en alles wat je zei hoort bij de zin */ if (L.deel && (!L.vo.na || L.vo.na > 0.6) && g > 0 && g >= s.n) L.vo.na = 0.6; if (L.vo.na) L.vo.af = s; }
-  L.vo.p = beoordeel(A.x, e, L.W, L.los, A.ru, L.W.length < 3, R, L.deel && s && s.n < L.W.length * 0.7).then(function (o) { return [A, o]; }, function () { return null; }); }
+  L.vo.p = beoordeel(A.x, A.klip ? null : e, L.W, L.los, A.ru, L.W.length < 3, R, L.deel && s && s.n < L.W.length * 0.7).then(function (o) { return [A, o]; }, function () { return null; }); }
 /* is er na het vooruit rekenen niets meer gezegd? */
 function lvVers(L, q) { var v = L.vo; if (v.max === undefined) return v.n === L.o.length; if (q === undefined) return L.o.length <= v.max; /* te veel lawaai om stilte te horen: dan telt alleen wat er herkend is */ if (!q) return v.n === L.o.length; return L.o.length <= v.max && 4800 + (L.S.f.length - q.stil * 100) * 160 <= v.tot; }
 function lvGeldig(L) { var v = L.vo; if (!v) return false; if (v.max !== undefined) return lvVers(L, L.S.kijk(L.W.length > 1 ? 12 : 8)); if (v.n !== L.o.length) return false; if (!L.los) return true; var q = L.S.kijk(8); return !!q && 4800 + (L.S.f.length - q.stil * 100) * 160 <= v.tot; }
@@ -348,11 +348,17 @@ function lvRu(L) {
   var St = new Stem(), ru = null, g2 = L.g * L.g; St.f = L.EN.f.map(function (e) { return Math.max(-75, 10 * Math.log10(e * g2 + 1e-9)); }); if (L.W.length < 3) { var k = St.kijk(12); ru = k ? rumoer(k.f, k.C[0], k.C[1]) : St.f.length > 60 ? 4 : null; } else if (L.o.length) ru = rumoer(St.f, Math.floor(L.o[0][1] * 4) - 50, Math.floor(L.o[L.o.length - 1][1] * 4) - 20); return ru;
 }
 /* klaar: de hele opname nog één keer in zijn geheel beoordelen, zonder iets weg te knippen waar spraak zit */
+/* te hard of te dichtbij gesproken: de toppen zijn afgekapt. Trek ze weer rond, met de helling van vlak ervoor en erna */
+function toppen(x) {
+  var n = x.length, m = 0, i, t = 0, j, k; for (i = 0; i < n; i++) m = Math.max(m, Math.abs(x[i])); if (m < 0.85) return false; var g = m * 0.94; for (i = 0; i < n; i++) if (Math.abs(x[i]) > g) t++; if (t < n * 0.01) return false;
+  for (i = 2; i < n - 3; i++) { if (Math.abs(x[i]) <= g) continue; for (j = i; j < n - 3 && x[j] * x[i] > 0 && Math.abs(x[j]) > g; j++); var a = i - 1, b = j, w = b - a; if (w > 2 && w < 60) { var p = x[a], q = x[b], h = x[i] > 0 ? 1 : -1, u = h * Math.min(3 * m, Math.max(0, h * (x[a] - x[a - 1]) * w)), v = h * Math.max(-3 * m, Math.min(0, h * (x[b + 1] - x[b]) * w)); for (k = 1; k < w; k++) { var s = k / w, z = (2 * s * s * s - 3 * s * s + 1) * p + (s * s * s - 2 * s * s + s) * u + (3 * s * s - 2 * s * s * s) * q + (s * s * s - s * s) * v; if (Math.abs(z) > Math.abs(x[a + k])) x[a + k] = z; } } i = j; }
+  return true;
+}
 function lvAlles(L) {
   var a = 4800, z = L.n, i; if (L.o.length) { a = Math.max(a, L.o[0][1] * 640 - 32000); if (!L.snel) z = Math.min(z, Math.floor(L.o[L.o.length - 1][1] * 640) + 48000); }
-  var x = L.r.slice(a, z), m = 0; for (i = 0; i < x.length; i++) m += x[i]; m /= x.length || 1; var S = new Float32Array(Math.ceil(x.length / 16)); for (i = 0; i < x.length; i++) { x[i] -= m; var q = Math.abs(x[i]); if (q > S[i >> 4]) S[i >> 4] = q; }
+  var x = L.r.slice(a, z), m = 0; for (i = 0; i < x.length; i++) m += x[i]; m /= x.length || 1; var klip = toppen(x); var S = new Float32Array(Math.ceil(x.length / 16)); for (i = 0; i < x.length; i++) { x[i] -= m; var q = Math.abs(x[i]); if (q > S[i >> 4]) S[i >> 4] = q; }
   var P = S.slice().sort(), pk = P[Math.floor(P.length * 0.985)] || 0, laag = P[Math.floor(P.length * 0.1)] || 0, g = pk > 0 ? Math.min(60, 0.45 / pk) : 1; for (i = 0; i < x.length; i++) { q = x[i] * g; x[i] = q > 0.98 ? 0.98 : q < -0.98 ? -0.98 : q; }
-  return { x: x, pk: pk, laag: laag, ru: lvRu(L), a: a, z: z, g: g };
+  return { x: x, pk: pk, laag: laag, ru: lvRu(L), a: a, z: z, g: g, klip: klip };
 }
 /* rumoer raakt elke lezing op een andere plek: bied dezelfde opname nog eens anders aan en houd per klank de duidelijkste. Korte woorden altijd (dubbel achter elkaar), zinnen alleen bij rumoer en als het toestel het vlot kan */
 function sneller(x, v) { var n = Math.floor(x.length / v) - 1, y = new Float32Array(Math.max(0, n)); for (var i = 0; i < n; i++) { var p = i * v, k = p | 0, f = p - k; y[i] = x[k] * (1 - f) + x[k + 1] * f; } return y; }
@@ -390,7 +396,7 @@ self.onmessage = function (e) {
       if (m.t === 'eind') {
         var L = LV, A, k = null; if (!L || L.id !== m.van) { post({ t: 'oordeel', id: m.id, hoor: [], o: null }); return; } LV = null;
         if (lvGeldig(L)) { L.vo.R.snel = true; k = await L.vo.p; if (k) k[0].ru = lvRu(L); } else if (L.vo) L.vo.R.stop = true;
-        if (!k) { A = lvAlles(L); if (A.x.length < 1600) { post({ t: 'oordeel', id: m.id, hoor: [], o: null }); return; } k = [A, await beoordeel(A.x, L.los ? null : lvEnc(L, A), L.W, L.los, A.ru, m.f0, null, L.deel && volg(L).n < L.W.length * 0.7)]; }
+        if (!k) { A = lvAlles(L); if (A.x.length < 1600) { post({ t: 'oordeel', id: m.id, hoor: [], o: null }); return; } k = [A, await beoordeel(A.x, L.los || A.klip ? null : lvEnc(L, A), L.W, L.los, A.ru, m.f0, null, L.deel && volg(L).n < L.W.length * 0.7)]; }
         A = k[0]; if (m.f0 && !k[1].f0) k[1].f0 = toonhoogte(A.x); post(Object.assign({ t: 'oordeel', id: m.id, x: A.x, pk: A.pk, laag: A.laag, ru: A.ru }, k[1]));
       }
       if (m.t === 'f0') post({ t: 'f0', id: m.id, f0: toonhoogte(m.x) });
