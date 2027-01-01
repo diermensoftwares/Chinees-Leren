@@ -4,43 +4,23 @@
 var BASE = '', TOK = {}, NAAM = [], V = 0, D = 320, KL = null;
 function post(m, t) { self.postMessage(m, t || []); }
 
-/* ---------- geluid naar 80 mel-banden (zoals kaldi) ---------- */
-var FFT = (function () {
-  var n = 512, cs = new Float64Array(256), sn = new Float64Array(256), rv = new Uint16Array(n), i, j, b;
-  for (i = 0; i < 256; i++) { cs[i] = Math.cos(2 * Math.PI * i / n); sn[i] = -Math.sin(2 * Math.PI * i / n); }
-  for (i = 0; i < n; i++) { b = 0; for (j = 0; j < 9; j++) if (i >> j & 1) b |= 1 << (8 - j); rv[i] = b; }
-  return function (re, im) {
-    var i, j, k, s, t, a, c, x, y;
-    for (i = 0; i < n; i++) { j = rv[i]; if (j > i) { t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
-    for (s = 1; s < n; s <<= 1) { var st = 256 / s; for (i = 0; i < n; i += s << 1) for (k = 0; k < s; k++) { a = i + k; c = a + s; x = re[c] * cs[k * st] - im[c] * sn[k * st]; y = re[c] * sn[k * st] + im[c] * cs[k * st]; re[c] = re[a] - x; im[c] = im[a] - y; re[a] += x; im[a] += y; } }
-  };
-})();
-var WIN = new Float64Array(400), MEL = [];
-(function () {
-  for (var i = 0; i < 400; i++) WIN[i] = Math.pow(0.5 - 0.5 * Math.cos(2 * Math.PI * i / 399), 0.85);
+/* ---------- geluid naar 80 mel-banden (zoals kaldi), in de rekenmotor ---------- */
+function melTabel() {
+  var W = new Float32Array(400), T = new Float32Array(512), M = new Int32Array(160), G = [], i; for (i = 0; i < 400; i++) W[i] = Math.pow(0.5 - 0.5 * Math.cos(2 * Math.PI * i / 399), 0.85); for (i = 0; i < 256; i++) { T[i] = Math.cos(2 * Math.PI * i / 512); T[256 + i] = Math.sin(2 * Math.PI * i / 512); }
   var mel = function (f) { return 1127 * Math.log(1 + f / 700); }, lo = mel(20), hi = mel(7600), d = (hi - lo) / 81;
-  for (var b = 0; b < 80; b++) {
-    var L = lo + b * d, C = L + d, R = C + d, w = [], s = -1;
-    for (var k = 0; k < 256; k++) { var m = mel(k * 31.25); if (m > L && m < R) { if (s < 0) s = k; w.push(m <= C ? (m - L) / (C - L) : (R - m) / (R - C)); } }
-    MEL.push([s, new Float64Array(w)]);
-  }
-})();
-var RE = new Float64Array(512), IM = new Float64Array(512);
-function band(x, N, t, F, o) {
-  var st = 160 * t + 80 - 200, m = 0, i, k; RE.fill(0); IM.fill(0);
-  for (i = 0; i < 400; i++) { k = st + i; while (k < 0 || k >= N) k = k < 0 ? -k - 1 : 2 * N - 1 - k; RE[i] = x[k]; m += x[k]; }
-  m /= 400; for (i = 0; i < 400; i++) RE[i] -= m;
-  for (i = 399; i > 0; i--) RE[i] -= 0.97 * RE[i - 1];
-  RE[0] -= 0.97 * RE[0];
-  for (i = 0; i < 400; i++) RE[i] *= WIN[i];
-  FFT(RE, IM);
-  for (i = 0; i < 80; i++) { var B = MEL[i], e = 0; for (k = 0; k < B[1].length; k++) { var q = B[0] + k; e += B[1][k] * (RE[q] * RE[q] + IM[q] * IM[q]); } F[o + i] = Math.log(Math.max(e, 1.1920928955078125e-7)); }
+  for (var b = 0; b < 80; b++) { var L = lo + b * d, C = L + d, R = C + d, n = 0; for (var k = 0; k < 256; k++) { var m = mel(k * 31.25); if (m > L && m < R) { if (!n++) M[b * 2] = k; G.push(m <= C ? (m - L) / (C - L) : (R - m) / (R - C)); } } M[b * 2 + 1] = n; }
+  return [W, T, M, new Float32Array(G)];
 }
-function fbank(x) { var N = x.length, T = Math.floor((N + 80) / 160), F = new Float32Array(T * 80); for (var t = 0; t < T; t++) band(x, N, t, F, t * 80); return { T: T, F: F }; }
+/* beeldje t tot en met t+n-1 van x (N monsters); aan de randen gespiegeld */
+function band(x, N, t, F, o, n) {
+  var st = 160 * t + 80 - 200, len = 160 * (n - 1) + 400, h = M.MX >> 2, i, k; if (st >= 0 && st + len <= N) M.f.set(x.subarray(st, st + len), h);
+  else for (i = 0; i < len; i++) { k = st + i; while (k < 0 || k >= N) k = k < 0 ? -k - 1 : 2 * N - 1 - k; M.f[h + i] = x[k]; }
+  M.x.mel(M.MX, n, M.MT[0], M.MT[1], M.MT[2], M.MT[3], M.MO); F.set(M.f.subarray(M.MO >> 2, (M.MO >> 2) + n * 80), o);
+}
 
 /* ---------- model ---------- */
 /* één keer downloaden, daarna uit de opslag van je browser */
-var OPSLAG = 'hsk-oor-v2';
+var OPSLAG = 'hsk-oor-v3';
 async function haal(u) {
   var c = null, h; try { c = self.caches ? await caches.open(OPSLAG) : null;
     /* staat de hele app al op dit toestel, dan niet nog een keer apart bewaren */
@@ -58,15 +38,20 @@ async function haal(u) {
   }
 }
 /* eigen kleine rekenmotor: het model staat uitgeschreven als een lijst rekenstappen */
-var M = null, SIMD = [0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 3, 2, 1, 0, 10, 30, 1, 28, 0, 65, 0, 253, 15, 253, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 253, 186, 1, 26, 11], BL = 128;
+var M = null, SIMD = [0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 3, 2, 1, 0, 10, 30, 1, 28, 0, 65, 0, 253, 15, 253, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 253, 186, 1, 26, 11],
+  /* kent dit toestel ook de extra snelle opdracht (relaxed SIMD)? */
+  SNEL = [0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 3, 2, 1, 0, 10, 20, 1, 18, 0, 65, 0, 253, 15, 65, 0, 253, 15, 65, 0, 253, 15, 253, 147, 2, 26, 11], BL = 128;
 async function motor(code, b) {
   var h = JSON.parse(new TextDecoder().decode(b.subarray(8, 8 + new DataView(b.buffer, b.byteOffset).getUint32(4, true)))), o = 8 + new DataView(b.buffer, b.byteOffset).getUint32(4, true);
-  var x = (await WebAssembly.instantiate(code, {})).instance.exports, B = (x.begin() + 63) & -64, P = B + h.ruimte + h.vast + 64 & -64, W = P + h.prog * 4 + 64 & -64, VS = V + 7 & -8, BI = W + D * VS * 4, E = BI + VS * 4 + 15 & -16, DD = E + BL * D * 4, O = DD + BL * D * 4, eind = O + BL * VS * 4;
-  if (eind > x.memory.buffer.byteLength) x.memory.grow(Math.ceil((eind - x.memory.buffer.byteLength) / 65536));
-  var u = new Uint8Array(x.memory.buffer), f = new Float32Array(x.memory.buffer), k = h.deel, i;
+  var x = (await WebAssembly.instantiate(code, {})).instance.exports, B = (x.begin() + 63) & -64, top = B, ruim = function (n) { var r = top; top = r + n + 63 & -64; return r; }, VS = V + 7 & -8, mt = melTabel();
+  ruim(h.ruimte + h.vast); var P = ruim(h.prog * 4), W = ruim(VS * D), WS = ruim(VS * 4), SO = ruim(VS * 4), PO = ruim(VS * 4), BI = ruim(VS * 4), E = ruim(BL * D * 4), DD = ruim(BL * D * 4), O = ruim(BL * VS * 4), MX = ruim((160 * 45 + 400) * 4), MO = ruim(46 * 80 * 4), MT = mt.map(function (a) { return ruim(a.length * 4); });
+  if (top > x.memory.buffer.byteLength) x.memory.grow(Math.ceil((top - x.memory.buffer.byteLength) / 65536));
+  var u = new Uint8Array(x.memory.buffer), f = new Float32Array(x.memory.buffer), g = new Int8Array(x.memory.buffer), k = h.deel, i;
   var vl = function (n, len) { return new Float32Array(b.slice(o + k[n], o + k[n] + len * 4).buffer); }, i8 = function (n, len) { return new Int8Array(b.buffer, b.byteOffset + o + k[n], len); };
-  u.set(b.subarray(o + k.vast, o + k.vast + h.vast), B + h.ruimte); u.set(b.subarray(o + k.prog, o + k.prog + h.prog * 4), P); f.set(vl('jb', V), BI >> 2); var jw = i8('jw', D * V), c; /* in banen van 8 tekens, zoals de rekenkern ze leest */ for (i = 0; i < D; i++) for (c = 0; c < V; c++) f[(W >> 2) + (c & -8) * D + i * 8 + (c & 7)] = jw[i * V + c] * h.js;
-  return { h: h, x: x, u: u, f: f, B: B, P: P, VS: VS, W: W, BI: BI, E: E, DD: DD, O: O, emb: i8('emb', V * D), cw: vl('dcw', D * 8), dw: i8('dw', D * D), db: vl('db', D) };
+  u.set(b.subarray(o + k.vast, o + k.vast + h.vast), B + h.ruimte); u.set(b.subarray(o + k.prog, o + k.prog + h.prog * 4), P); f.set(vl('jb', V), BI >> 2); mt.forEach(function (a, n) { u.set(new Uint8Array(a.buffer), MT[n]); });
+  /* gewichten per teken achter elkaar; moet het in 7 bits, dan gaan tekens met grote gewichten op halve schaal */
+  var jw = i8('jw', D * V), c, v, m; for (c = 0; c < V; c++) { m = 0; for (i = 0; i < D; i++) m = Math.max(m, Math.abs(jw[i * V + c])); v = h.m7 && m > 64 ? 2 : 1; f[(WS >> 2) + c] = h.js * v; for (i = 0; i < D; i++) g[W + c * D + i] = Math.round(jw[i * V + c] / v); } x.som(W, D, V, SO, PO);
+  return { h: h, x: x, u: u, f: f, B: B, P: P, VS: VS, W: W, WS: WS, SO: SO, PO: h.m7 ? PO : 0, BI: BI, E: E, DD: DD, O: O, MX: MX, MO: MO, MT: MT, emb: i8('emb', V * D), cw: vl('dcw', D * 8), dw: i8('dw', D * D), db: vl('db', D) };
 }
 function begin() { return new Uint8Array(M.h.st1 - M.h.st0); }
 /* 45 frames erin, 8 frames eruit; st = wat het model van daarvoor onthoudt */
@@ -83,19 +68,29 @@ function vorige(a, b) {
 function zelftest() { var r = stap(new Float32Array(3600).fill(-8), begin()), t = M.h.test; for (var i = 0; i < t.length; i++) if (!(Math.abs(r[i * 97] - t[i]) < 0.08)) return false; return true; }
 async function init(m) {
   if (typeof WebAssembly !== 'object') throw new Error('geen WebAssembly');
-  BASE = m.base; var got = 0, TOT = 4157950, last = 0; KL = function (n) { got += n; var p = Math.min(99, Math.round(got / TOT * 100)); if (p !== last) { last = p; post({ t: 'laad', p: p }); } };
-  if (self.caches) caches.delete('hsk-oor-v1').catch(function () {});
-  var L = await Promise.all([haal('ut/m.wasm'), haal('ut/ns.wasm'), haal('ut/ng.wasm'), haal('ut/l3.wasm'), haal('ut/l4.wasm'), haal('ut/tok.json')]);
-  NAAM = JSON.parse(new TextDecoder().decode(L[5])); LO = losLaad(L[3]); LO2 = losLaad(L[4]); V = NAAM.length; NAAM.forEach(function (n, i) { TOK[n] = i; });
+  BASE = m.base; var got = 0, TOT = 3880000, last = 0; KL = function (n) { got += n; var p = Math.min(99, Math.round(got / TOT * 100)); if (p !== last) { last = p; post({ t: 'laad', p: p }); } };
+  if (self.caches) ['hsk-oor-v1', 'hsk-oor-v2'].forEach(function (n) { caches.delete(n).catch(function () {}); });
+  var kan = function (b) { try { return WebAssembly.validate(new Uint8Array(b)); } catch (e) { return false; } }, K = m.gewoon || !kan(SIMD) ? 'og' : kan(SNEL) ? 'or' : 'os';
+  var L = await Promise.all([haal('ut/h7.wasm'), haal('ut/' + K + '.wasm'), haal('ut/l3.wasm'), haal('ut/l4.wasm'), haal('ut/tok.json')]);
+  NAAM = JSON.parse(new TextDecoder().decode(L[4])); LO = losLaad(L[2]); LO2 = losLaad(L[3]); V = NAAM.length; NAAM.forEach(function (n, i) { TOK[n] = i; });
   /* snelle versie als dit toestel die goed uitrekent, anders de gewone */
-  var ok = false; if (!m.gewoon && WebAssembly.validate(new Uint8Array(SIMD))) try { M = await motor(L[1], L[0]); ok = zelftest(); } catch (e) {}
-  if (!ok) { M = await motor(L[2], L[0]); if (!zelftest()) throw new Error('zelftest'); } M.snel = ok;
+  var ok = false; if (K !== 'og') try { M = await motor(L[1], L[0]); ok = zelftest(); } catch (e) {}
+  if (!ok) { M = await motor(K === 'og' ? L[1] : await haal('ut/og.wasm'), L[0]); if (!zelftest()) throw new Error('zelftest'); } M.snel = ok; if (ok) snelst(K === 'or' ? [0, 2, 3, 4] : [0, 4]);
+}
+/* er zijn meer manieren van vermenigvuldigen (zie motor-stem/mat.h). Alleen wat op dit toestel precies hetzelfde antwoord geeft telt mee; daarvan de snelste */
+function snelst(man) {
+  var F = new Float32Array(3600), goed, tel = [0, 0, 0, 0, 0], i, r; for (i = 0; i < 3600; i++) F[i] = Math.sin(i * i) * 4 - 6;
+  man = man.filter(function (a) { M.x.kies(a); var u = stap(F, begin()); if (!goed) goed = u; return u.every(function (v, i) { return v === goed[i]; }); });
+  if (man.length > 2 && man[1] !== 4) man.shift();
+  /* hoe vaak lukt het in een paar milliseconden: zo maakt een grove klok niet uit. De eerste ronde is om warm te lopen */
+  if (man.length > 1) for (r = 0; r < 3; r++) man.forEach(function (a) { M.x.kies(a); var t0 = performance.now(), t, k = 0; do { stap(F, begin()); k++; t = performance.now() - t0; } while (t < 12); if (r) tel[a] = Math.max(tel[a], k / t); });
+  M.x.kies(M.man = man.reduce(function (b, a) { return tel[a] > tel[b] ? a : b; }, man[0])); M.tijd = 0;
 }
 /* regie: vooruit rekenen gebeurt in kleine stukjes, zodat het meeluisteren voorgaat; praat je door, dan stopt het */
 var AD = null, WEGMEE = { stop: true };
 function pauze(R) { if (R.stop) throw WEGMEE; if (R.snel) return null; if (!AD) { AD = { c: new MessageChannel(), w: [] }; AD.c.port1.onmessage = function () { AD.w.shift()(); }; } return new Promise(function (y) { AD.w.push(y); AD.c.port2.postMessage(0); }).then(function () { if (R.stop) throw WEGMEE; }); }
 function encBegin(x) { var p = new Float32Array(x.length + 12800); p.set(x, 4800); var N = p.length, T = Math.floor((N + 80) / 160), n = Math.max(0, Math.floor((T - 45) / 32) + 1); return { p: p, F: new Float32Array(3600), st: begin(), n: n, i: 0, E: new Float32Array(n * 8 * D), T: n * 8 }; }
-function encStap(q) { var i = q.i++, a = i ? 13 : 0; if (i) q.F.copyWithin(0, 32 * 80); for (; a < 45; a++) band(q.p, q.p.length, i * 32 + a, q.F, a * 80); q.E.set(stap(q.F, q.st), i * 8 * D); }
+function encStap(q) { var i = q.i++, a = i ? 13 : 0; if (i) q.F.copyWithin(0, 32 * 80); band(q.p, q.p.length, i * 32 + a, q.F, a * 80, 45 - a); q.E.set(stap(q.F, q.st), i * 8 * D); }
 function encode(x) { var q = encBegin(x); while (q.i < q.n) encStap(q); return { E: q.E, T: q.T }; }
 /* al = een eerdere berekening waarvan de eerste n monsters hetzelfde zijn: dat stuk hoeft niet opnieuw */
 async function encodeer(x, R, al, n) {
@@ -107,7 +102,7 @@ var DC = new Map(), sleutel = function (a, b) { return a * 512 + b; };
 function rijen(enc, w) {
   /* w = [[doel, plek in doel, frame, sleutel]] */
   var i, k, n, eo = M.E >> 2, dd = M.DD >> 2, oo = M.O >> 2;
-  for (k = 0; k < w.length; k += BL) { n = Math.min(BL, w.length - k); for (i = 0; i < n; i++) { var q = w[k + i], d = DC.get(q[3]); if (!d) DC.set(q[3], d = vorige(q[3] >> 9, q[3] & 511)); M.f.set(enc.E.subarray(q[2] * D, (q[2] + 1) * D), eo + i * D); M.f.set(d, dd + i * D); } M.x.koppel(M.E, M.DD, M.W, M.BI, M.O, n, D, V); for (i = 0; i < n; i++) w[k + i][0].set(M.f.subarray(oo + i * M.VS, oo + i * M.VS + V), w[k + i][1]); }
+  for (k = 0; k < w.length; k += BL) { n = Math.min(BL, w.length - k); for (i = 0; i < n; i++) { var q = w[k + i], d = DC.get(q[3]); if (!d) DC.set(q[3], d = vorige(q[3] >> 9, q[3] & 511)); M.f.set(enc.E.subarray(q[2] * D, (q[2] + 1) * D), eo + i * D); M.f.set(d, dd + i * D); } M.x.koppel(M.E, M.DD, M.W, M.WS, M.BI, M.SO, M.PO, M.O, n, D, V, M.VS); for (i = 0; i < n; i++) w[k + i][0].set(M.f.subarray(oo + i * M.VS, oo + i * M.VS + V), w[k + i][1]); }
 }
 function kansen(enc, vraag) {
   var w = [], uit = vraag.map(function (q) { var L = new Float32Array((q[3] - q[2]) * V), k = sleutel(q[0], q[1]); for (var t = q[2]; t < q[3]; t++) w.push([L, (t - q[2]) * V, t, k]); return { a: q[2], b: q[3], L: L }; }); rijen(enc, w); return uit;
@@ -140,8 +135,8 @@ function wissel(b, u, q, w, J1, J2, lo, hi) {
 }
 /* van wanneer tot wanneer kun je op plek s zijn? */
 function bezet(b, s, w) { var a = w[1], e = w[0]; for (var t = w[0]; t <= w[1]; t++) if (b.A[t * b.S + s] + b.Z[t * b.S + s] - b.sc > KANS) { if (t < a) a = t; e = t + 1; } return a >= e ? [w[0], w[1]] : [Math.max(w[0], a - RAND), Math.min(w[1], e + RAND)]; }
-/* hoe ver buiten het waarschijnlijke nog wordt meegerekend: ruim genoeg om geen enkele score te veranderen */
-var KANS = -20, RAND = 4, MEE = -35, WEG = 16, HOU = 2;
+/* hoe ver buiten het waarschijnlijke nog wordt meegerekend: ruim genoeg om de scores gelijk te houden */
+var KANS = -9, RAND = 2, MEE = -35, WEG = 16, HOU = 2;
 function varianten(enc, b, u, Q) {
   var n = b.y.length, w = venster(b, u), v = [], S = b.S, lo = 0, hi = S - 1, p = u ? b.y[u - 1] : 0, r = bezet(b, u + 1, w), r2 = u + 2 <= n ? bezet(b, u + 2, w) : r;
   while (lo < u && b.A[w[0] * S + lo] + b.Z[w[0] * S + lo] - b.sc < MEE) lo++; while (hi > Math.min(n, u + 2) && b.A[w[1] * S + hi] + b.Z[w[1] * S + hi] - b.sc < MEE) hi--;
@@ -205,8 +200,7 @@ function toonhoogte(x) {
     var o = t * H, e0 = 0, K = []; for (i = 0; i < N - hi; i++) e0 += y[o + i] * y[o + i]; var tot = e0 * N / (N - hi);
     if (tot < pk * 0.004 || e0 < 1e-7) { C.push(K); continue; }
     var r = new Float32Array(hi + 2), Q = new Float64Array(hi + 4), e1 = 0; for (i = 0; i < N - hi; i++) e1 += y[o + lo - 1 + i] * y[o + lo - 1 + i];
-    /* vier afstanden per ronde: zelfde optelling, veel minder lezen */
-    for (l = lo - 1; l <= hi; l += 4) { var s0 = 0, s1 = 0, s2 = 0, s3 = 0, j0 = o + l; for (i = o; i < o + N - hi; i++, j0++) { var v = y[i]; s0 += v * y[j0]; s1 += v * y[j0 + 1]; s2 += v * y[j0 + 2]; s3 += v * y[j0 + 3]; } Q[l] = s0; Q[l + 1] = s1; Q[l + 2] = s2; Q[l + 3] = s3; }
+    M.f.set(y.subarray(o, o + N + 4), M.MX >> 2); M.x.lijkt(M.MX, N - hi, lo - 1, hi, M.MO); for (l = lo - 1; l <= hi; l++) Q[l] = M.f[(M.MO >> 2) + l];
     for (l = lo - 1; l <= hi; l++) { r[l] = Q[l] / Math.sqrt(e0 * e1 + 1e-12); e1 += y[o + l + N - hi] * y[o + l + N - hi] - y[o + l] * y[o + l]; }
     for (l = lo; l < hi; l++) if (r[l] > 0.45 && r[l] >= r[l - 1] && r[l] > r[l + 1]) { var d = r[l - 1] - 2 * r[l] + r[l + 1], q = d ? l + 0.5 * (r[l - 1] - r[l + 1]) / d : l; K.push([16000 / q, r[l] - 0.0006 * l, NUL, -1]); }
     K.sort(function (u, v) { return v[1] - u[1]; }); C.push(K.slice(0, 6));
@@ -227,12 +221,13 @@ Omzet.prototype.neem = function (x) {
   var weg = Math.max(0, Math.floor(p) - h - 1); this.b = b.slice(weg); this.p = p - weg; return new Float32Array(o);
 };
 var LV = null;
-function lvBegin(m) { eind(); if (LV && LV.vo) LV.vo.R.stop = true; LV = { id: m.id, W: m.W, los: m.los, kort: m.W.length === 1 ? 0.6 : m.W.length === 2 ? 0.85 : 0, S: new Stem(), om: new Omzet(m.sr), x: new Float32Array(16000 * 8), n: 4800, r: new Float32Array(16000 * 8), E: new Float32Array(200 * D), F: new Float32Array(80 * 45), t: 0, vast: 0, st: begin(), T: 0, y: [0, 0], o: [], pk: 0.012, g: 1, vo: null }; }
+function lvBegin(m) { eind(); if (LV && LV.vo) LV.vo.R.stop = true; LV = { id: m.id, W: m.W, los: m.los, kort: m.W.length === 1 ? 0.6 : m.W.length === 2 ? 0.85 : 0, S: new Stem(), EN: new Stem(true), om: new Omzet(m.sr), x: new Float32Array(16000 * 8), n: 4800, r: new Float32Array(16000 * 8), E: new Float32Array(200 * D), F: new Float32Array(80 * 45), t: 0, vast: 0, st: begin(), T: 0, y: [0, 0], o: [], pk: 0.012, g: 1, vo: null }; }
 var ruimer = function (a, n) { if (n <= a.length) return a; var b = new Float32Array(Math.max(n, a.length * 2)); b.set(a); return b; };
 /* alle volle stukken tot n doorrekenen; wat eruit komt blijft bewaard voor het oordeel */
 function lvReken(L, n) {
   var nieuw = false, l = new Float32Array(V), i, k; for (;;) {
-    while (L.vast < 45) { if (160 * (L.t + L.vast) + 280 > n) return nieuw; band(L.x, n, L.t + L.vast, L.F, L.vast * 80); L.vast++; }
+    /* pas als er genoeg is voor een heel stuk: dan gaat het in een keer */
+    if (160 * (L.t + 44) + 280 > n) return nieuw; band(L.x, n, L.t + L.vast, L.F, L.vast * 80, 45 - L.vast);
     var e = stap(L.F, L.st), c = { E: e }; L.F.copyWithin(0, 32 * 80); L.vast = 13; L.t += 32; L.E = ruimer(L.E, (L.T + 8) * D); L.E.set(e, L.T * D);
     for (i = 0; i < 8; i++, L.T++) { rijen(c, [[l, 0, i, sleutel(L.y[L.y.length - 2], L.y[L.y.length - 1])]]); var b = 0; for (k = 1; k < V; k++) if (l[k] > l[b]) b = k; if (b > 2) { L.y.push(b); L.o.push([b, L.T]); } } nieuw = true;
   }
@@ -240,7 +235,7 @@ function lvReken(L, n) {
 function lvStuk(m) {
   var L = LV, x = L.om.neem(m.x), i, q; if (!x.length) return; L.x = ruimer(L.x, L.n + x.length + 8800); L.r = ruimer(L.r, L.n + x.length);
   for (i = 0; i < x.length; i++) { var a = Math.abs(x[i]); if (a > L.pk) L.pk += (a - L.pk) * 0.05; } L.g = Math.min(30, Math.max(1, 0.35 / L.pk));
-  for (i = 0; i < x.length; i++) { L.r[L.n + i] = x[i]; L.x[L.n + i] = x[i] * L.g; } L.n += x.length;
+  for (i = 0; i < x.length; i++) { L.r[L.n + i] = x[i]; L.x[L.n + i] = x[i] * L.g; } L.n += x.length; L.EN.neem(x);
   if (L.kort && !L.klaar) { L.S.neem(x); q = L.S.f.length > 50 ? L.S.kijk(L.W.length > 1 ? 12 : 8) : null; if (q && q.praat >= 0.1 && q.stil >= (L.o.length ? (L.W.length === 2 && volg(L).n < 2 ? 2 : L.kort) : 1.2)) { L.klaar = true; post({ t: 'stil', id: L.id }); } }
   if (L.snel) return; var nieuw = lvReken(L, L.n), s, rust;
   if (nieuw) { s = volg(L); rust = L.T * 0.04 - (L.o.length ? L.o[L.o.length - 1][1] * 0.04 : 0); post({ t: 'live', id: L.id, M: s.M, reach: s.reach, n: s.n, rust: +rust.toFixed(2), na: +((L.T - s.t) * 0.04).toFixed(2), iets: L.o.length > 0, los: !!L.los }); }
@@ -266,8 +261,8 @@ function volg(L) {
   while (reach < n && W[reach].opt) { M[reach] = 3; reach++; } return { M: M, reach: reach, n: m, t: tl };
 }
 /* waar klinkt er iets? sterkte per 10 ms ten opzichte van de stilte eromheen */
-function Stem() { this.f = []; this.m = []; this.a = 0; this.b = 0; this.e = 0; this.n = 0; }
-Stem.prototype.neem = function (x) { for (var i = 0; i < x.length; i++) { this.b = 0.96 * (this.b + x[i] - this.a); this.a = x[i]; this.e += this.b * this.b; if (++this.n === 160) { this.f.push(Math.max(-75, 10 * Math.log10(this.e / 160 + 1e-9))); this.e = this.n = 0; } } };
+function Stem(kaal) { this.kaal = kaal; this.f = []; this.m = []; this.a = 0; this.b = 0; this.e = 0; this.n = 0; }
+Stem.prototype.neem = function (x) { for (var i = 0; i < x.length; i++) { this.b = 0.96 * (this.b + x[i] - this.a); this.a = x[i]; this.e += this.b * this.b; if (++this.n === 160) { this.f.push(this.kaal ? this.e / 160 : Math.max(-75, 10 * Math.log10(this.e / 160 + 1e-9))); this.e = this.n = 0; } } };
 /* de grens tussen achtergrond en stem ligt waar de twee groepen het duidelijkst uit elkaar vallen; jouw stem is het sterkste stuk, wat daarna veel zachter klinkt telt niet meer */
 function grens(f) { var H = new Float64Array(100), n = f.length, som = 0, w = 0, s = 0, b = -1, t = 0, i; f.forEach(function (v) { H[Math.min(99, Math.max(0, Math.round(v + 80)))]++; }); for (i = 0; i < 100; i++) som += i * H[i]; for (i = 0; i < 99; i++) { w += H[i]; s += i * H[i]; if (!w || w === n) continue; var d = s / w - (som - s) / (n - w), v = w * (n - w) * d * d; if (v > b) { b = v; t = i; } } return t - 79.5; }
 Stem.prototype.kijk = function (zakt) {
@@ -334,13 +329,14 @@ async function losse(x, W, R) {
 }
 /* hoeveel steekt je stem boven de omgeving uit, over de hele opname */
 function lvRu(L) {
-  var St = new Stem(), ru = null; St.neem(L.r.subarray(4800, L.n).map(function (v) { return v * L.g; })); if (L.W.length < 3) { var k = St.kijk(12); ru = k ? rumoer(k.f, k.C[0], k.C[1]) : St.f.length > 60 ? 4 : null; } else if (L.o.length) ru = rumoer(St.f, Math.floor(L.o[0][1] * 4) - 50, Math.floor(L.o[L.o.length - 1][1] * 4) - 20); return ru;
+  /* de sterkte per 10 ms is tijdens het praten al opgeteld; hier alleen nog de versterking erbij */
+  var St = new Stem(), ru = null, g2 = L.g * L.g; St.f = L.EN.f.map(function (e) { return Math.max(-75, 10 * Math.log10(e * g2 + 1e-9)); }); if (L.W.length < 3) { var k = St.kijk(12); ru = k ? rumoer(k.f, k.C[0], k.C[1]) : St.f.length > 60 ? 4 : null; } else if (L.o.length) ru = rumoer(St.f, Math.floor(L.o[0][1] * 4) - 50, Math.floor(L.o[L.o.length - 1][1] * 4) - 20); return ru;
 }
 /* klaar: de hele opname nog één keer in zijn geheel beoordelen, zonder iets weg te knippen waar spraak zit */
 function lvAlles(L) {
   var a = 4800, z = L.n, i; if (L.o.length) { a = Math.max(a, L.o[0][1] * 640 - 32000); if (!L.snel) z = Math.min(z, Math.floor(L.o[L.o.length - 1][1] * 640) + 48000); }
   var x = L.r.slice(a, z), m = 0; for (i = 0; i < x.length; i++) m += x[i]; m /= x.length || 1; var S = new Float32Array(Math.ceil(x.length / 16)); for (i = 0; i < x.length; i++) { x[i] -= m; var q = Math.abs(x[i]); if (q > S[i >> 4]) S[i >> 4] = q; }
-  var P = Array.from(S).sort(function (c, d) { return c - d; }), pk = P[Math.floor(P.length * 0.985)] || 0, laag = P[Math.floor(P.length * 0.1)] || 0, g = pk > 0 ? Math.min(60, 0.45 / pk) : 1; for (i = 0; i < x.length; i++) { q = x[i] * g; x[i] = q > 0.98 ? 0.98 : q < -0.98 ? -0.98 : q; }
+  var P = S.slice().sort(), pk = P[Math.floor(P.length * 0.985)] || 0, laag = P[Math.floor(P.length * 0.1)] || 0, g = pk > 0 ? Math.min(60, 0.45 / pk) : 1; for (i = 0; i < x.length; i++) { q = x[i] * g; x[i] = q > 0.98 ? 0.98 : q < -0.98 ? -0.98 : q; }
   return { x: x, pk: pk, laag: laag, ru: lvRu(L), a: a, z: z, g: g };
 }
 /* rumoer raakt elke lezing op een andere plek: bied dezelfde opname nog eens anders aan en houd per klank de duidelijkste. Korte woorden altijd (dubbel achter elkaar), zinnen alleen bij rumoer en als het toestel het vlot kan */
