@@ -1467,6 +1467,48 @@ body.spon{overflow:hidden}
 .chip.n{color:var(--muted)}html.poort body::after{display:none}
 body:has(#write:not([hidden])):has(#wrPrac:not([hidden]))::after{display:none}#offPaneel #offK{flex:1 1 auto}
 
+/* ================= schrijfschrift: karakters in vakjes met rode hulplijnen, inkt, en één rood stempel ================= */
+@font-face{font-family:"Source Serif 4";src:url(font/ss6.woff2) format("woff2");font-weight:500 700;font-display:swap;unicode-range:U+0-FF,U+2013,U+2014,U+2018,U+2019,U+201C,U+201D,U+2026}
+:root{--f-kop:"Source Serif 4","HSK Han","HSK Han R","HSK Han X",Georgia,"Noto Serif SC",serif;--zegel:#bd3526;--zegel-ink:#fff8f4;--hulp:#e3b1a8;--hulp2:#f0d3cd;--vlijn:rgba(18,53,43,.09);--hero:#0f3a2e;--sh1:0 0 0 1px var(--vlijn);--shadow:0 0 0 1px var(--vlijn)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--zegel:#c4402f;--hulp:#6b3a33;--hulp2:#47302c;--vlijn:rgba(220,240,230,.08);--hero:#16392e;--sh1:0 0 0 1px var(--vlijn);--shadow:0 0 0 1px var(--vlijn)}}
+:root[data-theme="dark"]{--zegel:#c4402f;--hulp:#6b3a33;--hulp2:#47302c;--vlijn:rgba(220,240,230,.08);--hero:#16392e;--sh1:0 0 0 1px var(--vlijn);--shadow:0 0 0 1px var(--vlijn)}
+/* titels: de westerse letters die bij dit Chinese lettertype horen */
+.topbar h2,.nxt h2,.meer h2,.fsec,.pgrid .panel>.eyebrow:first-child,.kq h3,.dhero .dt b,#nextReadBtn span:not(.go),.gch h3,.fin,.bigsnd,.story h2,.spe h3,#poort h1,.cwm h2,.cwm h3{font-family:var(--f-kop);font-weight:600;letter-spacing:-.012em}
+:root .topbar:not(:has(>.ghost:not([hidden])))>h2{font-weight:600;letter-spacing:-.02em}
+.nxt h2,.meer h2,.fsec,.kq h3{font-size:1.28rem}
+/* het stempel: waar je nu bent */
+#tabbar::before{background:var(--zegel);border-radius:15px}#tabbar{border-radius:20px;box-shadow:0 0 0 1px var(--vlijn),0 10px 26px -14px rgba(10,30,22,.45)}#tabbar button{border-radius:15px}
+#tabbar [aria-current],#tabbar [aria-current] span{color:var(--zegel-ink)}
+/* een vakje uit het schrijfschrift */
+.ni,.gl,.read-cta .scroll{--a:var(--hulp);position:relative;border-radius:8px!important;background:linear-gradient(var(--a),var(--a)) 50% 0/1px 100% no-repeat,linear-gradient(var(--a),var(--a)) 0 50%/100% 1px no-repeat,var(--card)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--hulp)}
+.navrow .ni,.drow .gl,.tkint .gl{--a:var(--hulp2)}
+.dhero .gl{--a:rgba(255,255,255,.2);background-color:transparent!important;background:linear-gradient(var(--a),var(--a)) 50% 0/1px 100% no-repeat,linear-gradient(var(--a),var(--a)) 0 50%/100% 1px no-repeat!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.34)}
+.drow.vol .gl{color:var(--ok)!important;box-shadow:inset 0 0 0 1.5px var(--ok)}
+.mizi>.cell{border-radius:8px;box-shadow:inset 0 0 0 1.5px var(--hulp)}.sheet .mizi>.cell{box-shadow:inset 0 0 0 1.5px var(--hulp)}.mizi.wide{gap:0}.mizi.wide>.cell{border-radius:0;margin-left:-1.5px}.mizi.wide>.cell:first-child{border-radius:8px 0 0 8px;margin-left:0}.mizi.wide>.cell:last-child{border-radius:0 8px 8px 0}
+.wrpadbox{border-radius:12px;box-shadow:inset 0 0 0 2px var(--hulp)}
+/* startscherm: het karakter is het beeld, de cijfers staan eronder */
+.hero{padding:20px;gap:14px;border-radius:24px}
+.hero .hchar{order:0;display:flex;align-items:center;gap:18px;background:none!important;border:0;padding:0;text-align:left;color:inherit;border-radius:10px;min-height:0;width:100%}.hero .hchar[hidden]{display:none}
+.hero .hchar .mizi{--w:132px;flex:none;margin:0;width:auto;display:flex}
+.hero .hchar .mizi>.cell{--c:132px;width:var(--c);height:var(--c);background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}.hero .hchar .mizi svg *{stroke:rgba(255,255,255,.28)}.hero .hchar .mizi .han{color:#fff}
+.hero .hchar:has(.cell:nth-child(2)){flex-wrap:wrap;gap:12px 18px}.hero .hchar:has(.cell:nth-child(2)) .cell{--c:112px}.hero .hchar:has(.cell:nth-child(3)) .cell{--c:min(96px,25vw)}.hero .hchar:has(.cell:nth-child(4)) .cell{--c:min(74px,19vw)}
+.hct{display:grid;gap:3px;min-width:0;flex:1 1 120px}.hct b{font-family:var(--f-kop);font-size:1.4rem;line-height:1.2;font-weight:600}.hct .hpy{font-family:var(--f-py);font-size:1.5rem}.hct .hpy *{color:inherit!important}.hct small{font-size:1rem;color:var(--muted);line-height:1.35}
+.hero .actions{order:1}.hero .hnum{order:2;margin-top:6px;gap:7px}.hero>div:not([class]){order:3}.hero .legend{order:4}.hero #actLine{order:5}
+.hero .code{font-family:var(--f-kop);font-size:1.7rem;font-weight:600;letter-spacing:-.02em;line-height:1}.hero .hnum p{font-size:.95rem}
+.tiles{gap:0;background:var(--card);border-radius:18px;box-shadow:var(--sh1)}.tiles .stat{background:none;box-shadow:none;border-radius:0;padding:14px 16px}.tiles .stat+.stat{border-left:1px solid var(--line)}.tiles .stat strong{font-family:var(--f-kop);font-weight:600;font-size:1.75rem;letter-spacing:-.02em}
+/* stroken en vellen schrijfpapier */
+.nxt .preview{gap:0;background:var(--card);border-radius:10px;box-shadow:inset 0 0 0 1.5px var(--hulp);overflow:hidden}.nxt .preview button{border-radius:0;background:transparent;box-shadow:none;border-right:1.5px solid var(--hulp)}.nxt .preview button:last-child{border-right:0}.nxt .preview button::before,.nxt .preview button::after{background:var(--hulp2);opacity:1}
+.wrgrid{grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:0;background:var(--card);border-radius:10px;box-shadow:0 0 0 1.5px var(--hulp);overflow:hidden}
+.wrc{aspect-ratio:1;padding:0;display:grid;place-items:center;border:0;border-radius:0;font-size:1.75rem;background:linear-gradient(var(--hulp2),var(--hulp2)) 50% 0/1px 100% no-repeat,linear-gradient(var(--hulp2),var(--hulp2)) 0 50%/100% 1px no-repeat;box-shadow:0 0 0 .75px var(--hulp)!important}
+.wrc.ok{background-color:var(--okbg);color:var(--ok)}.wrc.tr{background-color:color-mix(in srgb,var(--t2) 15%,var(--card))}
+@media (hover:hover){.wrc:hover:not(:disabled){background-color:var(--fill)}}
+button.primary{border-radius:16px}.seg{border-radius:16px}.dhero{border-radius:24px}
+@media (min-width:900px){.hgrid>.hero{padding:30px;gap:18px}.hero .hchar .mizi>.cell{--c:168px}.hero .hchar:has(.cell:nth-child(2)) .cell{--c:150px}.hero .hchar:has(.cell:nth-child(3)) .cell{--c:128px}.hero .hchar:has(.cell:nth-child(4)) .cell{--c:100px}.hct b{font-size:1.7rem}#tabbar{border-radius:18px}#tabbar::before,#tabbar button{border-radius:13px}}
+@media (max-width:359px){.hero{padding:16px}.hero .hchar{gap:14px}.hero .hchar .mizi>.cell{--c:96px}.hero .hchar:has(.cell:nth-child(2)) .cell{--c:84px}.hero .hchar:has(.cell:nth-child(3)) .cell{--c:80px}.hero .hchar:has(.cell:nth-child(4)) .cell{--c:60px}.hct b{font-size:1.25rem}#introRow small{display:none}}
+.hero .hchar .mizi:has(.cell:nth-child(5))>.cell{--c:min(64px,calc((100vw - 76px)/var(--n)))!important}
+.navrow .ni,.gl{letter-spacing:-.03em}.navrow.qm .ni:not([lang]){font-size:1.2rem}
+.fsec small,.fsec>span,.fsec .muted{font-family:var(--f-body);letter-spacing:0}
+
 #poort{display:none}
 /* startscherm: pas tonen als de aantallen en knoppen erin staan, dan verspringt er niets */
 body:not([data-view]) #home .seg~*{visibility:hidden}
@@ -1474,7 +1516,7 @@ html.poort body>*:not(#poort){display:none!important}
 html.poort body{padding-block:0}html.poort #poort{display:grid;min-height:calc(100svh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));place-items:start center;padding:clamp(24px,11vh,110px) max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));box-sizing:border-box}
 #poort .pk{width:100%;max-width:400px;display:flex;flex-direction:column;gap:18px}
 #poort .pl{display:flex;align-items:center;gap:14px}
-#poort .pl i{flex:none;width:58px;height:58px;border-radius:18px;background:var(--hero);color:var(--hero-ink);display:grid;place-items:center;font:700 2rem/1 var(--f-han);font-style:normal}
+#poort .pl i{flex:none;width:58px;height:58px;border-radius:18px;background:var(--zegel);color:var(--zegel-ink);display:grid;place-items:center;font:700 2rem/1 var(--f-han);font-style:normal}
 #poort h1{margin:0;font-size:1.6rem;line-height:1.15;letter-spacing:-.02em}
 #poort .pl p{margin:3px 0 0;color:var(--muted)}
 #poort form{display:flex;flex-direction:column;gap:14px;background:var(--card);border-radius:var(--r2);padding:20px;box-shadow:var(--shadow)}
@@ -1550,6 +1592,7 @@ html.poort body{padding-block:0}html.poort #poort{display:grid;min-height:calc(1
     </nav>
     <div class="hgrid">
     <div class="panel hero">
+      <button type="button" class="hchar" id="hChar"></button>
       <div class="hnum"><div class="code" id="codeBig">0</div><p>van 988 woorden geleerd</p></div>
       <div>
         <button type="button" class="wfield" id="wField"></button>
@@ -3674,6 +3717,8 @@ function renderHome(){homeKey=homeNu();
   $('codeBig').textContent=knownCount();drawField();
   const due=dueIdx(),mast=Object.keys(S.c).filter(i=>S.c[i].b>=4&&+i<NT).length;
   {const A=streak();$('sStreak').textContent=A.streak;$('sStreakL').textContent=A.streak===1?'dag op rij':'dagen op rij';$('actLine').textContent=A.today?`Vandaag ${A.today} ${A.today===1?'antwoord':'antwoorden'} gegeven.`:A.streak>1?'Oefen vandaag om je reeks vast te houden.':'';document.body.classList.toggle('fresh',!knownCount()&&!extras().length)}$('sMastered').textContent=mast;$('sDue').textContent=due.length;
+  /* het eerstvolgende woord groot in het schrijfvak: wat er wacht, of anders wat je nu gaat leren */
+  {const h=$('hChar'),ni=due.length?null:nextNew(1)[0],w=due.length?WD(due[0]):ni===undefined?null:W[ni];h.hidden=!w;if(w){h.innerHTML=bigHan(w,true)+(due.length?`<span class="hct"><b>${due.length} ${due.length===1?'woord wacht':'woorden wachten'}</b><small>Weet je dit nog?</small></span>`:`<span class="hct"><b class="hpy">${pyHTML(w.py)}</b><small>${w.nl}</small></span>`);h.setAttribute('aria-label',due.length?'Begin met herhalen':w.hz+': bekijk dit woord');h.onclick=due.length?startReview:()=>{speak(w.hz);openSheet(lookup(w.hz),h)}}}
   const A=$('actions');A.innerHTML='';
   const left=NT-knownCount();
   const learnBtn=document.createElement('button');
