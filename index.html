@@ -1508,6 +1508,29 @@ button.primary{border-radius:16px}.seg{border-radius:16px}.dhero{border-radius:2
 .hero .hchar .mizi:has(.cell:nth-child(5))>.cell{--c:min(64px,calc((100vw - 76px)/var(--n)))!important}
 .navrow .ni,.gl{letter-spacing:-.03em}.navrow.qm .ni:not([lang]){font-size:1.2rem}
 .fsec small,.fsec>span,.fsec .muted{font-family:var(--f-body);letter-spacing:0}
+/* naspreken: een los woord in schrijfvakjes, de kleur van het oordeel zit in het karakter en de rand */
+.spl.vak{--c:min(116px,calc((100vw - 44px)/var(--n)),17vh);background:none;box-shadow:none;padding:0;line-height:1!important;display:flex;justify-content:center}
+.spl.vak .sw{padding:0;border-radius:10px}.vak .sc{display:grid;gap:8px;justify-items:center;border:0;padding:0;background:none!important}
+.vak .sc .rt{font:500 1.15rem/1.2 var(--f-py);color:var(--muted)}#spk.nopy .vak .rt{display:none}
+.vak .sc b{--a:var(--hulp2);--r:var(--hulp);display:grid;place-items:center;width:var(--c);height:var(--c);margin-left:-1.5px;box-sizing:border-box;font-weight:500;font-size:calc(var(--c)*.74);line-height:1;background:linear-gradient(var(--a),var(--a)) 50% 0/1px 100% no-repeat,linear-gradient(var(--a),var(--a)) 0 50%/100% 1px no-repeat,var(--card);box-shadow:inset 0 0 0 1.5px var(--r)}
+.vak .sw:first-child .sc:first-child b{border-radius:10px 0 0 10px;margin-left:0}.vak .sw:last-child .sc:last-child b{border-radius:0 10px 10px 0}.vak .sw:first-child:last-child .sc:first-child:last-child b{border-radius:10px}
+.vak .sc.nu b{box-shadow:inset 0 0 0 1.5px var(--r),inset 0 -4px 0 var(--pri)}.vak .sc.ok b{box-shadow:inset 0 0 0 1.5px var(--r),inset 0 -4px 0 var(--ok)}.vak .sc.half b{box-shadow:inset 0 0 0 1.5px var(--r),inset 0 -4px 0 var(--t2)}.vak .sc.mis b{box-shadow:inset 0 0 0 1.5px var(--r),inset 0 -4px 0 var(--bad)}.vak .sc.hoor b{box-shadow:inset 0 0 0 1.5px var(--r),inset 0 -4px 0 var(--pri)}
+.vak .sc.kies b{background-color:var(--badbg)}.vak .sc.kies.half b{background-color:color-mix(in srgb,var(--t2) 14%,var(--card))}
+/* schrijven: het voorbeeld en het volgende karakter in een vakje */
+.wrbig{--a:var(--hulp2);border:0;border-radius:8px;background:linear-gradient(var(--a),var(--a)) 50% 0/1px 100% no-repeat,linear-gradient(var(--a),var(--a)) 0 50%/100% 1px no-repeat,var(--card);box-shadow:inset 0 0 0 1.5px var(--hulp)}
+.wgk{--a:color-mix(in srgb,var(--pri-ink) 24%,transparent);border-radius:6px;background:linear-gradient(var(--a),var(--a)) 50% 0/1px 100% no-repeat,linear-gradient(var(--a),var(--a)) 0 50%/100% 1px no-repeat;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pri-ink) 50%,transparent)}
+/* toonparen: één vel */
+.tp{border-spacing:0}.tp thead th{padding-bottom:8px}.tp button{border-radius:0;box-shadow:0 0 0 .75px var(--hulp);min-height:60px}.tp button.snon{position:relative;z-index:1}
+.tp tbody tr:first-child td:first-of-type button{border-top-left-radius:10px}.tp tbody tr:first-child td:last-child button{border-top-right-radius:10px}.tp tbody tr:last-child td:first-of-type button{border-bottom-left-radius:10px}.tp tbody tr:last-child td:last-child button{border-bottom-right-radius:10px}
+/* antwoord bij een vraag: wit blad met een gekleurde bovenrand in plaats van een groot gekleurd vlak */
+@media (max-width:899px){#quiz .stage.q #fb:not(:empty),#quiz .stage.q #fb:has(.fbc.no){background:var(--card);box-shadow:inset 0 4px 0 var(--ok),0 -14px 34px -18px rgba(10,30,22,.4);border-radius:0;padding-top:20px}#quiz .stage.q #fb:has(.fbc.no){box-shadow:inset 0 4px 0 var(--bad),0 -14px 34px -18px rgba(10,30,22,.4)}}
+.tp td{padding:0}
+.tp{padding:1px}
+/* laag scherm: woord en uitleg krimpen, zodat de microfoon en de knoppen altijd in beeld blijven */
+@media (max-height:640px){#spk.um:not(.kb) .sps{flex:0 1 auto;min-height:88px;overflow-y:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px;box-sizing:border-box}#spk.um .sps:has(.fb){align-content:flex-start}.fb .utn{display:none}.spl.vak{--c:min(84px,calc((100vw - 44px)/var(--n)),14vh)}.vak .sc{gap:4px}.vak .sc .rt{font-size:1rem}#spk.um .spw{gap:9px}#spk.um .spb{gap:6px}}
+/* telefoon op zijn kant: links het woord en de microfoon, rechts de uitleg */
+@media (max-width:899px) and (max-height:500px) and (orientation:landscape){#spk.um:not(.kb) .spw{display:grid;grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr) minmax(0,1.25fr);max-width:none;gap:6px 18px}#spk.um .spt,#spk.um .spa{grid-column:1/-1}#spk.um .spb{grid-area:2/1;min-height:0}#spk.um .spf{grid-area:3/1;padding-block:2px}#spk.um:not(.kb) .sps{grid-area:2/2/4/3;margin:0;padding:2px;min-height:0;align-items:center;align-content:center}#spk.um .sps:has(.fb){align-items:flex-start;align-content:flex-start}#spk .spl.vak{padding:0;--c:min(84px,calc((45vw - 40px)/var(--n)),22vh)}}
+#spk .spa button.primary{padding-block:12px;font-size:1rem;line-height:1.4}#spk .spa button{line-height:1.4;padding-block:10px}@media (max-width:359px){#spk.um #spA button.primary{font-size:.92rem;padding-block:10px}}
 
 #poort{display:none}
 /* startscherm: pas tonen als de aantallen en knoppen erin staan, dan verspringt er niets */
@@ -6045,8 +6068,10 @@ function spItem(door){$('spk').classList.remove('hulp');const me=++SP.seq,x=SP.L
 function spDraw(r,eind){$('spk').classList.remove('hulp');const x=SP.L[SP.i],G=SP.T.ch,pv=SP.kind==='g'&&SP.i>0&&!SP.L[SP.i-1].me?SP.L[SP.i-1]:null;
   const cls=i=>{if(!r)return i===0?' nu':'';const m=r.M[i];if(i<r.reach||eind){if(m===3||(eind&&(G[i].vrij||(G[i].opt&&r.M[i-1]))))return ' ok';if(m)return ' half';return eind?' mis':' gat'}return i===r.reach?' nu':''};
   const vis=i=>SP.show||eind||(r&&i<r.reach&&r.M[i]>0);
-  const h=SP.T.tk.map(t=>t.p?`<span class="punct">${t.p}</span>`:`<button type="button" class="sw" data-say="${t.t}" tabindex="-1">${t.id.map(i=>`<ruby class="sc${cls(i)}${vis(i)?'':' dicht'}">${vis(i)?G[i].c:'〇'}<rt>${vis(i)?G[i].py:''}</rt></ruby>`).join('')}</button>`).join('');
-  $('spB').innerHTML=(pv?`<div class="bub oud"><small class="bn">${esc(pv.who)}</small><div class="sent">${tokHTML(pv.l.tk)}</div></div>`:'')+(SP.kind==='g'?`<p class="spq"><small>Zeg in het Chinees</small>${x.l.nl}</p>`:'')+`<div class="spl" lang="zh">${h}</div>`+(SP.kind==='w'||SP.kind==='v'&&PREF.tr?`<p class="small muted spnl">${x.l.nl}</p>`:'');
+  /* een los woord staat in schrijfvakjes, een zin niet */
+  const vak=SP.kind==='w'&&G.length<5&&G.every(g=>/[\u3400-\u9fff]/.test(g.c));
+  const h=SP.T.tk.map(t=>t.p?`<span class="punct">${t.p}</span>`:`<button type="button" class="sw" data-say="${t.t}" tabindex="-1">${t.id.map(i=>vak?`<span class="sc${cls(i)}"><i class="rt">${G[i].py}</i><b>${G[i].c}</b></span>`:`<ruby class="sc${cls(i)}${vis(i)?'':' dicht'}">${vis(i)?G[i].c:'〇'}<rt>${vis(i)?G[i].py:''}</rt></ruby>`).join('')}</button>`).join('');
+  $('spB').innerHTML=(pv?`<div class="bub oud"><small class="bn">${esc(pv.who)}</small><div class="sent">${tokHTML(pv.l.tk)}</div></div>`:'')+(SP.kind==='g'?`<p class="spq"><small>Zeg in het Chinees</small>${x.l.nl}</p>`:'')+`<div class="spl${vak?' vak':''}" lang="zh"${vak?` style="--n:${G.length}"`:''}>${h}</div>`+(SP.kind==='w'||SP.kind==='v'&&PREF.tr?`<p class="small muted spnl">${x.l.nl}</p>`:'');
   if(r&&r.u&&eind)uKies();const c=$('spB'),q=c.querySelector('.nu');if(q){const a=q.getBoundingClientRect(),b=c.getBoundingClientRect();if(a.bottom>b.bottom-6)c.scrollTop+=a.bottom-b.bottom+18}}
 function spHint(){if(SP.u){uHint();return}if(SP.d){spSay(SP.d.active&&SP.d.active()?'Ik luister. Lees de zin voor.':'Tik op de microfoon en lees de zin voor.');return}
   spSay(SP.txt?'Lees de zin voor.':'Tik op de microfoon en lees voor. <button type="button" class="lnk" id="spHow">Hoe werkt dit?</button>')}
