@@ -1306,7 +1306,7 @@ button,.w,.li,summary,[role=button]{touch-action:manipulation}
 .dlist{background:var(--card);border-radius:var(--r3);box-shadow:var(--sh1);padding:4px 14px;display:grid}
 .drow{display:flex;align-items:center;gap:12px;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 0;min-height:74px;color:var(--ink);font-weight:500}.drow:last-child{border-bottom:0}
 .drow.vol .gl{background:var(--okbg);color:var(--ok)}
-.pips{display:inline-flex;gap:5px;flex:none}.pips i{width:9px;height:9px;border-radius:50%;background:var(--fill2)}.pips i.on{background:var(--ok)}
+.pips{display:inline-flex;gap:3px;flex:none}.pips i{width:13px;height:5px;border-radius:9px;background:var(--fill2)}.pips i.on{background:var(--ok)}
 .drow .tag.mic{color:var(--muted);font-size:.78rem}
 @media (hover:hover){.drow:hover:not(:disabled){background:none}.drow:hover b{color:var(--pri)}}
 @media (min-width:900px){.dlist{grid-template-columns:1fr 1fr;column-gap:36px;padding:6px 24px}.drow:nth-last-child(2):nth-child(odd){border-bottom:0}}
@@ -1455,6 +1455,18 @@ body.spon{overflow:hidden}
 @media (min-width:900px){.kgs{grid-template-columns:1fr 1fr;gap:18px 28px}.stiles{grid-template-columns:repeat(4,minmax(0,1fr))}.srow{grid-template-columns:repeat(11,minmax(0,1fr))}}
 #spk.um #spM.door{background:var(--bad);color:#fff;box-shadow:0 0 0 calc(5px + var(--lv,0)*13px) color-mix(in srgb,var(--bad) 26%,transparent);transition:box-shadow .09s}/* iOS 16.0 en 16.1 kennen color-mix niet */
 @supports not (color:color-mix(in srgb,red,blue)){.w.un-n{text-decoration-color:var(--pri)}.sent.reading,.exb mark,.wrc.tr,.spg.m{background:var(--fill2)}.msg.me .bub{background:var(--pri-soft)}.ks{border:2px solid var(--muted)}.know.l .ks{border-color:var(--t2)}.know.m .ks{border-color:var(--ok)}.segs .nu{background:var(--pri)}.chip,#tkTabs i,.mini[aria-pressed=true],.fbc .iconbtn,.lhint button{background:var(--fill)}.utn path.ue{stroke:var(--muted)}.utn p span.ue::before{background:var(--muted)}#rgToast button{background:rgba(127,127,127,.35)}#spk.um #spM[aria-pressed=true],#spk.um #spM.door{box-shadow:0 0 0 calc(5px + var(--lv,0)*22px) var(--fill2)}@media (hover:hover){button.primary:hover:not(:disabled){background:var(--pri)}.scard.next:hover:not(:disabled){background:var(--hero)}}}
+/* ---- opgeruimd: knoppen van een woord in vaste rijen, leesbalk in de kop, niets meer achter de menubalk ---- */
+.wact{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;width:100%;max-width:420px;margin:0 auto}.wact:empty{display:none}.wact+.wact{margin-top:-4px}.sheet .wact .speak,.sheet .wact .know{min-height:46px;border-radius:14px;padding-inline:6px;font-size:.92rem;justify-content:center;white-space:nowrap}
+.wgk{display:inline-grid;place-items:center;min-width:1.5em;height:1.5em;margin-left:10px;border-radius:9px;background:color-mix(in srgb,var(--pri-ink) 18%,transparent);font:500 1.15em/1 var(--f-han);vertical-align:middle}
+#read .topbar{flex-wrap:nowrap}#read #readMeta{flex:1;min-width:0;margin:0}#read .topbar .fsz{display:flex;gap:6px;flex:none}
+@media (max-width:899px){body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(64px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--paper) 22%,transparent);z-index:13;pointer-events:none}body[data-view=quiz]::after,body[data-view=read]::after,body.spon::after,body[data-view=talk]::after{display:none}
+#listSum{min-height:0}#list .sumrow{min-height:44px}}
+#read .topbar .fsz button{display:grid;place-items:center;justify-content:center;text-align:center;padding:0;margin:0;gap:0}
+.sheet .wact .know.m{background:var(--okbg);color:var(--ok)}
+
+.chip.n{color:var(--muted)}html.poort body::after{display:none}
+body:has(#write:not([hidden])):has(#wrPrac:not([hidden]))::after{display:none}#offPaneel #offK{flex:1 1 auto}
+
 #poort{display:none}
 /* startscherm: pas tonen als de aantallen en knoppen erin staan, dan verspringt er niets */
 body:not([data-view]) #home .seg~*{visibility:hidden}
@@ -1724,14 +1736,14 @@ html.poort body{padding-block:0}html.poort #poort{display:grid;min-height:calc(1
 
 <section id="read" hidden>
   <div class="wrap">
-    <div class="topbar"><button class="ghost" id="readBack"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5.5"/><path d="M11 6 5 12l6 6"/></svg>Verhalen</button><button class="ghost" id="editStory" hidden aria-label="Verhaal bewerken" title="Verhaal bewerken"><svg class="ic solo" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 3.6a2.1 2.1 0 0 1 3 3L8.3 17.9l-4.1 1 1-4.1z"/><path d="M14.6 5.6l3 3"/></svg></button><span class="small muted" id="readMeta" style="margin-left:auto"></span></div>
+    <div class="topbar"><button class="ghost" id="readBack"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5.5"/><path d="M11 6 5 12l6 6"/></svg>Verhalen</button><button class="ghost" id="editStory" hidden aria-label="Verhaal bewerken" title="Verhaal bewerken"><svg class="ic solo" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 3.6a2.1 2.1 0 0 1 3 3L8.3 17.9l-4.1 1 1-4.1z"/><path d="M14.6 5.6l3 3"/></svg></button><span class="small muted" id="readMeta"></span><span class="fsz" role="group" aria-label="Tekstgrootte"><button type="button" id="fsDn" aria-label="Tekst kleiner">A</button><button type="button" id="fsUp" aria-label="Tekst groter">A</button></span></div>
     <div class="toolbar" role="toolbar" aria-label="Leesopties">
       <button class="tog" id="tPy" aria-pressed="false" aria-label="Pinyin" title="Pinyin">拼<span class="lb"> Pinyin</span></button>
       <button class="tog" id="tTr" aria-pressed="false" aria-label="Vertaling" title="Vertaling">NL<span class="lb"> Vertaling</span></button>
       <button class="tog play" id="tPlay" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8A.8.8 0 0 0 8 5.2z" fill="currentColor" stroke="none"/></svg>Voorlezen</button>
       <button class="tog" id="tMic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/></svg>Zelf lezen</button>
     </div>
-    <div class="legend rdleg"><span><i style="width:18px;border-bottom:1.5px solid var(--seal)"></i>nieuw woord</span><span><i style="width:18px;border-bottom:1.5px dashed var(--t2)"></i>aan het leren</span><span class="fsz" role="group" aria-label="Tekstgrootte"><button type="button" id="fsDn" aria-label="Tekst kleiner">A</button><button type="button" id="fsUp" aria-label="Tekst groter">A</button></span></div>
+    <div class="legend rdleg"><span><i style="width:18px;border-bottom:1.5px solid var(--seal)"></i>nieuw woord</span><span><i style="width:18px;border-bottom:1.5px dashed var(--t2)"></i>aan het leren</span></div>
     <article class="story nott nopy notone" id="storyBox"></article>
     <div class="endbar"><button class="primary" id="doneRead" style="width:100%">读完了! Ik heb het gelezen</button><button type="button" id="learnStory" style="width:100%" hidden></button><button id="nextStory" style="width:100%">Volgende verhaal<svg class="ic solo" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13.5"/><path d="M13 6l6 6-6 6"/></svg></button></div>
     <p class="keys small muted"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h0M10 10h0M14 10h0M17.5 10h0M8 14.2h8"/></svg><b>P</b> pinyin · <b>V</b> vertaling · <b>Spatie</b> voorlezen · <b>Enter</b> gelezen · <b>→</b> volgend verhaal · <b>Esc</b> terug</p>
@@ -3236,7 +3248,7 @@ const CW={},AUTO={},FOODW={},OUD={l:'',k:''};
 document.getElementById('retryBtn').addEventListener('click',e=>{e.preventDefault();cloudFail=0;setSync('Verbinden…',false);cloudInit()});
 function setSync(txt,ok){if(!ok&&ACC.ik&&!navigator.onLine)txt='Geen internet. Je voortgang is op dit toestel bewaard en gaat naar je account zodra je weer internet hebt.';const el=document.getElementById('syncState');if(el){el.textContent=txt;el.classList.toggle('on',!!ok)}
   const r=document.getElementById('retryBtn');if(r)r.hidden=!!ok||/laden|Verbinden/.test(txt);
-  const g=document.getElementById('prefsBtn');if(g)g.classList.toggle('warn',!ok&&!/laden|Verbinden/.test(txt))}
+  const g=document.getElementById('prefsBtn');if(g)/* alleen als bewaren misging; als gast is er niets mis */g.classList.toggle('warn',!ok&&!!txt&&!/laden|Verbinden|Alleen bewaard/.test(txt))}
 function cloudPush(){if(!CLOUD)return;clearTimeout(cloudT);cloudT=setTimeout(cloudWrite,700)}
 /* de versie die dit toestel en je account het laatst samen hadden. Daarmee is te zien wat hier en wat op een ander toestel veranderde, ook weggehaalde woorden */
 const basis=()=>{try{return JSON.parse(localStorage.getItem(KEY+'-basis')||'null')}catch(e){return null}},gelijk=(u,t)=>{setSyncU(u);try{localStorage.setItem(KEY+'-basis',t)}catch(e){try{localStorage.removeItem(KEY+'-basis')}catch(x){}}};
@@ -3482,7 +3494,7 @@ function ttsStatus(){const n=$('ttsState'),b=$('ttsLoad'),pill=$('ttsPill'),pct=
   else if(TTS.st==='ready')t='De stem staat klaar op dit toestel en leest elke tekst voor, ook je eigen woorden en verhalen.';
   else if(TTS.st==='error'){t='De stem kon niet laden ('+TTS.err+'). Tik nog eens op een geluid of kies Opnieuw proberen.';btn='Opnieuw proberen'}
   else t='De stem wordt zo klaargezet.';
-  if(n)n.textContent=t;$('voiceNote').hidden=!uit;if(b){b.hidden=uit;b.style.visibility=btn?'visible':'hidden';b.textContent=btn||'Opnieuw proberen'}
+  if(n)n.textContent=t;$('voiceNote').hidden=!uit;if(b){b.hidden=uit||!btn;b.textContent=btn||'Opnieuw proberen'}
   if(pill){pill.hidden=!pl;pill.textContent=pl;pill.style.setProperty('--w',pct+'%')}const l=document.getElementById('ldn');if(l&&!l.hidden)ldNote(true)}
 function ttsStart(){if(TTS.st==='loading'||TTS.st==='ready')return;TTS.st='loading';TTS.prog=0;TTS.stage='';TTS.local=false;ttsStatus();
   let w;try{w=new Worker(STEMU)}catch(e){ttsFail('geen worker');return}TTS.w=w;
@@ -5505,14 +5517,14 @@ function makeQ(kind){const pool=kind==='ton'?SW.filter(x=>x.n===1&&x.sy[0].t<5):
       opts=[[a,b],...shuffle(L).slice(0,3)].map(([p,z],i)=>({txt:mark(x.sy[0].s,p)+mark(x.sy[1].s,z),ok:i===0,ct:[p,z]}))}
     else if(kind==='ini'&&d.ini){const par=[...new Set(INI_PART.filter(g=>g.includes(d.ini)).flat())].filter(i=>i!==d.ini);const alt=shuffle(par).map(i=>spell(i,d.fin)).filter(s=>sndHas(s)&&s!==s0).slice(0,3);if(alt.length)opts=[x.sy[0].s.toLowerCase(),...alt].map((s,i)=>({txt:pyMarked(rebuild(x.sy,0,s)),ok:i===0,syl:s}))}
     else if(kind==='fin'&&d.fin){const par=[...new Set(FIN_PART.filter(g=>g.includes(d.fin)).flat())].filter(f=>f!==d.fin);const alt=shuffle(par).map(f=>spell(d.ini||(d.yw?'':''),f)).filter(s=>sndHas(s)&&s!==s0).slice(0,3);if(alt.length)opts=[s0,...alt].map((s,i)=>({txt:pyMarked(rebuild(x.sy,0,s)),ok:i===0,syl:s}))}
-    if(opts){return {w:x.w,kind,opts:shuffle(opts)}}}
+    if(opts){/* tonen staan altijd op volgorde 1 tot en met 4, dan hoef je niet te zoeken */return {w:x.w,kind,opts:kind==='ton'?opts:shuffle(opts)}}}
   return null}
 function startQuiz(mode){const qs=[];const kinds=mode==='mix'?['ton','par','ini','fin']:[mode];let g=0;while(qs.length<10&&g++<80){const q=makeQ(kinds[qs.length%kinds.length]);if(q&&!qs.some(z=>z.w.hz===q.w.hz))qs.push(q)}
   sndSeq++;SND.quiz={mode,qs,i:0,score:0,done:false,miss:[]};$('sTabs').hidden=true;renderQuiz();window.scrollTo(0,0)}
 function renderQuiz(){const Z=SND.quiz;if(!Z)return renderQuizHome();const b=$('sBody');
   if(Z.i>=Z.qs.length){const n=Z.qs.length;if(n===10&&!Z.redo){S.snd=S.snd||{};if(!(S.snd[Z.mode]>=Z.score)){S.snd[Z.mode]=Z.score;save()}}
     b.innerHTML=`<div class="panel sndd" style="text-align:center"><div class="eyebrow">Klaar</div><div class="bigsnd">${Z.score} van ${n}</div><p>${Z.score===n?'Alles goed gehoord!':Z.score>=n*.8?'Sterk gehoord!':'Luister je fouten nog eens terug en probeer het opnieuw.'}</p><div class="qend">${Z.miss.length?`<button type="button" class="primary" id="qRedo">Oefen je ${Z.miss.length===1?'fout':Z.miss.length+' fouten'}</button>`:''}<button type="button"${Z.miss.length?'':' class="primary"'} id="qAgain">Nieuwe ronde</button><button type="button" class="ghost" id="qMenu">Andere oefening</button></div></div>${Z.miss.length?`<div class="panel sndd"><h3 class="eyebrow">Deze had je fout</h3><div class="sndl">${Z.miss.map(m=>sndWordRow(m.q.w).replace('<small>',`<small>Jij koos ${m.o.txt} · `)).join('')}</div></div>`:''}`;
-    if(Z.miss.length)$('qRedo').onclick=()=>{SND.quiz={mode:Z.mode,qs:shuffle(Z.miss.map(m=>({...m.q,opts:shuffle(m.q.opts.slice())}))),i:0,score:0,done:false,miss:[],redo:true};renderQuiz()};
+    if(Z.miss.length)$('qRedo').onclick=()=>{SND.quiz={mode:Z.mode,qs:shuffle(Z.miss.map(m=>({...m.q,opts:m.q.kind==='ton'?m.q.opts:shuffle(m.q.opts.slice())}))),i:0,score:0,done:false,miss:[],redo:true};renderQuiz()};
     $('qAgain').onclick=()=>startQuiz(Z.mode);$('qMenu').onclick=()=>{SND.quiz=null;renderSounds()};return}
   const q=Z.qs[Z.i];const ask={ton:'Welke toon hoor je?',par:'Welke tonen hoor je?',ini:'Welke medeklinker hoor je aan het begin?',fin:'Welke klinker hoor je in de eerste lettergreep?'}[q.kind];
   b.innerHTML=`<div class="qhead"><button type="button" class="ghost" id="qStop" aria-label="Stop deze oefening">${ic('x','solo')}</button><div class="prog"><i style="width:${Z.i/Z.qs.length*100}%"></i></div><span class="small muted">${Z.i+1} van ${Z.qs.length}</span></div><div class="panel sndd" style="text-align:center"><p class="qask"><b>${ask}</b></p><button type="button" class="qplay" id="qPlay" aria-label="Luister nog eens">${ic('speaker','solo')}</button><div class="opts pyo" id="qOpts">${q.opts.map((o,k)=>`<button type="button" data-qo="${k}">${o.ct?`<span class="cts">${o.ct.map(cont).join('')}</span>`:''}${o.txt}</button>`).join('')}</div><div id="qGo"></div><div id="qFb" aria-live="polite"></div></div>`;
@@ -5537,7 +5549,7 @@ function renderGuide(){const nav=$('gnav');if(nav.childElementCount)return;
       else if(t==='ex')h+=`<div class="gex">${v.map(x=>gxRow(x[0],x[1],x[2])).join('')}</div>`;
       else if(t==='btns')h+=`<div class="gbtns">${v.map(x=>`<button type="button" class="tog" data-go="${x[0]}">${x[1]}${ic('right','after')}</button>`).join('')}</div>`});
     return h+'</section>'}).join('');
-  if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(x=>{if(!x.isIntersecting)return;nav.querySelectorAll('button').forEach(b=>{const on='g_'+b.dataset.gc===x.target.id;b.setAttribute('aria-current',on?'true':'false');if(on)nav.scrollTo({left:b.offsetLeft-nav.offsetLeft-16,behavior:'smooth'})})}),{rootMargin:'-90px 0px -75% 0px'});document.querySelectorAll('.gch').forEach(x=>io.observe(x))}}
+  if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(x=>{if(!x.isIntersecting)return;nav.querySelectorAll('button').forEach(b=>{const on='g_'+b.dataset.gc===x.target.id;b.setAttribute('aria-current',on?'true':'false');if(on)nav.scrollTo({left:b.offsetLeft-nav.offsetLeft-16,behavior:'smooth'})})}),{rootMargin:'-90px 0px -62% 0px'});document.querySelectorAll('.gch').forEach(x=>io.observe(x))}}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-gc]');if(g){const el=$('g_'+g.dataset.gc);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return}
   const b=e.target.closest('[data-go]');if(b&&b.closest('#guide')){const t=$(b.dataset.go);if(t)t.click()}});
 function cuRow(w){const r=document.createElement('div');r.className='li';r.tabIndex=0;r.setAttribute('role','button');
@@ -5687,7 +5699,7 @@ function openSheet(L,src,hist){
   sh.innerHTML=`<div class="grab"></div>${prevL?`<button type="button" class="ghost shback" aria-label="Terug naar ${prevL.w.hz}">${ic('left')}<span class="han-s">${prevL.w.hz}</span></button>`:''}<button class="close ghost" aria-label="Sluiten">${ic('x','solo')}</button>${bigHan(w)}<div class="bigpy">${pyHTML(w.py)}</div><div class="meaning">${w.nl}</div>
    <div class="chips">${L.i>=0?`<span class="chip h${w.lvl}">HSK ${w.lvl}</span>`:w.th?`<span class="chip hc">${w.th}</span>`:w.custom?'<span class="chip hc">Eigen woord</span>':''}<span class="chip ${s}">${stTxt}</span></div>
    ${opbHTML(w)}${w.hint?`<div class="hint"><b>Geheugensteun</b> · ${w.hint}</div>`:''}
-   <div class="row" style="justify-content:center">${canSpeak&&!w.part?`<button class="speak" data-say="${w.hz}">${ic('speaker')}Luister</button>${zegBtn(w.hz)}`:''}${s==='n'?`<button class="speak" id="learnNow">Leer nu</button>`:''}${w.auto?`<button class="speak" id="addCw">${ic('plus')}Eigen woord</button>`:''}${w.custom?`<button class="speak" id="editCw">${ic('pencil')}Bewerk</button>`:''}${ref!==null?`<button class="know ${s}" id="knowNow" aria-pressed="${s==='m'}">${s==='m'?ic('check')+'Ken ik':ic('plus')+'Ken ik'}</button>`:''}${wi>=0?`<button type="button" class="speak" id="wrNow">${ic('pencil')}Schrijf</button>`:''}</div>${inWords(w)}${w.part?'':sentHTML(w.hz,2)}`;
+   <div class="wact">${canSpeak&&!w.part?`<button class="speak" data-say="${w.hz}">${ic('speaker')}Luister</button>${zegBtn(w.hz)}`:''}${wi>=0?`<button type="button" class="speak" id="wrNow">${ic('pencil')}Schrijf</button>`:''}</div><div class="wact">${s==='n'?`<button class="speak" id="learnNow">Leer nu</button>`:''}${w.auto?`<button class="speak" id="addCw">${ic('plus')}Eigen woord</button>`:''}${w.custom?`<button class="speak" id="editCw">${ic('pencil')}Bewerk</button>`:''}${ref!==null?`<button class="know ${s}" id="knowNow" aria-pressed="${s==='m'}">${s==='m'?ic('check')+'Ken ik':ic('plus')+'Ken ik'}</button>`:''}</div>${inWords(w)}${w.part?'':sentHTML(w.hz,2)}`;
   sheetBack=opener||document.activeElement;sh.setAttribute('aria-modal','true');document.body.append(bg,sh);sheetEls=[bg,sh];
   bg.onclick=()=>closeSheet();sh.querySelector('.close').onclick=()=>closeSheet();
   const bk=sh.querySelector('.shback');if(bk)bk.onclick=()=>{const h=sheetHist.slice(),p=h.pop();if(p&&bk.isConnected&&sheetEls&&sheetEls[1]===sh)openSheet(p,null,h)};
@@ -5805,13 +5817,13 @@ function renderWrite(){WR.ret=null;
   const set=wrSet(),done=set.filter(e=>{const s=wrStat(e.c);return s&&s.ok}).length;
   $('wrSum').textContent=`HSK ${WR.lvl}: ${set.length} karakters, ${done} uit je hoofd geschreven.`;
   const g=$('wrGrid');g.innerHTML='';set.forEach(e=>{const b=document.createElement('button');b.type='button';const s=wrStat(e.c);b.className='wrc'+(s?(s.ok?' ok':' tr'):'');b.textContent=e.c;b.setAttribute('aria-label',e.c+(s?(s.ok?', gekend':', geoefend'):''));b.onclick=()=>wrOpen(WCH.indexOf(e));g.append(b)});
-  const nx=set.find(e=>{const s=wrStat(e.c);return !(s&&s.ok)});$('wrGo').textContent=nx?`Oefen het volgende karakter: ${nx.c}`:`Alle karakters van HSK ${WR.lvl} geoefend`;$('wrGo').disabled=!nx;$('wrGo').onclick=()=>nx&&wrOpen(WCH.indexOf(nx));
+  const nx=set.find(e=>{const s=wrStat(e.c);return !(s&&s.ok)});$('wrGo').innerHTML=nx?`Oefen verder met<span class="wgk" lang="zh">${nx.c}</span>`:`Alle karakters van HSK ${WR.lvl} geoefend`;$('wrGo').disabled=!nx;$('wrGo').onclick=()=>nx&&wrOpen(WCH.indexOf(nx));
   $('wrList').hidden=false;$('wrPrac').hidden=true;$('writeBack').hidden=true;$('wrTitle').textContent='Schrijven';$('wrPos').textContent='';setHash('schrijven')}
 async function wrOpen(i){WR.i=i;WR.writer&&WR.writer.cancelQuiz&&(()=>{try{WR.writer.cancelQuiz()}catch(x){}})();WR.writer=null;const e=WCH[i];if($('wrPrac').hidden)SCR.write=window.scrollY;if(!wrStat(e.c))WR.mode='hint';$('wrTitle').textContent='Schrijven';$('wrList').hidden=true;$('wrPrac').hidden=false;$('writeBack').hidden=false;setHash('schrijven-oefenen');window.scrollTo(0,0);
   $('wrInfo').innerHTML=`<div class="wrbig han">${e.c}</div><div class="wrmeta"><div class="wrl2"><span class="py bigpy">${e.py?`<span class="t${e.py.t}">${mark(e.py.s,e.py.t)}</span>`:''}</span> <span class="meaning">${e.single?esc(e.single.nl):''}</span>${e.single?'':'<span class="muted small">in woorden:</span>'}</div><div class="wrwords">${e.words.filter(w=>w!==e.single).slice(0,3).map(w=>`<button type="button" class="speak" data-say="${w.hz}"><span class="han-s">${hzHTML(w)}</span> ${esc(w.nl)}</button>`).join('')}</div></div>`;
   const set=wrSet(),p=set.indexOf(e);$('wrPos').textContent=p>=0?`${p+1}/${set.length} · HSK ${e.lvl}`:'';
   $('wrPadBox').classList.add('loading');$('wrHint').innerHTML='';$('wrMsg').textContent='Laden…';$('wrExp').innerHTML='';$('wrCtl').innerHTML='';
-  try{await Promise.all([wrLoad(),wrLib()])}catch(err){$('wrMsg').textContent=err&&err.message==='nogz'?'Deze browser kan de schrijfgegevens niet uitpakken. Probeer een nieuwere versie van je browser.':'De schrijfgegevens konden niet worden geladen. Controleer je internetverbinding en probeer het opnieuw.';return}
+  try{await Promise.all([wrLoad(),wrLib()])}catch(err){$('wrMsg').textContent=err&&err.message==='nogz'?'Deze browser kan de schrijfgegevens niet uitpakken. Probeer een nieuwere versie van je browser.':'De schrijfgegevens konden niet worden geladen. Controleer je internetverbinding.';if(!(err&&err.message==='nogz')){$('wrCtl').innerHTML='<button type="button" class="primary" id="wrWeer">Probeer opnieuw</button>';$('wrWeer').onclick=()=>wrOpen(i)}return}
   if(WR.i!==i||$('wrPrac').hidden)return;WR.json=wrJson(e.c);if(!WR.json){$('wrMsg').textContent='Voor dit karakter is geen schrijfvolgorde beschikbaar.';return}
   WR.n=WR.json.strokes.length;const pad=$('wrPad');pad.innerHTML='';const sz=Math.round(pad.getBoundingClientRect().width)||300;
   
