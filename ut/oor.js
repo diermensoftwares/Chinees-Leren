@@ -236,8 +236,10 @@ function lvStuk(m) {
   var L = LV, x = L.om.neem(m.x), i, q; if (!x.length) return; L.x = ruimer(L.x, L.n + x.length + 8800); L.r = ruimer(L.r, L.n + x.length);
   for (i = 0; i < x.length; i++) { var a = Math.abs(x[i]); if (a > L.pk) L.pk += (a - L.pk) * 0.05; } L.g = Math.min(30, Math.max(1, 0.35 / L.pk));
   for (i = 0; i < x.length; i++) { L.r[L.n + i] = x[i]; L.x[L.n + i] = x[i] * L.g; } L.n += x.length; L.EN.neem(x);
-  L.S.neem(x); var W = L.W.length, ver = L.o.length && (L.deel || volg(L).n >= W * 0.6); if (!L.klaar && L.S.f.length > 50 && (L.kort || ver && L.S.f.length >= L.kk + 3)) { L.kk = L.S.f.length; q = L.S.kijk(W > 1 ? 12 : 8); }
+  L.S.neem(x); var W = L.W.length, ver = L.o.length && (L.deel || volg(L).n >= W * 0.6); if (!L.klaar && L.S.f.length > 50 && (L.kort || (ver || L.deel) && L.S.f.length >= L.kk + 3)) { L.kk = L.S.f.length; q = L.S.kijk(W > 1 ? 12 : 8); }
   if (L.kort && !L.klaar) { if (q && q.praat >= 0.1 && q.stil >= (L.o.length ? (L.W.length === 2 && !L.deel && volg(L).n < 2 ? 2 : L.kort) : 1.2)) { L.klaar = true; post({ t: 'stil', id: L.id }); } }
+  /* een los stukje dat het model niet opmerkte: dan telt dat er duidelijk iets klonk */
+  if (L.deel && !L.klaar && q && !(L.o.length && volg(L).n) && q.praat >= 0.12 && q.dB >= 14 && q.stil >= 0.8) { L.klaar = true; post({ t: 'stil', id: L.id }); }
   if (L.snel) return; var nieuw = lvReken(L, L.n), s, rust;
   /* even stil? Dan het laatste stukje alvast doorrekenen. Is alles al goed herkend, dan hoeft de volle stilte niet afgewacht te worden */
   if (L.vo && !lvVers(L, q)) { L.vo.R.stop = true; L.vo = null; }
