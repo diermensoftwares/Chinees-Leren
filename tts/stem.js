@@ -67,6 +67,11 @@ function snelst(man) {
   /* bij de gewone lagen hoort de manier voor hetzelfde soort toestel, als die daar ook klopt */
   ARM[0] = ARM[1] === 4 ? 1 : ARM[1]; if (!rand(ARM[0], 0)) ARM[0] = 0; return tel;
 }
+/* de vorige keer al gemeten wat hier het snelst is: dan alleen nog nakijken of het antwoord klopt */
+function kent(a, man) {
+  if (!a || a.length !== 2 || man.indexOf(a[0]) < 0 || man.indexOf(a[1]) < 0) return false; var l = NET.v.L[5].b, n = 8 * l.k, x = nieuw(n), y = nieuw(8 * l.m), i, u, v; for (i = 0; i < n; i++) F32[(x >> 2) + i] = i % 97 === 0 ? 3 : i % 89 === 0 ? -3 : Math.sin(i * i) * (i & 512 ? 3 : 1);
+  ARM = [0, 0]; vol(x, 8, l, y); u = eruit(y, 8 * l.m); ARM = [a[0], a[1]]; vol(x, 8, l, y); v = eruit(y, 8 * l.m); return u.every(function (q, k) { return q === v[k]; }) && rand(a[1], 1) && rand(a[0], 0);
+}
 /* de grootste getallen die kunnen voorkomen: daar gaat een te krappe rekenmanier de fout in */
 function rand(arm, z) {
   var k0 = KLP, k = 64, m = 4, N = z ? 64 : 127, w = nieuw(k), s = erin([1, 1, 1, 1]), b = nieuw(4), S = nieuw(4), P = nieuw(4), x = nieuw(k), y = nieuw(4), u = nieuw(4), q = nieuw(k * 24), I = new Int8Array(G.buffer), i, goed = true;
@@ -104,7 +109,7 @@ function netB(h, H, ps, L) { KLP = KL0; var N = NET.b, x = vol(naast(h, H, ps, 3
    De twee zware modellen (c en v) kunnen over twee rekenkernen verdeeld worden: deze worker doet de eerste helft van de beeldjes, de hulp de tweede.
    Bij elke laag kijkt een beeldje hoogstens 9 plaatsen opzij; alleen die randen gaan heen en weer. De uitkomst is tot op de laatste bit gelijk.
    Een deel: L = alle beeldjes hier in het geheugen (eigen + rand), van..tot = de eigen, buur = welke kant de ander zit (0 = alleen, 1 = erachter, -1 = ervoor) */
-var RAND = 9, HULP = null, SAMEN = true, ALLEEN = false, BUUR = { poort: null, klus: 0, stop: 0, q: [], wacht: null };
+var RAND = 9, RANDM = 12, HULP = null, SAMEN = true, ALLEEN = false, BUUR = { poort: null, klus: 0, stop: 0, q: [], wacht: null };
 function deel(L) { return { L: L, van: 0, tot: L, buur: 0 }; }
 function stuur(x, R, d, r) { if (!R.buur) return; var o = (R.buur > 0 ? R.tot - r : R.van) * d + (x >> 2), a = F32.slice(o, o + r * d); BUUR.poort.postMessage({ t: 'rand', j: BUUR.klus, r: a }, [a.buffer]); }
 function wek() { var w = BUUR.wacht; BUUR.wacht = null; if (w) w(); }
@@ -139,6 +144,11 @@ async function ruisweg(x, C, cb, Z, R, id) {
   var x0 = x, VV = [], k, j, i; for (k = 0; k < Z.t.length; k++) { var v = await netS(NET.c, x, 100, C, cb, Z.t[k], R, id); if (!v) return null; VV.push(v); var w = Z.w[k], nx = new Float32Array(x.length); for (j = 0; j <= VV.length; j++) { var bn = j ? VV[j - 1] : x0, wj = w[j]; for (i = 0; i < nx.length; i++) nx[i] += wj * bn[i]; } x = nx; }
   return x;
 }
+/* de melodie: drie rondes, met weegfactoren die op echte teksten zijn uitgerekend. l0 en c: alleen de eigen beeldjes */
+async function melodie(l0, c, b, R, id) {
+  var m = NET.m, v = function (x, t) { return netS(m, x, 1, c, b, t, R, id); }, m0 = await v(l0, 0); if (!m0) return null; var m1 = await v(l0.map(function (v, i) { return v + 0.2 * m0[i]; }), 0.2); if (!m1) return null; var m2 = await v(l0.map(function (v, i) { return v + 1 * m1[i] * 0.8 - 0.2 * m0[i]; }), 0.6); if (!m2) return null;
+  return l0.map(function (v, i) { return 1.027 * v + 0.1792 * m0[i] + 0.3928 * m1[i] + 0.4259 * m2[i]; });
+}
 /* klankbeeld M [100][L], beeldjes a..b met drie extra aan elke kant -> [beeldje][100] */
 function strook(M, L, a, b) { var r = new Float32Array((b - a + 6) * 100); for (var i = a - 3; i < b + 3; i++) if (i >= 0 && i < L) for (var k = 0; k < 100; k++) r[(i - a + 3) * 100 + k] = M[k * L + i]; return r; }
 /* strook -> per beeldje 513 sterktes (log) en 513 fases, op plaats uit */
@@ -148,8 +158,12 @@ async function netV(S, R, id) {
 }
 /* de twee zware stukken, alleen of samen. Geeft null als er intussen iets anders voor moest */
 function samen(L) { return HULP && SAMEN && L >= 40 ? L >> 1 : 0; }
-function begin(L, h) { var j = ++BUUR.klus; BUUR.q.length = 0; BUUR.bezig = j; /* blijft de hulp hangen, dan verder zonder */ setTimeout(function () { if (BUUR.bezig === j && HULP) HULP.weg(); }, 12000); return { L: h + RAND, van: 0, tot: h, buur: 1 }; }
+function begin(L, h, r) { var j = ++BUUR.klus; BUUR.q.length = 0; BUUR.bezig = j; /* blijft de hulp hangen, dan verder zonder */ setTimeout(function () { if (BUUR.bezig === j && HULP) HULP.weg(); }, 12000); return { L: h + (r || RAND), van: 0, tot: h, buur: 1 }; }
 function afbreken() { BUUR.bezig = 0; BUUR.stop = BUUR.klus; if (HULP) HULP.postMessage({ t: 'stop', j: BUUR.klus }); return null; }
+async function melodieN(l0, c, b, L, id) {
+  var h = L >= 100 ? samen(L) : 0; if (!h) return melodie(l0, c, b, deel(L), id); var R = begin(L, h, RANDM), a = l0.slice(h), d = c.slice(h * b); HULP.postMessage({ t: 'm', j: BUUR.klus, L: L - h, x: a, c: d, cb: b }, [a.buffer, d.buffer]);
+  var u = await melodie(l0.slice(0, h), c, b, R, id), v = u && await krijg('uit'); if (!v || id <= CANCEL) return afbreken(); BUUR.bezig = 0; var y = new Float32Array(L); y.set(u); y.set(v.y, h); return y;
+}
 async function klankbeeld(x, C, cb, L, id) {
   var h = samen(L); if (!h) return ruisweg(x, C, cb, SJ.ronde, deel(L), id);
   var R = begin(L, h), a = x.slice(h * 100), c = C.slice(h * cb); HULP.postMessage({ t: 'c', j: BUUR.klus, L: L - h, x: a, c: c, cb: cb, Z: SJ.ronde }, [a.buffer, c.buffer]);
@@ -161,7 +175,7 @@ async function stemgeluid(M, L, id) {
   var v = U && await krijg('uit'); if (!v || id <= CANCEL) return afbreken(); BUUR.bezig = 0; F32.copyWithin(heel >> 2, U >> 2, (U >> 2) + h * 1026); F32.set(v.y, (heel >> 2) + h * 1026); return golf(heel, L);
 }
 /* de hulp zelf: een tweede worker met alleen de modellen c en v */
-var KERN = async function () { var haal = async function (n) { var r = await fetch(BASE + 'tts/' + n + '?v=6'); if (!r.ok) throw new Error('motor ' + r.status); return (await WebAssembly.instantiate(await r.arrayBuffer(), {})).instance.exports; };
+var KERN = async function () { var haal = async function (n) { var r = await fetch(BASE + 'tts/' + n + '?v=7'); if (!r.ok) throw new Error('motor ' + r.status); return (await WebAssembly.instantiate(await r.arrayBuffer(), {})).instance.exports; };
   /* de snelste motor die dit toestel aankan */
   try { K = await haal('kr.wasm'); return [0, 1, 2, 3, 4]; } catch (e) { } try { K = await haal('ks.wasm'); return [0, 1, 4]; } catch (e) { } K = await haal('kg.wasm'); return [0]; };
 function hulpBericht(m) { hulpDoe(m).catch(function () { self.postMessage({ t: 'fout' }); }); }
@@ -170,18 +184,18 @@ async function hulpDoe(m) {
   if (m.t === 'stop') { BUUR.stop = Math.max(BUUR.stop, m.j); wek(); return; }
   if (m.t === 'begin') { BASE = m.base; await KERN(); G = K.memory; W0 = (K.begin() + 63 & -64) - m.van; ruimte(W0 + m.tot + 64); ARM = m.arm; NET = m.net; BUUR.poort = self; self.postMessage({ t: 'wil' }); return; }
   if (m.t === 'gewicht') { new Uint8Array(G.buffer).set(m.b, W0 + m.o); if (m.eind) { KLP = W0 + m.eind + 63 & -64; sommen(NET); KL0 = KLP; } self.postMessage({ t: m.eind ? 'klaar' : 'wil' }); return; }
-  if (m.t !== 'c' && m.t !== 'v') return;
+  if (m.t !== 'c' && m.t !== 'v' && m.t !== 'm') return;
   BUUR.klus = m.j; BUUR.q = BUUR.q.filter(function (q) { return q.j >= m.j; }); KLP = KL0; var R = { L: m.L + RAND, van: RAND, tot: m.L + RAND, buur: -1 }, y;
-  if (m.t === 'c') y = await ruisweg(m.x, m.c, m.cb, m.Z, R); else { var o = await netV(m.s, R); y = o && eruit(o, m.L * 1026); }
+  if (m.t === 'm') { R = { L: m.L + RANDM, van: RANDM, tot: m.L + RANDM, buur: -1 }; y = await melodie(m.x, m.c, m.cb, R); } else if (m.t === 'c') y = await ruisweg(m.x, m.c, m.cb, m.Z, R); else { var o = await netV(m.s, R); y = o && eruit(o, m.L * 1026); }
   if (y && BUUR.klus === m.j) self.postMessage({ t: 'uit', j: m.j, y: y }, [y.buffer]);
 }
 /* de hulp klaarzetten: de gewichten gaan in stukjes, dat houdt het geheugen laag */
 function hulpStart() {
   var w, van = NET.c.i.w, o, STUK = 4194304, weg = function () { try { w.terminate(); } catch (e) { } if (HULP === w || !HULP) HULP = null; BUUR.stop = BUUR.klus; wek(); };
-  (function zoek(N) { if (N && typeof N === 'object') for (var z in N) if (typeof N[z] === 'object') zoek(N[z]); else if (/^(w|s|b|v|dw|db|nw|nb|g|fr|e|eb|fw|fb)$/.test(z) && N[z] > 0) van = Math.min(van, N[z]); })({ c: NET.c, v: NET.v }); van &= -64; o = van;
+  (function zoek(N) { if (N && typeof N === 'object') for (var z in N) if (typeof N[z] === 'object') zoek(N[z]); else if (/^(w|s|b|v|dw|db|nw|nb|g|fr|e|eb|fw|fb)$/.test(z) && N[z] > 0) van = Math.min(van, N[z]); })({ m: NET.m, c: NET.c, v: NET.v }); van &= -64; o = van;
   try { w = new Worker(self.location.href); } catch (e) { return; } w.onerror = function (e) { if (e && e.preventDefault) e.preventDefault(); weg(); };
   w.onmessage = function (e) { var m = e.data; if (m.t === 'fout') weg(); else if (m.t === 'rand' || m.t === 'uit') { BUUR.q.push(m); wek(); } else if (m.t === 'klaar') { if (ALLEEN) { weg(); return; } HULP = BUUR.poort = w; HULP.weg = weg; post({ type: 'hulp' }); } else if (m.t === 'wil') { var n = Math.min(NET.n, o + STUK), b = new Uint8Array(G.buffer).slice(W0 + o, W0 + n); w.postMessage({ t: 'gewicht', o: o, b: b, eind: n === NET.n ? n : 0 }, [b.buffer]); o = n; } };
-  w.postMessage({ t: 'begin', base: BASE, van: van, tot: NET.n, arm: ARM, net: { c: NET.c, v: NET.v } });
+  w.postMessage({ t: 'begin', base: BASE, van: van, tot: NET.n, arm: ARM, net: { m: NET.m, c: NET.c, v: NET.v } });
 }
 /* sterktes en fases -> geluid */
 var TW = {};
@@ -205,11 +219,11 @@ var MC = new MessageChannel(), waiting = null;
 MC.port1.onmessage = function () { var w = waiting; waiting = null; if (w) w(); };
 function breathe() { return new Promise(function (r) { waiting = r; MC.port2.postMessage(0); }); }
 /* hoe sterk de toonvorm telt bij de neutrale toon en bij een derde toon aan het eind, en hoe zacht de neutrale toon is */
-var NEUT = 0.75, DRIE = 0.85, LICHT = 0.72, STEMV = '31', queue = Promise.resolve();
+var NEUT = 0.75, DRIE = 0.85, LICHT = 0.72, STEMV = '34', queue = Promise.resolve();
 var SJ = null, PIX = {}, NST = 3;
 var KFIN = 'a o e er ai ei ao ou an en ang eng ong i ii iii ia ie iao iu ian in iang ing iong u ua uo uai ui uan un uang v ve'.split(' '), KINI = 'b p m f d t n l g k h j q x zh ch sh r z c s y w'.split(' ');
 
-async function stemInit(base) {
+async function stemInit(base, arm) {
   BASE = base; var MAN;
   SJ = await fetch(BASE + 'tts/stem4.json?v=' + STEMV).then(function (r) { return r.json(); }); SJ.ph.forEach(function (p, i) { PIX[p] = i; }); NET = SJ.net;
   MAN = await KERN();
@@ -219,11 +233,11 @@ async function stemInit(base) {
   var prog = function (n) { done += n; var t = Date.now(); if (t - last > 120) { last = t; post({ type: 'progress', done: done, total: total, local: local }); } };
   /* van je toestel: één voor één, dat houdt het geheugen laag. Van internet: twee tegelijk */
   var loop = async function () { while (i < P.length) { var p = P[i++]; await loadPart(cache, have, p, doel, p.o, prog); } }; await Promise.all(local ? [loop()] : [loop(), loop()]);
-  KLP = KL0; sommen(NET); KL0 = KLP; snelst(MAN);
+  KLP = KL0; sommen(NET); KL0 = KLP; if (!kent(arm, MAN)) snelst(MAN);
   /* de vorige stem pas weg als de nieuwe helemaal binnen is */
   OUD.forEach(function (k) { cache.delete(k); });
 
-  post({ type: 'ready', cached: STORED === P.length });
+  post({ type: 'ready', cached: STORED === P.length, arm: ARM });
 }
 /* 儿 achter een woord smelt samen met de lettergreep ervoor: 点儿 is diǎr, niet dian-er. De n en de i aan het eind vallen weg doordat dat stuk heel kort is */
 var ERH = { an: 'a', ian: 'ia', uan: 'ua', van: 've', ai: 'a', uai: 'ua', en: 'e', ei: 'e', un: 'u', ui: 'u', 'in': 'i', vn: 'v' };
@@ -398,8 +412,8 @@ async function stemZeg(id, q, speed, o) {
   var u = netB(h, H, ps, L), l = new Float32Array(L), vv = new Float32Array(L); for (i = 0; i < L; i++) { l[i] = u[i * 2]; vv[i] = u[i * 2 + 1] > 0 ? 1 : 0; }
   /* levendige melodie */
   var tM = (function () { var c = new Float32Array(L * (H + 5)); for (var i = 0; i < L; i++) { var r = i * (H + 5); c.set(h.subarray(i * H, i * H + H), r); c.set(ps.subarray(i * 3, i * 3 + 3), r + H); c[r + H + 3] = u[i * 2]; c[r + H + 4] = u[i * 2 + 1]; } return c; })(), lx = extra(ruis(L0, D, SJ.lev), 1, SJ.lev);
-  /* drie rondes, met weegfactoren die op echte teksten zijn uitgerekend. Eén lettergreep heeft geen melodie nodig */
-  if (syl > 1) { var l0 = lx, mel = function (x, t) { return netS(NET.m, x, 1, tM, H + 5, t, deel(L)); }, m0 = await mel(l0, 0), m1 = await mel(l0.map(function (v, i) { return v + 0.2 * m0[i]; }), 0.2), m2 = await mel(l0.map(function (v, i) { return v + 1 * m1[i] * 0.8 - 0.2 * m0[i]; }), 0.6); lx = l0.map(function (v, i) { return 1.027 * v + 0.1792 * m0[i] + 0.3928 * m1[i] + 0.4259 * m2[i]; }); }
+  /* één lettergreep heeft geen melodie nodig */
+  if (syl > 1) { lx = await melodieN(lx, tM, H + 5, L, id); if (!lx) return null; }
   for (i = 0; i < L; i++) l[i] += lx[i] * (syl < 2 ? 0 : 0.1);
   /* de stem blijft dezelfde man: een vraag of uitroep mag omhoog, maar niet zo hoog dat het iemand anders lijkt */
   var hg = l.slice().sort()[L >> 1] - 0.1; if (hg > 0) for (i = 0; i < L; i++) l[i] -= hg;
@@ -431,7 +445,7 @@ async function stemZeg(id, q, speed, o) {
 self.onmessage = function (e) {
   var m = e.data || {};
   if (m.t) hulpBericht(m);
-  else if (m.type === 'init') stemInit(m.base).then(function () { if (m.hulp) hulpStart(); }).catch(function (x) { post({ type: 'error', message: String(x && x.message || x) }); });
+  else if (m.type === 'init') stemInit(m.base, m.arm).then(function () { if (m.hulp) hulpStart(); }).catch(function (x) { post({ type: 'error', message: String(x && x.message || x) }); });
   else if (m.type === 'cancel') { CANCEL = Math.max(CANCEL, m.upto || 0); wek(); }
   else if (m.type === 'alleen') { ALLEEN = true; if (HULP) HULP.weg(); }
   else if (m.type === 'synth') queue = queue.then(async function () { try { SAMEN = m.samen !== false; var y = m.id <= CANCEL ? null : await stemZeg(m.id, m.q, m.speed || 1, m.o); if (!y) { post({ type: 'audio', id: m.id, stopped: true }); return; } y = trim(y); post({ type: 'audio', id: m.id, pcm: y, sr: SR, oct: OCT }, [y.buffer]); } catch (x) { post({ type: 'audio', id: m.id, error: String(x && x.message || x) }); } });
