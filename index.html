@@ -3327,7 +3327,7 @@ function fnv(t){let h=0x811c9dc5;for(const b of new TextEncoder().encode(t)){h^=
 /* de eigen stem heeft WebAssembly SIMD nodig (iOS 16.4 en later); kan het toestel dat niet, dan leest de stem van het toestel voor */
 function stemKan(){if(stemKan.k===undefined)try{stemKan.k=WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,10,30,1,28,0,65,0,253,15,253,12,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,253,186,1,26,11]))}catch(e){stemKan.k=false}return stemKan.k}
 function useClips(){return VOICE_PREF==='rec-zv'&&stemKan()}
-/* ZWAK: een ouder toestel met weinig geheugen, of een toestel waarop de pagina al eens vastliep. Daar wordt minder vooruit gewerkt.
+/* ZWAK: een ouder toestel met weinig geheugen, of een toestel waarop de pagina al eens vastliep. Daar blijft minder geluid in het geheugen staan.
    RUST: hij liep kort geleden twee keer vast. Dan start de stem pas als je op een geluid tikt.
    DUO: de stem mag over twee rekenkernen verdeeld worden (niet meer als de pagina net is vastgelopen) */
 const [ZWAK,RUST,DUO]=(()=>{const ua=navigator.userAgent,ios=/iP(hone|ad|od)/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1,v=+(/Version\/(\d+)/.exec(ua)||/OS (\d+)_/.exec(ua)||[])[1]||99;let n=0;
@@ -3473,8 +3473,8 @@ function ttsFront(TOK, CH, DICT, ZTOK) {
   };
 }
 const TTS_ZTOK={"0":130,"1":131,"2":132,"3":133,"4":134,"5":135,"6":136,"7":137,"8":138,"9":139,"_":0,"^":1,"$":2," ":3,"!":4,"'":5,"(":6,")":7,",":8,"-":9,".":10,":":11,";":12,"?":13,"a":14,"b":15,"c":16,"d":17,"e":18,"f":19,"h":20,"i":21,"j":22,"k":23,"l":24,"m":25,"n":26,"o":27,"p":28,"q":29,"r":30,"s":31,"t":32,"u":33,"v":34,"w":35,"x":36,"y":37,"z":38,"æ":39,"ç":40,"ð":41,"ø":42,"ħ":43,"ŋ":44,"œ":45,"ǀ":46,"ǁ":47,"ǂ":48,"ǃ":49,"ɐ":50,"ɑ":51,"ɒ":52,"ɓ":53,"ɔ":54,"ɕ":55,"ɖ":56,"ɗ":57,"ɘ":58,"ə":59,"ɚ":60,"ɛ":61,"ɜ":62,"ɞ":63,"ɟ":64,"ɠ":65,"ɡ":66,"ɢ":67,"ɣ":68,"ɤ":69,"ɥ":70,"ɦ":71,"ɧ":72,"ɨ":73,"ɪ":74,"ɫ":75,"ɬ":76,"ɭ":77,"ɮ":78,"ɯ":79,"ɰ":80,"ɱ":81,"ɲ":82,"ɳ":83,"ɴ":84,"ɵ":85,"ɶ":86,"ɸ":87,"ɹ":88,"ɺ":89,"ɻ":90,"ɽ":91,"ɾ":92,"ʀ":93,"ʁ":94,"ʂ":95,"ʃ":96,"ʄ":97,"ʈ":98,"ʉ":99,"ʊ":100,"ʋ":101,"ʌ":102,"ʍ":103,"ʎ":104,"ʏ":105,"ʐ":106,"ʑ":107,"ʒ":108,"ʔ":109,"ʕ":110,"ʘ":111,"ʙ":112,"ʛ":113,"ʜ":114,"ʝ":115,"ʟ":116,"ʡ":117,"ʢ":118,"ʲ":119,"ˈ":120,"ˌ":121,"ː":122,"ˑ":123,"˞":124,"β":125,"θ":126,"χ":127,"ᵻ":128,"ⱱ":129,"̧":140,"̃":141,"̪":142,"̯":143,"̩":144,"ʰ":145,"ˤ":146,"ε":147,"↓":148,"#":149,"\"":150,"↑":151,"̺":152,"̻":153,"g":154,"ʦ":155,"X":156,"̝":157,"̊":158,"a1":159,"a2":160,"a3":161,"a4":162,"a5":163,"ai1":164,"ai2":165,"ai3":166,"ai4":167,"ai5":168,"an1":169,"an2":170,"an3":171,"an4":172,"an5":173,"ang1":174,"ang2":175,"ang3":176,"ang4":177,"ang5":178,"ao1":179,"ao2":180,"ao3":181,"ao4":182,"ao5":183,"b0":184,"c0":185,"ch0":186,"d0":187,"e1":188,"e2":189,"e3":190,"e4":191,"e5":192,"ei1":193,"ei2":194,"ei3":195,"ei4":196,"ei5":197,"en1":198,"en2":199,"en3":200,"en4":201,"en5":202,"eng1":203,"eng2":204,"eng3":205,"eng4":206,"eng5":207,"er2":208,"er3":209,"er4":210,"er5":211,"f0":212,"g0":213,"g2":214,"g3":215,"g4":216,"g5":217,"h0":218,"i1":219,"i2":220,"i3":221,"i4":222,"i5":223,"ia1":224,"ia2":225,"ia3":226,"ia4":227,"ia5":228,"ian1":229,"ian2":230,"ian3":231,"ian4":232,"ian5":233,"iang1":234,"iang2":235,"iang3":236,"iang4":237,"iang5":238,"iao1":239,"iao2":240,"iao3":241,"iao4":242,"iao5":243,"ie1":244,"ie2":245,"ie3":246,"ie4":247,"ie5":248,"in1":249,"in2":250,"in3":251,"in4":252,"in5":253,"ing1":254,"ing2":255,"ing3":256,"ing4":257,"ing5":258,"iong1":259,"iong2":260,"iong3":261,"iong4":262,"iu1":263,"iu2":264,"iu3":265,"iu4":266,"iu5":267,"j0":268,"k0":269,"l0":270,"m0":271,"m1":272,"m2":273,"m4":274,"m5":275,"n0":276,"n2":277,"n3":278,"n4":279,"n5":280,"ng5":281,"o1":282,"o2":283,"o3":284,"o4":285,"o5":286,"ong1":287,"ong2":288,"ong3":289,"ong4":290,"ong5":291,"ou1":292,"ou2":293,"ou3":294,"ou4":295,"ou5":296,"p0":297,"q0":298,"r0":299,"s0":300,"sh0":301,"t0":302,"u1":303,"u2":304,"u3":305,"u4":306,"u5":307,"ua1":308,"ua2":309,"ua3":310,"ua4":311,"uai1":312,"uai2":313,"uai3":314,"uai4":315,"uai5":316,"uan1":317,"uan2":318,"uan3":319,"uan4":320,"uan5":321,"uang1":322,"uang2":323,"uang3":324,"uang4":325,"uang5":326,"ue1":327,"ue2":328,"ue3":329,"ue4":330,"ui1":331,"ui2":332,"ui3":333,"ui4":334,"ui5":335,"un1":336,"un2":337,"un3":338,"un4":339,"un5":340,"uo1":341,"uo2":342,"uo3":343,"uo4":344,"uo5":345,"v2":346,"v3":347,"v4":348,"ve3":349,"ve4":350,"w0":351,"x0":352,"y0":353,"z0":354,"zh0":355,"ê1":356,"ê2":357,"ê3":358,"ê4":359};
-/* de stem van de app: één worker maakt al het geluid. Wat je aantikt gaat voor, de rest wordt rustig vooruit gemaakt */
-const TTS={st:'idle',w:null,v:'rec',prog:0,stage:'',err:'',q:[],cur:null,seq:0,local:false,wacht:[]},STEM_MB=14,STEMU='tts/stem.js?v=29',CLIPC='hsk-clips-13';
+/* de stem van de app: één worker maakt al het geluid. Hij rekent pas als je ergens op tikt */
+const TTS={st:'idle',w:null,v:'rec',prog:0,stage:'',err:'',q:[],cur:null,seq:0,local:false,wacht:[]},STEM_MB=12,STEMU='tts/stem.js?v=30',CLIPC='hsk-clips-13';
 function ttsDict(){const D={};W.forEach(w=>D[w.hz]=w.py);Object.values(EXTRA).forEach(w=>D[w.hz]=w.py);Object.values(AUTO).forEach(w=>{if(w.py)D[w.hz]=w.py});Object.values(CW).forEach(w=>{if(w.py)D[w.hz]=w.py});Object.values(FOODW).forEach(w=>{if(IDX[w.hz]===undefined)D[w.hz]=w.py});if(typeof SNDW!=='undefined')Object.values(SNDW).forEach(w=>{if(D[w.hz]===undefined)D[w.hz]=w.py});if(typeof GUIDE!=='undefined')GUIDE.forEach(c=>c[2].forEach(b=>{if(b[0]==='ex')b[1].forEach(x=>{if(D[x[0]]===undefined)D[x[0]]=x[1]})}));if(typeof MA!=='undefined')MA.forEach(x=>{if(D[x[0]]===undefined)D[x[0]]=x[1]});if(D['〇']===undefined)D['〇']='ling2';return D}
 function ttsG(){if(!TTS.Gz)TTS.Gz=ttsFront(TTS_TOK,TTS_CH,ttsDict(),TTS_ZTOK);return TTS.Gz}
 function ttsStatus(){const n=$('ttsState'),b=$('ttsLoad'),pill=$('ttsPill'),pct=Math.round(TTS.prog*100),uit=!useClips();let t='',btn='',pl='';
@@ -3488,16 +3488,19 @@ function ttsStart(){if(TTS.st==='loading'||TTS.st==='ready')return;TTS.st='loadi
   let w;try{w=new Worker(STEMU)}catch(e){ttsFail('geen worker');return}TTS.w=w;
   w.onmessage=e=>{const m=e.data||{};
     if(m.type==='progress'){TTS.prog=m.total?m.done/m.total:0;TTS.stage=m.stage||'';TTS.local=!!m.local;ttsStatus();}
-    else if(m.type==='ready'){TTS.st='ready';ttsStatus();TTS.wacht.splice(0).forEach(f=>f(true));ttsPump()}
+    else if(m.type==='ready'){TTS.st='ready';ttsStatus();TTS.wacht.splice(0).forEach(f=>f(true));ttsPump();if(!DUO)stemWarm()}
     else if(m.type==='error')ttsFail(m.message);
+    /* de browser maakt de rekencode pas na een paar keer echt snel: even inlopen met een proefwoord dat nergens bewaard wordt */
+    else if(m.type==='hulp')stemWarm();
     else if(m.type==='audio'){const j=TTS.cur;TTS.cur=null;if(m.pcm)TTS.her=0;if(j&&m.stopped){let i=0;while(TTS.q[i]&&TTS.q[i].nu)i++;TTS.q.splice(i,0,j)}else if(j)j.res(m.pcm?{y:m.pcm,sr:m.sr}:null);ttsPump()}};
   w.onerror=e=>ttsFail((e&&e.message)||'fout in worker');
   w.postMessage({type:'init',base:new URL('./',location.href).href,hulp:DUO&&!(ZWAK&&OOR.k)})}
 function ttsFail(msg){if((TTS.her=(TTS.her||0)+1)<4){try{TTS.w&&TTS.w.terminate()}catch(e){}TTS.w=null;TTS.st='idle';const j=TTS.cur;TTS.cur=null;if(j){if((j.her=(j.her||0)+1)<3)TTS.q.unshift(j);else j.res(null)}setTimeout(ttsStart,600*TTS.her);return}TTS.st='error';TTS.err=String(msg||'onbekend').slice(0,80);try{TTS.w&&TTS.w.terminate()}catch(e){}TTS.w=null;if(TTS.cur){TTS.cur.res(null);TTS.cur=null}TTS.q.splice(0).forEach(j=>j.res(null));TTS.wacht.splice(0).forEach(f=>f(false));ttsStatus();}
 const stemKlaar=()=>TTS.st==='ready'?Promise.resolve(true):TTS.st==='error'?Promise.resolve(false):new Promise(z=>{TTS.wacht.push(z);ttsStart()});
+const stemWarm=()=>{for(let i=0;i<3;i++)stemMaak('warm'+i,['n0','i3','h0','ao3','.'],false,1)};
 /* wie tikt gaat voor: achtergrondwerk stopt meteen en komt later weer aan de beurt */
 function ttsVoor(){if(TTS.cur&&(!TTS.cur.nu||TTS.wil&&TTS.cur.t!==TTS.wil)&&TTS.w)TTS.w.postMessage({type:'cancel',upto:TTS.seq})}
-function ttsPump(){if(TTS.st!=='ready'||TTS.cur||!TTS.q.length)return;const j=TTS.cur=TTS.q.shift();TTS.w.postMessage({type:'synth',id:++TTS.seq,q:j.q,speed:j.speed||1,o:j.o,/* achtergrondwerk laat op een toestel met weinig kernen één kern vrij */samen:j.nu||(navigator.hardwareConcurrency||2)>3})}
+function ttsPump(){if(TTS.st!=='ready'||TTS.cur||!TTS.q.length)return;const j=TTS.cur=TTS.q.shift();TTS.w.postMessage({type:'synth',id:++TTS.seq,q:j.q,speed:j.speed||1,o:j.o,/* achtergrondwerk laat op een toestel met weinig kernen één kern vrij */samen:j.nu||j.k.startsWith('warm')||(navigator.hardwareConcurrency||2)>3})}
 /* geluid laten maken; nu = iemand wacht erop */
 function stemMaak(k,q,nu,speed,o,t){const l=TTS.q.find(j=>j.k===k)||(TTS.cur&&TTS.cur.k===k?TTS.cur:null);if(l){if(nu){l.nu=true;l.t=t;if(l!==TTS.cur){TTS.q.splice(TTS.q.indexOf(l),1);TTS.q.unshift(l);ttsVoor()}}return l.p}
   const j={k,q,speed,o,t,nu:!!nu};j.p=new Promise(z=>{j.res=z});if(nu){TTS.q.unshift(j);ttsVoor()}else TTS.q.push(j);ttsStart();ttsPump();return j.p}
@@ -3516,19 +3519,20 @@ function isWord(t){return !!(IDX[t]!==undefined||EXTRA[t]||CW[t]||FOODW[t]||AUTO
 function prefetch(t,toks){if(!useClips())return;if(toks)TKM.set(t,toks);if(WA.ok)waGet(t);else recUrl(t)}
 const REC={urls:new Map()};
 /* wat al eens gemaakt is, blijft op je toestel staan: dan klinkt het ook meteen als de stem nog start */
-let CLIPN=0;
-async function clipPak(k){try{const c=self.caches&&await caches.open(CLIPC),h=c&&await c.match('clip/'+k);return h?await h.blob():null}catch(e){return null}}
-async function clipZet(k,b){try{if(!self.caches||b.size>4e5)return;const c=await caches.open(CLIPC);await c.put('clip/'+k,new Response(b,{headers:{'content-type':b.type||'audio/wav'}}));if(++CLIPN%40===1)clipRuim()}catch(e){}}
+let CLIPN=0,CLS=null;/* de namen van alles wat bewaard is: zo hoeft een nieuw geluid niet op zoeken te wachten */
+const clipNamen=()=>CLS||(CLS=(async()=>{try{return new Set((await(await caches.open(CLIPC)).keys()).map(r=>decodeURIComponent(r.url.split('/clip/')[1])))}catch(e){return new Set()}})());
+async function clipPak(k){try{if(!(await clipNamen()).has(k))return null;const c=self.caches&&await caches.open(CLIPC),h=c&&await c.match('clip/'+k);return h?await h.blob():null}catch(e){return null}}
+async function clipZet(k,b){try{if(!self.caches||b.size>4e5)return;const c=await caches.open(CLIPC);await c.put('clip/'+k,new Response(b,{headers:{'content-type':b.type||'audio/wav'}}));(await clipNamen()).add(k);if(++CLIPN%40===1)clipRuim()}catch(e){}}
 /* van elke tekst alleen het nieuwste geluid bewaren, en hoogstens 1500 in totaal */
-async function clipRuim(){try{const c=await caches.open(CLIPC),L=await c.keys(),G=new Map(),W=[];L.forEach(r=>{const p=r.url.split('/clip/')[1].split('-'),k=p[0]+'|'+p.slice(3).join('-');if(G.has(k))W.push(G.get(k));G.delete(k);G.set(k,r)});[...G.values()].slice(0,Math.max(0,G.size-1500)).forEach(r=>W.push(r));for(const r of W)await c.delete(r)}catch(e){}}
+async function clipRuim(){try{const c=await caches.open(CLIPC),L=await c.keys(),G=new Map(),W=[];L.forEach(r=>{const p=r.url.split('/clip/')[1].split('-'),k=p[0]+'|'+p.slice(3).join('-');if(G.has(k))W.push(G.get(k));G.delete(k);G.set(k,r)});[...G.values()].slice(0,Math.max(0,G.size-1500)).forEach(r=>W.push(r));for(const r of W)await c.delete(r);if(W.length)CLS=null}catch(e){}}
 /* het bewaarde geluid hoort bij de instellingen van die ene tekst: na een update blijft al het andere gewoon staan. KERN omhoog als de stem zelf verandert */
-const KERN='g';let STJ=null;const stemLijst=()=>STJ||(STJ=fetch('tts/stem4.json?v='+STEMU.split('=')[1]).then(r=>r.json()).catch(()=>{STJ=null;return null}));
+const KERN='h';let STJ=null;const stemLijst=()=>STJ||(STJ=fetch('tts/stem4.json?v='+STEMU.split('=')[1]).then(r=>r.json()).catch(()=>{STJ=null;return null}));
 async function clipSleutel(q,v){const J=await stemLijst(),s=q.join(' ');let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h=(h>>>0).toString(36);return KERN+(/(^| )(?!er5)[a-z]+5( |$)/.test(s)?'n':'')+(/ [.!?] /.test(s)?'p':'')+fnv(s)+'-'+(J?(J.rec[h]||0)+'-'+fnv(JSON.stringify([(J.op||{})[h]||0,(J.pz||{})[h]||0])):'x'+STEMU.split('=')[1])+'-'+v}
-async function recRaw(t,now){const tr=t+'|'+RATE;let q;try{q=stemQ(t)}catch(e){return null}if(!q.some(x=>/[1-5]$/.test(x)))return null;const v=Math.round(RATE*20)/20,k=await clipSleutel(q,v),h=await clipPak(k);if(h)return h;
+async function recRaw(t,now,klaar){const tr=t+'|'+RATE;let q;try{q=stemQ(t)}catch(e){return null}if(!q.some(x=>/[1-5]$/.test(x)))return null;const v=Math.round(RATE*20)/20,k=await clipSleutel(q,v),h=await clipPak(k);if(h||klaar)return h;
   if(TTS.st==='error'){if(!now)return null;TTS.her=2;TTS.st='idle'}const p=stemMaak(k,q,now,v,undefined,tr);
-  const m=await p;if(!m)return null;const b=wavBlob(m.y,m.sr);clipZet(k,b);b.y=m.y;return b}
+  const m=await p;if(!m)return null;/* eerst laten horen, daarna pas bewaren */setTimeout(()=>clipZet(k,wavBlob(m.y,m.sr)),400);return m}
 function recReset(){REC.urls.clear();for(const o of WA.m.values())if(o.url&&!spBezet(o.url))URL.revokeObjectURL(o.url);WA.m.clear();waSoon()}
-function recUrl(t0){const t=t0,rk=t+'|'+RATE;if(REC.urls.has(rk))return REC.urls.get(rk);const p=recRaw(t,true).then(x=>x?URL.createObjectURL(x instanceof Blob?x:new Blob([x],{type:'audio/mpeg'})):null).catch(()=>null);p.then(u=>{if(!u)REC.urls.delete(rk)});REC.urls.set(rk,p);return p}
+function recUrl(t0){const t=t0,rk=t+'|'+RATE;if(REC.urls.has(rk))return REC.urls.get(rk);const p=recRaw(t,true).then(x=>x?URL.createObjectURL(x.y?wavBlob(x.y,x.sr):x):null).catch(()=>null);p.then(u=>{if(!u)REC.urls.delete(rk)});REC.urls.set(rk,p);return p}
 let ldT=0;function ldNote(on){let n=document.getElementById('ldn');if(!n){if(!on)return;n=document.createElement('div');n.id='ldn';n.setAttribute('role','status');document.body.append(n)}n.textContent=!on?'':TTS.st==='loading'&&!TTS.local?'Stem laden… '+Math.round(TTS.prog*100)+'%':'Geluid laden…';n.hidden=!on}
 /* snel geluid: opnames staan bijgesneden klaar en spelen op de gewone audiospeler van het toestel (Web Audio kraakte) */
 const WA={m:new Map(),stop:null,dec:null,ok:!!(window.OfflineAudioContext||window.webkitOfflineAudioContext)};
@@ -3552,7 +3556,7 @@ function waStraks(){try{if(!$('spk').hidden)return null;if(sheetEls)return sheet
   if(!$('sounds').hidden&&$('sTabs').hidden&&SND.quiz){const Z=SND.quiz,q=Z.qs[Z.done?Z.i+1:Z.i];return q?q.w.hz:null}
   if(!$('talk').hidden){const l=DIALS[tk].lines[T.mode==='l'?(T.at>=DIALS[tk].lines.length?0:T.at):T.pos];return l?tkText(l):null}
   if(!$('read').hidden&&STORIES[cur])return STORIES[cur].lines[0].tk.join('')}catch(e){}return null}
-function waVolg(){if(WA.stop||!WA.ok||!AUD.paused||!HOOFD.paused||document.querySelector('.rgm:not([hidden])')||!useClips())return;const k=waStraks();if(!k)return;const o=waGet(k),g=()=>{if(o.url&&waStraks()===k)waLoad(o)};if(o.url)g();else if(o.p)o.p.then(g)}
+function waVolg(){if(WA.stop||!WA.ok||!AUD.paused||!HOOFD.paused||document.querySelector('.rgm:not([hidden])')||!useClips())return;const k=waStraks();if(!k)return;const o=waGet(k,false,true),g=()=>{if(o.url&&waStraks()===k)waLoad(o)};if(o.url)g();else if(o.p)o.p.then(g)}
 function waLoad(o){if(spBezet(o.url))return;if(HOOFD.paused&&!(WA.stop&&AUD===HOOFD))try{HOOFD.muted=false;HOOFD.src=o.url;HOOFD.load()}catch(e){}else spLaad(o.url)}
 function waDec(ab){const C=window.OfflineAudioContext||window.webkitOfflineAudioContext,c=WA.dec||(WA.dec=new C(1,24000,24000));return new Promise((y,n)=>{const p=c.decodeAudioData(ab,y,n);if(p&&p.then)p.then(y,n)})}
 /* stilte vooraan overslaan */
@@ -3560,9 +3564,9 @@ function waLead(x,sr){let pk=0;for(let i=0;i<x.length;i+=2){const a=Math.abs(x[i
 function waWav(b){const x=b.getChannelData(0),sr=b.sampleRate,a=waLead(x,sr),n=x.length-a,f=Math.round(sr*.004),B=new ArrayBuffer(44+n*2),v=new DataView(B),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
   w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
   const P=new Int16Array(B,44,n);for(let i=0;i<n;i++){let y=x[a+i]*(i<f?i/f:1);y=y>1?1:y<-1?-1:y;P[i]=Math.round(y*32767)}return {url:URL.createObjectURL(new Blob([B],{type:'audio/wav'})),dur:n/sr}}
-function waGet(k,now){let o=WA.m.get(k);if(o&&o.r!==RATE){/* ander tempo: opnieuw laten spreken */WA.m.delete(k);if(o.url&&!spBezet(o.url))URL.revokeObjectURL(o.url);o=null}if(o){WA.m.delete(k);WA.m.set(k,o);return o}
+function waGet(k,now,klaar){let o=WA.m.get(k);if(o&&o.r!==RATE){/* ander tempo: opnieuw laten spreken */WA.m.delete(k);if(o.url&&!spBezet(o.url))URL.revokeObjectURL(o.url);o=null}if(o&&now&&!o.now&&!o.url)o=null;if(o){WA.m.delete(k);WA.m.set(k,o);return o}
   o={url:'',dur:0,p:null,now:!!now,r:RATE};WA.m.set(k,o);
-  o.p=(async()=>{const a=await recRaw(k,now);if(!a)return;Object.assign(o,waWav(/* net gemaakt: het geluid is er al, uitpakken is niet nodig */a.y?{getChannelData:()=>a.y,sampleRate:24000}:await waDec(a instanceof Blob?await a.arrayBuffer():a)));let s=0;for(const v of WA.m.values())s+=v.dur;for(const [q,v] of WA.m){if(s<(ZWAK?90:400))break;if(v!==o&&v.url&&!spBezet(v.url)){s-=v.dur;WA.m.delete(q);URL.revokeObjectURL(v.url)}}})().catch(()=>{}).then(()=>{if(!o.url&&WA.m.get(k)===o)WA.m.delete(k)});return o}
+  o.p=(async()=>{const a=await recRaw(k,now,klaar);if(!a)return;Object.assign(o,waWav(/* net gemaakt: het geluid is er al, uitpakken is niet nodig */a.y?{getChannelData:()=>a.y,sampleRate:24000}:await waDec(a instanceof Blob?await a.arrayBuffer():a)));let s=0;for(const v of WA.m.values())s+=v.dur;for(const [q,v] of WA.m){if(s<(ZWAK?90:400))break;if(v!==o&&v.url&&!spBezet(v.url)){s-=v.dur;WA.m.delete(q);URL.revokeObjectURL(v.url)}}})().catch(()=>{}).then(()=>{if(!o.url&&WA.m.get(k)===o)WA.m.delete(k)});return o}
 /* geeft null als het niet lukte: dan volgt de gewone weg */
 async function waPlay(t){const V=VR&&VR.k===t&&performance.now()-(VR.los||performance.now())<700&&(!VR.A.paused||VR.A.ended)?VR:null;VR=null;const tok=++audToken;if(WA.stop)WA.stop();if(!V&&!AUD.paused)try{AUD.pause()}catch(e){}clearTimeout(ldT);ldNote(false);let o=waGet(t,true);if(!o.url&&!o.now){WA.m.delete(t);o=waGet(t,true)}
   if(!o.url){TTS.wil=t+'|'+RATE;ttsVoor();ldT=setTimeout(()=>{if(tok===audToken)ldNote(true)},700);await o.p;if(tok!==audToken)return 'stop';clearTimeout(ldT);ldNote(false)}
@@ -3575,18 +3579,15 @@ async function waPlay(t){const V=VR&&VR.k===t&&performance.now()-(VR.los||perfor
     if(!V)try{A.muted=false;if(A.src!==u)A.src=u;else if(A.currentTime)A.currentTime=0;waTempo(A);const p=A.play();if(p&&p.catch)p.catch(()=>done(null))}catch(e){done(null);return}
     else A._ok=true;
     A.onpause=()=>setTimeout(()=>{if(!end&&A.src===u&&A.paused&&!A.ended)done('stop')},300);w=setTimeout(()=>done('ok'),o.dur*1000+4000)})}
-/* wat in beeld staat alvast klaarzetten */
+/* geluiden in beeld die al op je toestel staan, in de spelers zetten */
 let waSeq=0,waT=0;
 function waKey(d){try{return d.say||d.pk||d.o||d.oc||d.dw||(d.syl?'韵'+d.syl:d.sk?sndChar(d.sk,d.sv).hz:d.ps?STORIES[cur].lines[+d.ps].tk.join(''):d.t?lookup(d.t).w.hz:d.k)||null}catch(e){return null}}
 function waKeys(){const root=document.querySelector('.rgm:not([hidden])')?null:!$('spk').hidden&&!sheetEls?$('spk'):document.querySelector('.sheet:not(.closing)')||VIEWS.map($).find(v=>!v.hidden),L=new Set();if(!root)return L;const H=innerHeight+160;
   for(const e of root.querySelectorAll('[data-say],[data-ps],[data-oc],[data-sk],[data-syl],[data-dw],.w[data-t],.li [data-k],[data-o],[data-pk]')){const r=e.getBoundingClientRect();if(r.top>H){if(e.closest('.li'))break;continue}if(!r.height||r.bottom<-40)continue;const d=e.dataset;let k;
     k=waKey(d);if(k)L.add(k);if(L.size>=40)break}return L}
-async function waScan(){if(WA.stop||!WA.ok||!useClips()||document.hidden||RUST&&TTS.st==='idle'||ZWAK&&self.OFFB)return;const me=++waSeq;waVolg();const L=[...waKeys()];spVul(L);
-  const N=L.filter(k=>!WA.m.has(k));for(let i=0;i<N.length;i+=4){if(me!==waSeq||WA.stop)return;await Promise.all(N.slice(i,i+4).map(k=>waGet(k).p));spVul(L);await new Promise(z=>setTimeout(z,8))}if(me===waSeq){spVul(L);waVoorraad(me)}}
-/* is alles in beeld klaar en gebeurt er niets, dan ook de rest van deze les, lijst of tekst */
-const VRD=new Set();async function waVoorraad(me){await new Promise(z=>setTimeout(z,500));const L=new Set();try{if(!$('quiz').hidden&&Q&&Q.items)Q.items.forEach(x=>L.add(WD(x.i).hz));if(!$('talk').hidden)DIALS[tk].lines.forEach(l=>L.add(tkText(l)));if(!$('read').hidden&&STORIES[cur])STORIES[cur].lines.forEach(l=>L.add(tkText(l)));
-  const v=VIEWS.map($).find(v=>!v.hidden);if(v)for(const e of v.querySelectorAll('[data-say],[data-sk],[data-syl],[data-dw],.li [data-k],[data-ps]')){const k=waKey(e.dataset);if(k)L.add(k);if(L.size>=(ZWAK?120:160))break}}catch(e){}
-  for(const k of L){if(me!==waSeq||WA.stop||document.hidden||TTS.st!=='ready'||ZWAK&&self.OFFB)return;const s=k+'|'+RATE;if(VRD.has(s)||WA.m.has(k))continue;await recRaw(k,false);VRD.add(s);await new Promise(z=>setTimeout(z,40))}}
+/* alleen wat al eens gemaakt is: er wordt niets vooruit uitgerekend */
+const NIETK=new Set();async function waScan(){if(WA.stop||!WA.ok||!useClips()||document.hidden)return;const me=++waSeq;waVolg();const L=[...waKeys()];spVul(L);
+  const N=L.filter(k=>!WA.m.has(k)&&!NIETK.has(k+'|'+RATE));for(let i=0;i<N.length;i+=4){if(me!==waSeq||WA.stop)return;await Promise.all(N.slice(i,i+4).map(async k=>{const s=k+'|'+RATE,o=waGet(k,false,true);await o.p;if(!o.url)NIETK.add(s)}));await new Promise(z=>setTimeout(z,8))}if(me===waSeq)spVul(L)}
 function spVul(L){if(!SPL.length)return;const U=[];for(const k of L){const o=WA.m.get(k);if(o&&o.url)U.push(o.url);if(U.length>=SPLN)break}const h=new Set(U),me=waSeq;let n=0;for(const u of U){if(spBezet(u))continue;if(++n>4){setTimeout(()=>{if(me===waSeq)spVul(L)},16);return}spLaad(u,h)}}
 function waSoon(){clearTimeout(waT);waT=setTimeout(waScan,60)}
 async function playClip(t,slow,toks){let r=await playClip0(t,slow,toks);if(r==='missing'&&TTS.st!=='error'){const m=audToken;await new Promise(z=>setTimeout(z,250));if(m!==audToken)return 'stop';r=await playClip0(t,slow,toks)}if(r==='missing'&&TTS.st==='error'&&useClips()){clearTimeout(ldT);ldNote(true);$('ldn').textContent='Geluid laadt niet. Controleer je internet en tik nog eens.';ldT=setTimeout(()=>ldNote(false),3500);return 'stop'}return r}
@@ -3597,7 +3598,7 @@ async function playClip0(t,slow,toks){if(toks)TKM.set(t,toks);if(WA.ok){const q=
 /* lukt de stem niet op dit toestel, dan leest het toestel een karakter met deze klank voor */
 function klankTeken(t){if(!String(t).startsWith('韵'))return '';const s=t.slice(1);if(SYLOWN[s]&&/^[一-鿿]$/.test(SYLOWN[s]))return SYLOWN[s];const L=[...W,...Object.values(AUTO)].filter(w=>w&&w.hz&&w.py&&w.hz.length===1),v=s.replace(/ü/g,'v');for(const n of '1423'){const w=L.find(w=>w.py===v+n);if(w)return w.hz}return ''}
 /* de stem laadt meteen na het openen; oude opnames en de grote stem gaan van het toestel af */
-setTimeout(()=>{if(useClips()&&!RUST){ttsStart();stemLijst()}},150);(self.requestIdleCallback||(f=>setTimeout(f,900)))(()=>{if(useClips())try{ttsG()}catch(e){}},{timeout:2500});
+setTimeout(()=>{if(useClips()){clipNamen();if(!RUST){ttsStart();stemLijst()}}},150);(self.requestIdleCallback||(f=>setTimeout(f,900)))(()=>{if(useClips())try{ttsG()}catch(e){}},{timeout:2500});
 setTimeout(async()=>{try{for(const k of await caches.keys())if(/^hsk-(tts|rec)-/.test(k)||k.startsWith('hsk-clips-')&&k!==CLIPC)caches.delete(k);if(self.caches&&await caches.has(CLIPC))clipRuim()}catch(e){}},4000);
 function sysSpeak(t,rate,onend){if(useClips()){onend&&setTimeout(()=>onend(false),300);return}try{if(!('speechSynthesis' in window)){onend&&onend(false);return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(klankTeken(t)||String(t).replace(/^韵/,''));u.lang='zh-CN';u.rate=rate*RATE;const v=pickVoice();if(v)u.voice=v;
   if(onend){u.onend=()=>onend(true);u.onerror=()=>onend(false)}speechSynthesis.speak(u)}catch(e){onend&&onend(false)}}
@@ -3770,7 +3771,6 @@ function startLearn(from,src){
   idx=idx.slice(0,BATCH);if(!idx.length)return;
   const items=shuffle(idx.map(i=>({i,m:'rec'}))).concat(shuffle(idx.map(i=>({i,m:'tone'})))).concat(shuffle(idx.map(i=>({i,m:'prod'}))));
   Q={kind:'learn',src:src&&src.list?src:null,idx,phase:'intro',pos:0,items,qpos:0,total:idx.length+items.length,done:0,wrong:0};
-  idx.forEach(i=>prefetch(WD(i).hz));
   show('quiz');renderQ();
 }
 function startHard(){const idx=hardIdx().slice(0,BATCH);if(!idx.length)return;
@@ -3780,7 +3780,6 @@ function startReview(){
   const due=dueIdx().slice(0,BATCH);if(!due.length)return;
   const items=shuffle(due.map(i=>({i,m:pickMode(i),first:true})));
   Q={kind:'review',idx:due,phase:'quiz',items,qpos:0,total:items.length,done:0,wrong:0};
-  items.forEach(x=>prefetch(WD(x.i).hz));
   show('quiz');renderQ();
 }
 function pickMode(i){const ms=['rec','prod','prod','tone'];if(ttsOK)ms.push('ear');return ms[Math.floor(Math.random()*ms.length)]}
@@ -5651,7 +5650,6 @@ function wordSpan(t,py){const L=lookup(t);if(!L)return `<span class="punct">${t}
   return `<span class="w ${un}" data-t="${t}" role="button" tabindex="0"><ruby>${hzHTML(py?{hz:L.w.hz,py}:L.w)}<rt>${pyHTML(py||L.w.py)}</rt></ruby></span>`}
 function openStory(k,keep){const y=window.scrollY;if(!keep)stopRead();
   cur=k;const st=STORIES[k];show('read');
-  if(st.lines[0])prefetch(st.lines[0].tk.join(''),st.lines[0].tk);
   $('readMeta').innerHTML=st.custom?'Eigen verhaal':`<span class="rmh">HSK ${st.lvl} · </span>verhaal ${k+1} van ${NB}`;$('editStory').hidden=!st.custom;
   $('storyBox').innerHTML=`<h2 class="ttl">${st.t.split(' ').map((t,i,a)=>wordSpan(t,pyIn(a,i))).join('')}<span class="tr" style="font-size:1rem">${st.nl}</span></h2>`+
     st.lines.map((l,j)=>`<p class="sent" data-j="${j}">${tokHTML(l.tk)}<span class="nb sgrp"><button type="button" class="rgb pl" data-ps="${j}" title="Zin afspelen" aria-label="Zin afspelen">${ic('play','solo')}</button><button type="button" class="rgb nlb" data-nl="${j}" aria-pressed="false" title="Vertaling van deze zin" aria-label="Vertaling van deze zin">NL</button></span><span class="tr">${l.nl}</span></p>`).join('');
@@ -5719,7 +5717,7 @@ function readFrom(j,id){
   const el=sents[j];el.classList.add('reading');el.scrollIntoView({block:'center',behavior:tkGlij()});
   const text=STORIES[cur].lines[j].tk.join('');
   const next=ok=>{if(id!==playId)return;if(!ok){stopRead();return}setTimeout(()=>readFrom(j+1,id),PREF.slow?600:380)};
-  const toks=STORIES[cur].lines[j].tk;if(useClips())for(let a=1;a<=2;a++){const nl=STORIES[cur].lines[j+a];if(nl)prefetch(nl.tk.join(''),nl.tk)}
+  const toks=STORIES[cur].lines[j].tk;/* tijdens het voorlezen alvast de zin die hierna komt */const nl=STORIES[cur].lines[j+1];if(nl)prefetch(nl.tk.join(''),nl.tk);
   if(useClips())playClip(text,PREF.slow,toks).then(r=>{if(id!==playId)return;if(r==='stop'){readOff();return}if(r==='ok')next(true);else sysSpeak(text,PREF.slow?.4:.65,next)});
   else sysSpeak(text,PREF.slow?.4:.65,next);
 }
@@ -5864,7 +5862,7 @@ function renderDials(box){const nx=DIALS.findIndex(d=>dmask(d)!==7);
 const tkMine=l=>l.me!==T.swap,tkText=l=>l.tk.join('');
 const tkRol=n=>n==='Lili'||n==='Mark'?n:'de '+n.toLowerCase();
 const tkName=(d,me)=>me!==T.swap?'Jij':(n=>n==='Jij'?'De ander':n)(me?d.b:d.a);
-function openTalk(k,mode){stopRead();if(RATE0===null)RATE0=RATE;tk=k;T.mode=mode||'l';T.swap=false;T.rate=1;RATE=RATE0;show('talk');renderTalk();DIALS[k].lines.slice(0,3).forEach(l=>prefetch(tkText(l),l.tk))}
+function openTalk(k,mode){stopRead();if(RATE0===null)RATE0=RATE;tk=k;T.mode=mode||'l';T.swap=false;T.rate=1;RATE=RATE0;show('talk');renderTalk()}
 function tkPref(){const c=$('chat');c.classList.toggle('nopy',!PREF.py);c.classList.toggle('nott',!PREF.tr);c.classList.toggle('notone',!PREF.py);$('tkDock').classList.toggle('nopy',!PREF.py);$('tkPy').setAttribute('aria-pressed',PREF.py);$('tkTr').setAttribute('aria-pressed',PREF.tr)}
 function tkSteps(){const m=dmask(DIALS[tk]);TST.forEach(([c,n],i)=>{const b=$('tkM_'+c);b.setAttribute('aria-pressed',c===T.mode);const h=(m&(1<<i)?ic('check'):`<i>${i+1}</i>`)+n;if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}})}
 /* een tekstballon: rondje ernaast speelt de zin af, vertaling en opnieuw maken staan klein bovenin */
@@ -5914,8 +5912,7 @@ function tkAsk(l){T.miss=false;T.ask=l;
     [...$('tkDock').querySelectorAll('.tko button')].forEach((b,k)=>b.onclick=()=>{if(T.ask!==l)return;if(O[k]===l){b.classList.add('right');T.ask=null;[...b.parentNode.children].forEach(x=>x.disabled=true);tkOwn(l)}else{b.classList.add('wrong');b.disabled=true;if(!T.miss){T.miss=true;T.wrong++}}})}
   else{tkDock(tkHead(l,'Zeg dit in het Chinees')+`<div class="row tkr"><button type="button" class="primary" id="tkMic">${ic('mic')}Spreek in</button><button type="button" id="tkShow">${ic('speaker')}Laat horen</button></div>`);$('tkMic').onclick=()=>{if(T.ask===l)spDial()};$('tkShow').onclick=()=>{if(T.ask!==l)return;const j=T.pos;tkAdd(j);T.pos++;T.turns++;tkLive(j,l);
       tkDock(tkHead(l,'Zei jij het ook zo?')+'<div class="row tkr"><button type="button" id="tkNo">Nog niet</button><button type="button" class="primary" id="tkYes">Ja, verder</button></div>');
-      const go=bad=>{if(T.ask!==l)return;T.ask=null;if(bad)T.wrong++;stopAudio();tkStep()};$('tkNo').onclick=()=>go(true);$('tkYes').onclick=()=>go(false)}}
-  prefetch(tkText(l),l.tk)}
+      const go=bad=>{if(T.ask!==l)return;T.ask=null;if(bad)T.wrong++;stopAudio();tkStep()};$('tkNo').onclick=()=>go(true);$('tkYes').onclick=()=>go(false)}}}
 function tkOwn(l){const me=++tkSeq,j=T.pos;setTimeout(()=>{if(me!==tkSeq)return;tkAdd(j);T.pos++;T.turns++;tkLive(j,l).then(()=>{if(me===tkSeq)setTimeout(()=>{if(me===tkSeq)tkStep()},280)})},180)}
 function tkDone(){const n=T.turns,g=n-T.wrong,all=g===n,k=T.mode==='k';dstep(k?2:4);if(all)burst();const w=document.createElement('div');w.innerHTML=tkWords();$('chat').append(...w.childNodes);
   const m=dmask(DIALS[tk]),laatste=tk>=DIALS.length-1;tkDock(`<div class="tkq"><small>${m===7?'Alle drie de stappen klaar':'Stap klaar'}<span class="pw">${dpips(m)}</span></small><b>${all?'太好了! Alles in één keer goed':`${g} van ${n} in één keer goed`}</b></div><div class="tkr3"><button type="button" class="primary" id="tkA1">${k?'Nu zelf zeggen':laatste?'Alle gesprekken':'Volgende gesprek'}</button><button type="button" id="tkA2">Nog een keer</button><button type="button" id="tkA3">Wissel van rol</button></div>`);
@@ -5954,7 +5951,7 @@ function spJudge(G,txt){const a=spAlign(G,spHear(txt,false)),b=/\d{2}/.test(txt)
   let n=0,q=0;G.forEach((g,i)=>{if(g.opt||g.vrij)return;n++;q+=[0,.5,.6,1][r.M[i]]});r.pct=n?Math.round(q/n*100):0;let z=G.length;while(z>1&&(G[z-1].opt||G[z-1].vrij))z--;r.end=r.reach>=z;return r}
 /* openen, steeds vanuit een tik zodat het toetsenbord mag openen */
 function spOpen(o){SP.seq0=(SP.seq0||0)+1;stopRead();closeSheet(true);tkSeq++;Object.assign(SP,{u:UKAN&&!SP.tb,opn:null,r:null,T0:o.T||null,L:o.L,i:o.i||0,res:[],kind:o.kind,key:o.key,done:o.done,show:o.kind!=='g',txt:'',fin:'',part:'',base:0,lang:false,on:true,from:o.i||0});spSoort();
-  $('spk').hidden=false;$('spF').hidden=false;$('spI').value='';document.body.classList.add('spon');spFit();spPref();if(MIC.aan&&SP.u)try{micCtx().resume().catch(()=>{})}catch(e){}spItem();spFocus();SP.L.slice(SP.i,SP.i+3).forEach(x=>prefetch(tkText(x.l),x.l.tk))}
+  $('spk').hidden=false;$('spF').hidden=false;$('spI').value='';document.body.classList.add('spon');spFit();spPref();if(MIC.aan&&SP.u)try{micCtx().resume().catch(()=>{})}catch(e){}spItem();spFocus()}
 /* eigen model met microfoon of opname, anders dicteren */
 function spSoort(){$('spk').classList.remove('geenmic');SP.d=SP.u?null:SP.dd||null;if(SP.u){oorAan().catch(()=>{});micSoort()}else needPy();const c=SP.u||!!SP.d;$('spk').classList.toggle('um',!!SP.u);$('spF').classList.toggle('cap',c);$('spI').hidden=c;$('spM').hidden=!c;if(SP.u)uKnop('')}
 function spFocus(){if(!SP.d&&!SP.u&&SP.on&&document.activeElement!==$('spI'))try{$('spI').focus({preventScroll:true})}catch(e){}}
@@ -6145,7 +6142,7 @@ function uUitleg(r){if(!r.kl&&!r.nm){r.nm=1;r.D.forEach(d=>uNaam(d,SP.T.ch))}con
 const URU=10;
 /* toonlijn: het voorbeeld en jij, elk ten opzichte van de eigen stem */
 function uLijn(f){const V=[];f.forEach((v,i)=>{if(v)V.push([i,12*Math.log2(v)])});if(V.length<6)return null;const s=V.map(v=>v[1]).sort((a,b)=>a-b),m=s[s.length>>1],W=V.filter(v=>Math.abs(v[1]-m)<11);if(W.length<6)return null;const y=W.map((v,i)=>{const q=W.slice(Math.max(0,i-2),i+3).map(z=>z[1]).sort((a,b)=>a-b);return[v[0],q[q.length>>1]-m]});return{a:y[0][0],b:y[y.length-1][0],y}}
-async function uVoorbeeld(k){if(OOR.voor.has(k))return OOR.voor.get(k);const p=(async()=>{const a=await recRaw(k,true);if(!a)return null;const b=await uDecode(a instanceof Blob?await a.arrayBuffer():a),x=await uZestien([b.getChannelData(0)],b.sampleRate);return x?(await oorVraag({t:'f0',x})).f0:null})().catch(()=>null);OOR.voor.set(k,p);return p}
+async function uVoorbeeld(k){if(OOR.voor.has(k))return OOR.voor.get(k);const p=(async()=>{const a=await recRaw(k,true);if(!a)return null;const b=await uDecode(await(a.y?wavBlob(a.y,a.sr):a).arrayBuffer()),x=await uZestien([b.getChannelData(0)],b.sampleRate);return x?(await oorVraag({t:'f0',x})).f0:null})().catch(()=>null);OOR.voor.set(k,p);return p}
 async function uToon(r){const me=SP.seq,x=SP.L[SP.i];if(!r.f0||!$('uTn'))return;const v=await uVoorbeeld(tkText(x.l)),el=$('uTn');if(me!==SP.seq||!el)return;const J=uLijn(r.f0),E=v&&uLijn(v);if(!J&&!E)return;const pad=L=>{if(!L)return'';let d='',p=-9;L.y.forEach(([t,s])=>{const X=8+264*(t-L.a)/Math.max(1,L.b-L.a),Y=46-Math.max(-9,Math.min(9,s))*4.2;d+=(t-p>5?'M':'L')+X.toFixed(1)+' '+Y.toFixed(1);p=t});return d};
   el.innerHTML=`<svg viewBox="0 0 280 92" role="img" aria-label="Toonverloop van het voorbeeld en van jou"><path class="ug" d="M8 8.2H272M8 46H272M8 83.8H272"/><path class="ue" d="${pad(E)}"/><path class="uj" d="${pad(J)}"/></svg><p><span class="ue">voorbeeld</span><span class="uj">jij</span></p>`}
 /* is de zin compleet gezegd en is het daarna even stil? dan mag de opname stoppen */
@@ -6278,7 +6275,7 @@ const naamOk=n=>/^[\p{L}\p{N}](?:[\p{L}\p{N} ._-]*[\p{L}\p{N}])?$/u.test(n)&&n.l
   const VLAG='hsk-offline',NAAM='chinees-app-',STEM='hsk-stem-v1',T=$('offT'),B=$('offB'),K=$('offK'),kan='serviceWorker'in navigator&&!!self.caches,mb=n=>(n/1e6).toFixed(n<1e7?1:0).replace('.',',');
   const lees=()=>{try{return localStorage.getItem(VLAG)}catch(e){return null}},zet=v=>{try{v?localStorage.setItem(VLAG,v):localStorage.removeItem(VLAG)}catch(e){}};let AF=null,stand='uit';
   const toon=(s,t,k,p)=>{stand=s;T.textContent=t;K.textContent=k||'';K.hidden=!k;K.classList.toggle('primary',s==='uit'||s==='half');B.style.visibility=p===undefined?'hidden':'visible';if(p!==undefined){const v=Math.min(100,Math.floor(p*100));B.firstChild.style.width=v+'%';B.setAttribute('aria-valuenow',v)}};
-  const uit=()=>toon('uit','Zet de app op dit toestel, dan werkt hij ook zonder internet. Dit is ongeveer 20 MB, dus doe het liefst via wifi.','Op dit toestel zetten');
+  const uit=()=>toon('uit','Zet de app op dit toestel, dan werkt hij ook zonder internet. Dit is ongeveer 18 MB, dus doe het liefst via wifi.','Op dit toestel zetten');
   const aan=()=>toon('aan',navigator.onLine?'De app staat op dit toestel en werkt ook zonder internet.':'Je hebt geen internet. De app werkt gewoon door.','Van dit toestel halen');
   const half=t=>toon('half',t,'Verder gaan');
   async function wis(){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}catch(e){}try{for(const k of await caches.keys())if(k.startsWith(NAAM))await caches.delete(k)}catch(e){}}

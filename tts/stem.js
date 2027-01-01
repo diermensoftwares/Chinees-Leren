@@ -157,7 +157,7 @@ async function stemgeluid(M, L, id) {
   var v = U && await krijg('uit'); if (!v || id <= CANCEL) return afbreken(); BUUR.bezig = 0; F32.copyWithin(heel >> 2, U >> 2, (U >> 2) + h * 1026); F32.set(v.y, (heel >> 2) + h * 1026); return golf(heel, L);
 }
 /* de hulp zelf: een tweede worker met alleen de modellen c en v */
-var KERN = async function () { var haal = async function (n) { var r = await fetch(BASE + 'tts/' + n + '?v=4'); if (!r.ok) throw new Error('motor ' + r.status); return (await WebAssembly.instantiate(await r.arrayBuffer(), {})).instance.exports; };
+var KERN = async function () { var haal = async function (n) { var r = await fetch(BASE + 'tts/' + n + '?v=5'); if (!r.ok) throw new Error('motor ' + r.status); return (await WebAssembly.instantiate(await r.arrayBuffer(), {})).instance.exports; };
   /* de snelste motor die dit toestel aankan */
   try { K = await haal('kr.wasm'); return 4; } catch (e) { } try { K = await haal('ks.wasm'); return 2; } catch (e) { } K = await haal('kg.wasm'); return 1; };
 function hulpBericht(m) { hulpDoe(m).catch(function () { self.postMessage({ t: 'fout' }); }); }
@@ -201,7 +201,7 @@ var MC = new MessageChannel(), waiting = null;
 MC.port1.onmessage = function () { var w = waiting; waiting = null; if (w) w(); };
 function breathe() { return new Promise(function (r) { waiting = r; MC.port2.postMessage(0); }); }
 /* hoe sterk de toonvorm telt bij de neutrale toon en bij een derde toon aan het eind, en hoe zacht de neutrale toon is */
-var NEUT = 0.75, DRIE = 0.85, LICHT = 0.72, STEMV = '29', queue = Promise.resolve();
+var NEUT = 0.75, DRIE = 0.85, LICHT = 0.72, STEMV = '30', queue = Promise.resolve();
 var SJ = null, PIX = {}, NST = 3;
 var KFIN = 'a o e er ai ei ao ou an en ang eng ong i ii iii ia ie iao iu ian in iang ing iong u ua uo uai ui uan un uang v ve'.split(' '), KINI = 'b p m f d t n l g k h j q x zh ch sh r z c s y w'.split(' ');
 
@@ -306,7 +306,7 @@ function octaaf(Q, K) {
 var ZW = new Float64Array(700); for (var zj = 0; zj < 25; zj++) for (var zk0 = 0; zk0 < 14; zk0++) { ZW[zj * 28 + zk0 * 2] = Math.cos((zk0 + 1) * (zj - 12) * 0.03); ZW[zj * 28 + zk0 * 2 + 1] = Math.sin((zk0 + 1) * (zj - 12) * 0.03); }
 /* vaste stem: haalt het trillen uit klinkers. Elke boventoon wordt opgemeten, het wiebelen ten opzichte van de gewenste toonhoogte eruit gehaald, en weer opgebouwd */
 function vast(x, lf, vv) {
-  var n = x.length, L = lf.length, H = 120, F = Math.ceil(n / H), KM = 44, TP = 2 * Math.PI, i, j, k, m, V = new Float32Array(F), R = [], VEN = {};
+  var n = x.length, L = lf.length, H = 120, F = Math.ceil(n / H), KM = 44, TP = 2 * Math.PI, i, j, k, m, V = new Float32Array(F), R = [], VEN = {}, KX = 0;
   var op = function (A, t) { var i = Math.min(A.length - 1, Math.floor(t)), j = Math.min(A.length - 1, i + 1); return A[i] + (A[j] - A[i]) * Math.min(1, t - i); };
   KLP = KL0; var hx = erin(x), hp = toonlijn(lf, n).p, hs = nieuw(n), hc = nieuw(n), h1 = nieuw(1200), h2 = nieuw(1200), hr = nieuw(KM * 2), f4 = function (o) { return o >> 2; }; K.sincos(hp, n, hs, hc);
   var VS = vv.map(function (v, i) { return ((vv[i - 1] || 0) + v + (vv[i + 1] || 0)) / 3; });
@@ -315,7 +315,7 @@ function vast(x, lf, vv) {
     var kn = Math.min(KM, Math.floor(4600 / f0)), N = 2 * w, re = new Float64Array(KM), im = new Float64Array(KM);
     var hw = VEN[w]; if (!hw) { hw = VEN[w] = nieuw(N); for (j = 0; j < N; j++) F32[f4(hw) + j] = (0.5 - 0.5 * Math.cos(TP * (j + 0.5) / N)) * 2 / w; }
     K.meet(hx + (c - w) * 4, hw, hc + (c - w) * 4, hs + (c - w) * 4, N, kn, hr, hr + KM * 4, h1, h2); for (k = 0; k < kn; k++) { re[k] = F32[f4(hr) + k]; im[k] = F32[f4(hr) + KM + k]; }
-    R.push([re, im, kn]);
+    R.push([re, im, kn]); KX = Math.max(KX, kn);
   }
   /* het wiebelen volgen */
   var D = new Float64Array(F), Q = [];
@@ -328,15 +328,17 @@ function vast(x, lf, vv) {
     var X = R[m], qr = new Float64Array(KM), qi = new Float64Array(KM); for (k = 0; k < X[2]; k++) { var C = Math.cos((k + 1) * D[m]), S = Math.sin((k + 1) * D[m]); qr[k] = X[0][k] * C + X[1][k] * S; qi[k] = X[1][k] * C - X[0][k] * S; } Q.push([qr, qi]);
   }
   if (!SJ.geenvul) octaaf(Q, KM);
+  var QA = Q.map(function (q) { if (!q) return null; var a = new Float64Array(KX); for (var k = 0; k < KX; k++) a[k] = Math.sqrt(q[0][k] * q[0][k] + q[1][k] * q[1][k]); return a; }), GW = []; for (j = -5; j <= 5; j++) GW.push(Math.exp(-j * j / 12));
   var P = Q.map(function (q, m) {
     if (!q) return null; var ar = new Float64Array(KM), ai = new Float64Array(KM), am = new Float64Array(KM), s = 0;
-    for (var j = -5; j <= 5; j++) { var u = Q[m + j]; if (!u) continue; var g = Math.exp(-j * j / 12); s += g; for (var k = 0; k < KM; k++) { ar[k] += u[0][k] * g; ai[k] += u[1][k] * g; am[k] += Math.sqrt(u[0][k] * u[0][k] + u[1][k] * u[1][k]) * g; } }
-    for (k = 0; k < KM; k++) { var h = Math.hypot(ar[k], ai[k]) || 1e-9, z = am[k] / h, y = Math.min(z, k < 12 ? 2 : 1.3) / s; ar[k] *= y; ai[k] *= y; } return [ar, ai];
+    for (var j = -5; j <= 5; j++) { var u = Q[m + j]; if (!u) continue; var g = GW[j + 5], u0 = u[0], u1 = u[1], ua = QA[m + j]; s += g; for (var k = 0; k < KX; k++) { ar[k] += u0[k] * g; ai[k] += u1[k] * g; am[k] += ua[k] * g; } }
+    for (k = 0; k < KX; k++) { var h = Math.sqrt(ar[k] * ar[k] + ai[k] * ai[k]) || 1e-9, z = am[k] / h, y = Math.min(z, k < 12 ? 2 : 1.3) / s; ar[k] *= y; ai[k] *= y; } return [ar, ai];
   });
   var ho = nieuw(n), hn = nieuw(n), hA = nieuw(KM * 2), hB = nieuw(KM * 2), hP = nieuw(KM * 2), hQ = nieuw(KM * 2), zet = function (o, q) { if (!q) return 0; F32.set(q[0], f4(o)); F32.set(q[1], f4(o) + KM); return o; }; F32.fill(0, f4(ho), f4(hn) + n);
-  for (m = 0; m + 1 < F; m++) {
+  zet(hA, R[0]); zet(hP, P[0]); for (m = 0; m + 1 < F; m++) {
     if (!R[m] && !R[m + 1]) continue; var i0 = m * H, len = Math.min(n - i0, H), o4 = i0 * 4;
-    K.bouw(hc + o4, hs + o4, len, H, KM, zet(hA, R[m]), zet(hB, R[m + 1]), V[m], V[m + 1], ho + o4); K.bouw(hc + o4, hs + o4, len, H, KM, zet(hP, P[m]), zet(hQ, P[m + 1]), V[m], V[m + 1], hn + o4);
+    zet(hB, R[m + 1]); zet(hQ, P[m + 1]);
+    K.bouw(hc + o4, hs + o4, len, H, KX, KM, R[m] ? hA : 0, R[m + 1] ? hB : 0, P[m] ? hP : 0, P[m + 1] ? hQ : 0, V[m], V[m + 1], ho + o4, hn + o4); var hw2 = hA; hA = hB; hB = hw2; hw2 = hP; hP = hQ; hQ = hw2;
   }
   var o = f4(ho), xx = f4(hx); for (i = 0; i < n; i++) F32[o + i] = F32[xx + i] - F32[o + i];
   var rl = laag(ho, n, 3500), y = nieuw(n); K.meng(hn, ho, rl, erin(V), F, H, n, y); return eruit(y, n);
