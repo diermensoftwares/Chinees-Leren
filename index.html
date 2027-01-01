@@ -1493,11 +1493,7 @@ body:has(#write:not([hidden])):has(#wrPrac:not([hidden]))::after{display:none}#o
 .hero .hchar .mizi>.cell{--c:132px;width:var(--c);height:var(--c);background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}.hero .hchar .mizi svg *{stroke:rgba(255,255,255,.28)}.hero .hchar .mizi .han{color:#fff}
 .hero .hchar:has(.cell:nth-child(2)){flex-wrap:wrap;gap:12px 18px}.hero .hchar:has(.cell:nth-child(2)) .cell{--c:112px}.hero .hchar:has(.cell:nth-child(3)) .cell{--c:min(96px,25vw)}.hero .hchar:has(.cell:nth-child(4)) .cell{--c:min(74px,19vw)}
 .hct{display:grid;gap:3px;min-width:0;flex:1 1 120px}.hct b{font-family:var(--f-kop);font-size:1.4rem;line-height:1.2;font-weight:600}.hct .hpy{font-family:var(--f-py);font-size:1.5rem}.hct .hpy *{color:inherit!important}.hct small{font-size:1rem;color:var(--muted);line-height:1.35}
-.hero .actions{order:1}.hero .hnum{order:2;margin-top:6px;gap:7px}.hero>div:not([class]){order:3}.hero .legend{order:4}.hero #actLine{order:5}
-.hero .code{font-family:var(--f-kop);font-size:1.7rem;font-weight:600;letter-spacing:-.02em;line-height:1}.hero .hnum p{font-size:.95rem}
-.tiles{gap:0;background:var(--card);border-radius:18px;box-shadow:var(--sh1)}.tiles .stat{background:none;box-shadow:none;border-radius:0;padding:14px 16px}.tiles .stat+.stat{border-left:1px solid var(--line)}.tiles .stat strong{font-family:var(--f-kop);font-weight:600;font-size:1.75rem;letter-spacing:-.02em}
 /* stroken en vellen schrijfpapier */
-.nxt .preview{gap:0;background:var(--card);border-radius:10px;box-shadow:inset 0 0 0 1.5px var(--hulp);overflow:hidden}.nxt .preview button{border-radius:0;background:transparent;box-shadow:none;border-right:1.5px solid var(--hulp)}.nxt .preview button:last-child{border-right:0}.nxt .preview button::before,.nxt .preview button::after{background:var(--hulp2);opacity:1}
 .wrgrid{grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:0;background:var(--card);border-radius:10px;box-shadow:0 0 0 1.5px var(--hulp);overflow:hidden}
 .wrc{aspect-ratio:1;padding:0;display:grid;place-items:center;border:0;border-radius:0;font-size:1.75rem;background:linear-gradient(var(--hulp2),var(--hulp2)) 50% 0/1px 100% no-repeat,linear-gradient(var(--hulp2),var(--hulp2)) 0 50%/100% 1px no-repeat;box-shadow:0 0 0 .75px var(--hulp)!important}
 .wrc.ok{background-color:var(--okbg);color:var(--ok)}.wrc.tr{background-color:color-mix(in srgb,var(--t2) 15%,var(--card))}
@@ -1538,6 +1534,19 @@ button.primary{border-radius:16px}.seg{border-radius:16px}.dhero{border-radius:2
 @media (prefers-reduced-motion:reduce){.zgl{animation:none}}
 #sDock .dm .dc{-webkit-line-clamp:4}
 @media (max-width:359px){#sDock .dm .dc{-webkit-line-clamp:5;font-size:.8rem}#sDock{gap:5px}#sDock .dm{gap:4px;padding-right:0}#sDock .db{min-width:38px}}
+/* eenvoudiger: je voortgang in één vak, één keuzelijst bij de woorden, knoppen met een woord erop */
+.vg{display:grid;gap:14px;padding:18px;border-radius:20px}.vgk{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 14px;color:var(--muted);font-size:.95rem}.vgk p{margin:0}.vgk strong{font-family:var(--f-kop);font-size:1.75rem;font-weight:600;letter-spacing:-.02em;color:var(--ink);line-height:1}.vgd strong{font-size:1.25rem}
+.vg .wfield path{fill:var(--fill2)}.vg .wfield .l{fill:#d99a2b}.vg .wfield .m{fill:var(--ok)}.vg .legend{gap:6px 18px;font-size:.88rem}.vg .legend b{color:var(--ink);font-weight:650}.vg .legend .dot.l{background:#d99a2b}
+body.fresh .vg{display:none}
+#filtKies{flex:1 1 0;min-width:0;min-height:48px;border-radius:14px;background-color:var(--card);box-shadow:var(--sh1);border:0;padding-inline:14px;font-weight:600;color:var(--ink)}
+#list .sumrow{gap:10px}#list .sumrow[hidden]{display:none}#list .sumrow #learnSrc{flex:1 1 0;min-height:48px;border-radius:14px;padding-inline:10px;white-space:nowrap}
+#list .sumt{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}#list .sumt #allKnown{background:none;border:0;box-shadow:none;color:var(--muted);text-decoration:underline;text-underline-offset:3px;font-size:.88rem;font-weight:500;padding:8px 0;min-height:44px;white-space:nowrap}
+#naarTabel{width:100%;color:var(--ink)}
+.tktop #tkPy,.spt #spPy{width:auto;padding-inline:11px;font-size:.88rem}#read .toolbar #tPy{flex:0 0 auto;padding-inline:11px}
+#wrSum{gap:6px 18px;font-size:.88rem}
+#list .sumt{margin-block:-10px}#list .sumt[hidden]{display:none}.vgk strong{margin-right:3px}
+@media (max-width:359px){.tktop #tkPy,.spt #spPy,#read .toolbar #tPy{padding-inline:7px;font-size:.8rem}.vg{padding:15px}.vgk{font-size:.88rem}}
+#filtKies{font-size:1rem}
 
 #poort{display:none}
 /* startscherm: pas tonen als de aantallen en knoppen erin staan, dan verspringt er niets */
@@ -1623,23 +1632,17 @@ html.poort body{padding-block:0}html.poort #poort{display:grid;min-height:calc(1
     <div class="hgrid">
     <div class="panel hero">
       <button type="button" class="hchar" id="hChar"></button>
-      <div class="hnum"><div class="code" id="codeBig">0</div><p>van 988 woorden geleerd</p></div>
+      <div class="actions" id="actions"></div>
+    </div>
+
+    <div class="hside"><div class="panel vg">
+      <div class="vgk"><p><strong id="codeBig">0</strong> van 988 woorden geleerd</p><span class="vgd"><strong id="sStreak">0</strong> <span id="sStreakL">dagen op rij</span></span></div>
       <div>
         <button type="button" class="wfield" id="wField"></button>
         <div class="wfl" id="wFl" aria-hidden="true"><span>HSK 1</span><span>HSK 2</span><span>HSK 3</span></div>
       </div>
-      <div class="legend"><span><i class="dot l"></i>aan het leren</span><span><i class="dot m"></i>goed onthouden</span></div>
-      <div class="actions" id="actions"></div>
-      <p class="small muted" id="actLine" style="margin:0"></p>
+      <div class="legend"><span><i class="dot l"></i><span><b id="sLeer">0</b> aan het leren</span></span><span><i class="dot m"></i><span><b id="sMastered">0</b> goed onthouden</span></span></div>
     </div>
-
-    <div class="hside"><div class="tiles">
-      <div class="stat"><strong id="sDue">0</strong><span>nu herhalen</span></div>
-      <div class="stat"><strong id="sMastered">0</strong><span>onthouden</span></div>
-      <div class="stat"><strong id="sStreak">0</strong><span id="sStreakL">dagen op rij</span></div>
-    </div>
-
-    <div class="nxt"><h2>Volgende woorden</h2><div class="preview" id="preview"></div></div>
 
     <div class="meer"><h2>Zelf kiezen</h2><nav class="nav" aria-label="Zelf kiezen wat je oefent">
       <button type="button" class="navrow" id="goThema"><span class="ni" aria-hidden="true">类</span><span><b>Thema's</b><small id="thSub"></small></span><span class="chev" aria-hidden="true">›</span></button>
@@ -1736,9 +1739,9 @@ html.poort body{padding-block:0}html.poort #poort{display:grid;min-height:calc(1
     <div class="tabs seg wseg" role="group" aria-label="Woorden"><button type="button" id="wLeer2" aria-pressed="false">Leren</button><button type="button" id="wLijst2" aria-pressed="true">Woordenlijst</button></div>
     <div class="searchbox"><input id="q" type="search" placeholder="Zoek op 水, shui of water" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Zoek in de woordenlijst"><button class="ghost" id="qClear" aria-label="Zoekopdracht wissen" hidden><svg class="ic solo" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
     <div class="tabs seg" id="tabs"><button id="tab1" aria-pressed="true">HSK 1</button><button id="tab2" aria-pressed="false">HSK 2</button><button id="tab5" aria-pressed="false">HSK 3</button><button id="tab4" aria-pressed="false">Thema's</button><button id="tab3" aria-pressed="false">Eigen</button></div>
-    <div class="tabs filt" id="filt" role="group" aria-label="Filter op status"><button data-f="" aria-pressed="true">Alle</button><button data-f="n" aria-pressed="false"><i style="--dc:transparent;--db:currentColor" aria-hidden="true"></i>Nieuw</button><button data-f="l" aria-pressed="false"><i style="--dc:var(--t2)" aria-hidden="true"></i>Aan het leren</button><button data-f="m" aria-pressed="false"><i style="--dc:var(--ok)" aria-hidden="true"></i>Onthouden</button><button data-f="h" aria-pressed="false">Lastig</button></div>
     <div class="row" id="cuBar" hidden><button type="button" class="primary" id="cwAdd"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg>Eigen woord toevoegen</button></div>
-    <div class="row sumrow"><div class="sumt"><p class="small muted" id="listSum"></p><button type="button" class="lnk" id="allKnown">Ken je ze allemaal al?</button></div><button type="button" class="tog go" id="learnSrc" hidden></button></div>
+    <div class="row sumrow"><select id="filtKies" aria-label="Welke woorden je ziet"><option value="">Alle</option><option value="n">Nieuw</option><option value="l">Aan het leren</option><option value="m">Onthouden</option><option value="h">Lastig</option></select><button type="button" class="tog go" id="learnSrc" hidden></button></div>
+    <div class="sumt"><p class="small muted" id="listSum"></p><button type="button" class="lnk" id="allKnown">Ken je ze allemaal al?</button></div>
     <p class="sr" id="allNote" aria-live="polite"></p>
     <div class="lhint" id="listHint"><p class="small muted">Tik op een woord voor uitleg. Ken je het al? Tik op het rondje.</p><button type="button" class="ghost" id="hintOff" aria-label="Uitleg verbergen">Begrepen</button></div>
     <div class="list" id="listBody"></div>
@@ -1748,7 +1751,7 @@ html.poort body{padding-block:0}html.poort #poort{display:grid;min-height:calc(1
 <section id="sounds" hidden>
   <div class="wrap">
     <div class="topbar"><button class="ghost" id="soundsBack" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5.5"/><path d="M11 6 5 12l6 6"/></svg>Terug</button><h2>Klanken</h2></div>
-    <div class="tabs seg" id="sTabs" role="group" aria-label="Onderdeel"><button type="button" id="sTab_ini" aria-pressed="true">Medeklinkers</button><button type="button" id="sTab_fin" aria-pressed="false">Klinkers</button><button type="button" id="sTab_ton" aria-pressed="false">Tonen</button><button type="button" id="sTab_tab" aria-pressed="false">Tabel</button><button type="button" id="sTab_quiz" aria-pressed="false">Oefenen</button></div>
+    <div class="tabs seg" id="sTabs" role="group" aria-label="Onderdeel"><button type="button" id="sTab_ini" aria-pressed="true">Medeklinkers</button><button type="button" id="sTab_fin" aria-pressed="false">Klinkers</button><button type="button" id="sTab_ton" aria-pressed="false">Tonen</button><button type="button" id="sTab_quiz" aria-pressed="false">Oefenen</button></div>
     <div id="sBody" class="sbody"></div>
     <div id="sDock" role="group" aria-label="Gekozen klank" hidden></div>
   </div>
@@ -1758,11 +1761,10 @@ html.poort body{padding-block:0}html.poort #poort{display:grid;min-height:calc(1
   <div class="wrap">
     <div class="topbar"><button class="ghost" id="writeBack" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5.5"/><path d="M11 6 5 12l6 6"/></svg>Terug</button><h2 id="wrTitle">Schrijven</h2><span class="small muted" id="wrPos"></span></div>
     <div id="wrList" class="sbody">
-      <p class="small muted">Je schrijft meteen zelf: eerst met hints, dan overtrekken, dan uit je hoofd.</p>
+      <p class="small muted" id="wrUit">Je schrijft meteen zelf: eerst met hints, dan overtrekken, dan uit je hoofd.</p>
       <div class="tabs seg" role="group" aria-label="Niveau"><button type="button" id="wrT1" aria-pressed="true">HSK 1</button><button type="button" id="wrT2" aria-pressed="false">HSK 2</button><button type="button" id="wrT3" aria-pressed="false">HSK 3</button></div>
       <button type="button" class="primary" id="wrGo"></button>
-      <p class="small muted" id="wrSum"></p>
-      <div class="legend"><span><i class="dot"></i>nog niet</span><span><i class="dot l"></i>geoefend</span><span><i class="dot m"></i>uit je hoofd geschreven</span></div>
+      <div class="legend" id="wrSum"></div>
       <div class="wrgrid" id="wrGrid"></div>
     </div>
     <div id="wrPrac" hidden>
@@ -1791,7 +1793,7 @@ html.poort body{padding-block:0}html.poort #poort{display:grid;min-height:calc(1
 </section>
 
 <div id="spk" role="dialog" aria-modal="true" aria-label="Hardop lezen" hidden><div class="spw">
-  <div class="spt"><button type="button" id="spX" aria-label="Stoppen"><svg class="ic solo" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="prog"><i id="spP"></i></div><span class="small muted" id="spN"></span><button type="button" class="tog" id="spPy" aria-pressed="false" aria-label="Pinyin" title="Pinyin">拼</button><button type="button" class="tog" id="spTr" aria-pressed="false" aria-label="Vertaling" title="Vertaling">NL</button></div>
+  <div class="spt"><button type="button" id="spX" aria-label="Stoppen"><svg class="ic solo" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="prog"><i id="spP"></i></div><span class="small muted" id="spN"></span><button type="button" class="tog" id="spPy" aria-pressed="false" aria-label="Pinyin" title="Pinyin">Pinyin</button><button type="button" class="tog" id="spTr" aria-pressed="false" aria-label="Vertaling" title="Vertaling">NL</button></div>
   <div class="spb" id="spB"></div>
   <p class="sps" id="spS" aria-live="polite"></p>
   <div class="spf" id="spF"><textarea id="spI" rows="1" lang="zh-CN" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Wat je zegt"></textarea><div id="spV" aria-hidden="true"></div><button type="button" id="spM" aria-pressed="false" aria-label="Microfoon" hidden style="--lv:0"><svg class="ic uq" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5" fill="currentColor"/></svg><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/></svg></button><input type="file" id="uF" hidden aria-hidden="true" tabindex="-1"></div>
@@ -1800,7 +1802,7 @@ html.poort body{padding-block:0}html.poort #poort{display:grid;min-height:calc(1
 
 <section id="talk" hidden>
   <div class="tkw">
-    <div class="tktop"><button type="button" class="tkround" id="talkBack" aria-label="Terug naar gesprekken"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5.5"/><path d="M11 6 5 12l6 6"/></svg></button><div class="tkt"><b id="tkNl"></b><small id="tkZh" lang="zh"></small></div><button type="button" class="tog" id="tkPy" aria-pressed="false" aria-label="Pinyin" title="Pinyin">拼</button><button type="button" class="tog" id="tkTr" aria-pressed="false" aria-label="Vertaling" title="Vertaling">NL</button></div>
+    <div class="tktop"><button type="button" class="tkround" id="talkBack" aria-label="Terug naar gesprekken"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5.5"/><path d="M11 6 5 12l6 6"/></svg></button><div class="tkt"><b id="tkNl"></b><small id="tkZh" lang="zh"></small></div><button type="button" class="tog" id="tkPy" aria-pressed="false" aria-label="Pinyin" title="Pinyin">Pinyin</button><button type="button" class="tog" id="tkTr" aria-pressed="false" aria-label="Vertaling" title="Vertaling">NL</button></div>
     <div class="tabs seg" id="tkTabs" role="group" aria-label="Stappen"><button type="button" id="tkM_l" aria-pressed="true"></button><button type="button" id="tkM_k" aria-pressed="false"></button><button type="button" id="tkM_z" aria-pressed="false"></button></div>
     <div class="chat nott nopy notone" id="chat"></div>
   </div>
@@ -1811,12 +1813,12 @@ html.poort body{padding-block:0}html.poort #poort{display:grid;min-height:calc(1
   <div class="wrap">
     <div class="topbar"><button class="ghost" id="readBack"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5.5"/><path d="M11 6 5 12l6 6"/></svg>Verhalen</button><button class="ghost" id="editStory" hidden aria-label="Verhaal bewerken" title="Verhaal bewerken"><svg class="ic solo" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 3.6a2.1 2.1 0 0 1 3 3L8.3 17.9l-4.1 1 1-4.1z"/><path d="M14.6 5.6l3 3"/></svg></button><span class="small muted" id="readMeta"></span><span class="fsz" role="group" aria-label="Tekstgrootte"><button type="button" id="fsDn" aria-label="Tekst kleiner">A</button><button type="button" id="fsUp" aria-label="Tekst groter">A</button></span></div>
     <div class="toolbar" role="toolbar" aria-label="Leesopties">
-      <button class="tog" id="tPy" aria-pressed="false" aria-label="Pinyin" title="Pinyin">拼<span class="lb"> Pinyin</span></button>
+      <button class="tog" id="tPy" aria-pressed="false" aria-label="Pinyin" title="Pinyin">Pinyin</button>
       <button class="tog" id="tTr" aria-pressed="false" aria-label="Vertaling" title="Vertaling">NL<span class="lb"> Vertaling</span></button>
       <button class="tog play" id="tPlay" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8A.8.8 0 0 0 8 5.2z" fill="currentColor" stroke="none"/></svg>Voorlezen</button>
       <button class="tog" id="tMic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/></svg>Zelf lezen</button>
     </div>
-    <div class="legend rdleg"><span><i style="width:18px;border-bottom:1.5px solid var(--seal)"></i>nieuw woord</span><span><i style="width:18px;border-bottom:1.5px dashed var(--t2)"></i>aan het leren</span></div>
+    <div class="legend rdleg" id="rdLeg"><span><i style="width:18px;border-bottom:1.5px solid var(--seal)"></i>nieuw woord</span><span><i style="width:18px;border-bottom:1.5px dashed var(--t2)"></i>aan het leren</span></div>
     <article class="story nott nopy notone" id="storyBox"></article>
     <div class="endbar"><button class="primary" id="doneRead" style="width:100%">读完了! Ik heb het gelezen</button><button type="button" id="learnStory" style="width:100%" hidden></button><button id="nextStory" style="width:100%">Volgende verhaal<svg class="ic solo" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13.5"/><path d="M13 6l6 6-6 6"/></svg></button></div>
     <p class="keys small muted"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h0M10 10h0M14 10h0M17.5 10h0M8 14.2h8"/></svg><b>P</b> pinyin · <b>V</b> vertaling · <b>Spatie</b> voorlezen · <b>Enter</b> gelezen · <b>→</b> volgend verhaal · <b>Esc</b> terug</p>
@@ -3746,24 +3748,21 @@ $('wField').onclick=()=>$('listBtn').click();
 function renderHome(){homeKey=homeNu();
   $('codeBig').textContent=knownCount();drawField();
   const due=dueIdx(),mast=Object.keys(S.c).filter(i=>S.c[i].b>=4&&+i<NT).length;
-  {const A=streak();$('sStreak').textContent=A.streak;$('sStreakL').textContent=A.streak===1?'dag op rij':'dagen op rij';$('actLine').textContent=A.today?`Vandaag ${A.today} ${A.today===1?'antwoord':'antwoorden'} gegeven.`:A.streak>1?'Oefen vandaag om je reeks vast te houden.':'';document.body.classList.toggle('fresh',!knownCount()&&!extras().length)}$('sMastered').textContent=mast;$('sDue').textContent=due.length;
+  {const A=streak();$('sStreak').textContent=A.streak;$('sStreakL').textContent=A.streak===1?'dag op rij':'dagen op rij';document.querySelector('.vgd').hidden=!A.streak;document.body.classList.toggle('fresh',!knownCount()&&!extras().length)}$('sMastered').textContent=mast;$('sLeer').textContent=knownCount()-mast;
   /* het eerstvolgende woord groot in het schrijfvak: wat er wacht, of anders wat je nu gaat leren */
   {const h=$('hChar'),ni=due.length?null:nextNew(1)[0],w=due.length?WD(due[0]):ni===undefined?null:W[ni];h.hidden=!w;if(w){h.innerHTML=bigHan(w,true)+(due.length?`<span class="hct"><b>${due.length} ${due.length===1?'woord wacht':'woorden wachten'}</b><small>Weet je dit nog?</small></span>`:`<span class="hct"><b class="hpy">${pyHTML(w.py)}</b><small>${w.nl}</small></span>`);h.setAttribute('aria-label',due.length?'Begin met herhalen':w.hz+': bekijk dit woord');h.onclick=due.length?startReview:()=>{speak(w.hz);openSheet(lookup(w.hz),h)}}}
   const A=$('actions');A.innerHTML='';
   const left=NT-knownCount();
   const learnBtn=document.createElement('button');
   learnBtn.id='learnBtn';learnBtn.textContent=left>0?`Leer ${Math.min(BATCH,left)} nieuwe woorden`:'Alle woorden geleerd';learnBtn.disabled=left===0;learnBtn.onclick=startLearn;
-  if(due.length){const rb=document.createElement('button');rb.className='primary';rb.id='reviewBtn';rb.textContent=due.length>BATCH?`Herhaal ${BATCH} van ${due.length} woorden`:`Herhaal ${due.length} ${due.length===1?'woord':'woorden'}`;rb.onclick=startReview;A.append(rb);
-    A.append(learnBtn);if(due.length>=15){const n=document.createElement('p');n.className='note';n.textContent='Herhaal eerst: oude woorden gaan vóór nieuwe.';A.append(n)}}
+  if(due.length){const rb=document.createElement('button');rb.className='primary';rb.id='reviewBtn';rb.textContent=due.length===1?'Herhaal dit woord':`Herhaal ${Math.min(BATCH,due.length)} woorden`;rb.onclick=startReview;A.append(rb);
+    A.append(learnBtn)}
   else{learnBtn.className='primary';A.append(learnBtn);const n=document.createElement('p');n.className='note';
     const next=Object.values(S.c).concat(extras().map(h=>S.x[h])).filter(c=>!c.k).map(c=>c.d).filter(d=>d>now()).sort((a,b)=>a-b)[0];
     n.textContent=!knownCount()&&!extras().length?'Je begint met de getallen en de basiswoorden.':(next?`Niets te herhalen. Volgende herhaling ${fmtWhen(next)}.`:'');A.append(n)}
   {const F=[...new Set(FOOD.map(w=>refOf(w.hz)))],k=F.filter(i=>cd(i)).length;$('thSub').textContent=k?`${k} van ${F.length} woorden geleerd`:'Eten, dieren, reizen en meer';
     const E=SRC.cu().list(),e=E.filter(i=>cd(i)).length;$('eiSub').textContent=E.length?`${e} van ${E.length} ${E.length===1?'woord':'woorden'} geleerd`:'Voeg woorden toe die jij nodig hebt';
     const h=hardIdx().length;$('haSub').textContent=h?`${h} ${h===1?'woord':'woorden'} om extra te oefenen`:'Woorden die je fout hebt, komen hier vanzelf';$('hardBtn').disabled=!h}
-  const pv=$('preview');pv.innerHTML='';
-  nextNew(BATCH).map(i=>W[i]).forEach(w=>{const s=document.createElement('button');s.type='button';s.lang='zh';s.innerHTML=`<span>${w.hz}</span>`;s.style.setProperty('--n',Math.max(1,[...w.hz].length*.82));s.setAttribute('aria-label',w.hz+': bekijk');s.dataset.pk=w.hz;s.onclick=()=>{speak(w.hz);openSheet(lookup(w.hz),s)};pv.append(s)});
-  if(!left)pv.innerHTML='<p class="small muted">HSK 1 tot en met 3 zijn doorlopen. Blijf herhalen tot alles groen is.</p>';
 }
 /* de app blijft vaak dagen openstaan: aantallen en reeks bijwerken zodra er woorden klaarstaan of de dag verandert */
 let homeKey='';const homeNu=()=>dayKey()+'|'+dueIdx().length;
@@ -4016,7 +4015,7 @@ const normQ=t=>t.normalize('NFKD').replace(/u\u0308|u:/gi,'v').replace(/[̀-ͯ]/
 const pyQ=(w,q)=>{const p=normQ(w.py);return q.includes('v')?p:p.replace(/v/g,'u')};
 function wordMatch(w,q){if(w.hz.includes(q))return true;const py=pyQ(w,q);if(py.includes(q)||q.replace(/[1-5]/g,'')&&py.replace(/[1-5]/g,'').includes(q.replace(/[1-5]/g,'')))return true;return normQ(w.nl).includes(q)}
 document.addEventListener('click',e=>{const t=e.target.closest('.thm [data-th]');if(!t)return;themeSel=t.dataset.th;try{localStorage.setItem(KEY+'-theme',themeSel)}catch(x){}renderList();const n=$('listBody').querySelector('.thm [aria-pressed="true"]');if(n)n.focus({preventScroll:true})});
-document.addEventListener('click',e=>{const b=e.target.closest('#filt [data-f]');if(!b)return;listF=b.dataset.f;renderList()});
+$('filtKies').onchange=e=>{listF=e.target.value;renderList()};
 /* 0 = precies dit woord, 1 = zelfde pinyin, 2 = woord uit de vertaling, 3 = begin van een woord, 4 = ergens in het woord */
 function rank(w,q,raw){if(w.hz===raw||w.hz===q)return 0;const a=w.nl.split(/[;,(]/).concat(w.nl.split(/[;,]/)).map(normQ),py=pyQ(w,q);if(a.includes(q))return 0;if(py===q||py.replace(/[1-5]/g,'')===q)return 1;const ws=w.nl.split(/[\s;,()\/]+/).map(normQ);return ws.includes(q)?2:ws.some(x=>x.startsWith(q))?3:4}
 function listOrder(q,raw){if(!q)return W.map((w,i)=>i).filter(i=>W[i].lvl===listLvl);return W.map((w,i)=>[wordMatch(w,q)?rank(w,q,raw):9,i]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[1])}
@@ -4034,7 +4033,7 @@ function renderList(){allPending=false;clearTimeout(window._ap);
   $('tabs').hidden=!!q;$('allKnown').hidden=!!q||listLvl>=4;
   $('tab1').setAttribute('aria-pressed',listLvl===1);$('tab2').setAttribute('aria-pressed',listLvl===2);$('tab5').setAttribute('aria-pressed',listLvl===3);$('tab3').setAttribute('aria-pressed',listLvl===5);$('tab4').setAttribute('aria-pressed',listLvl===4);const cust=listLvl===5&&!q;$('cuBar').hidden=!cust;
   $('listHint').hidden=!!q||listLvl===5||UIP.lh===0;const body=$('listBody');body.textContent='';let shown=0;const rij=[];
-  $('filt').hidden=!!q||listLvl>=4;[...$('filt').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===listF));
+  $('filtKies').hidden=!!q||listLvl>=4;$('filtKies').value=listF;
   listOrder(q,qraw).forEach(i=>{const w=W[i];if(!q&&listF&&(listF==='h'?!isHard(i):status(i)!==listF))return;shown++;rij.push(naar=>maak(i,w,naar));if(q)rij[rij.length-1].r=rank(w,q,qraw)});
   const maak=(i,w,naar)=>{const s=status(i),r=document.createElement('div');r.className='li';r.tabIndex=0;r.setAttribute('role','button');r.dataset.i=i;
     r.innerHTML=`<div class="h">${hzHTML(w)}</div><div class="d"><div>${pyHTML(w.py)}${q?` <span class="chip h${w.lvl}">HSK ${w.lvl}</span>`:''}</div><div>${w.nl}</div></div>`;
@@ -4053,7 +4052,8 @@ function listRefs(){return listLvl===4?SRC.th(themeSel).list():listLvl===5?SRC.c
 function sumAll(){$('allKnown').classList.remove('arm');const q=!!$('q').value.trim(),L=[...new Set(listRefs())],k=L.filter(i=>cd(i)).length,nw=L.length-k;
   document.querySelector('.sumrow').hidden=listLvl===5&&!q&&!L.length;
   if(!q)$('listSum').textContent=`${k} van ${L.length} ${L.length===1?'woord':'woorden'} geleerd`;
-  const ls=$('learnSrc');ls.hidden=q||!nw;ls.textContent=nw===1?'Leer 1 woord':`Leer ${Math.min(BATCH,nw)} woorden`;
+  document.querySelector('#list .sumt').hidden=!q&&!L.length;
+  const ls=$('learnSrc');ls.hidden=q||!nw;ls.textContent=nw===1?'Leer 1 woord':`Leer ${Math.min(BATCH,nw)} woorden`;document.querySelector('.sumrow').hidden=ls.hidden&&$('filtKies').hidden;
   if(listLvl<4){const allOn=L.every(i=>status(i)==='m');$('allKnown').textContent=allOn?'Alles uitzetten':'Ken je ze allemaal al?';$('allKnown').setAttribute('aria-pressed',allOn)}}
 $('learnSrc').onclick=()=>startLearn(null,listLvl===4?SRC.th(themeSel):listLvl===5?SRC.cu():SRC.lv(listLvl));
 function rowOpen(r,w){const go=()=>{speak(w.hz);openSheet(lookup(w.hz),r)},d=r.querySelector('.d');r.removeAttribute('role');r.removeAttribute('tabindex');d.tabIndex=0;d.setAttribute('role','button');r.onclick=go;r.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===d){e.preventDefault();go()}}}
@@ -5495,7 +5495,7 @@ const SND_NO=new Set(['chua','den','dia','kei','m','ng']);
 const sndLook=h=>{const L=lookup(h);return L&&(L.w||L)};
 const sndHas=k=>SYL.has(k)&&!SND_NO.has(k);
 function sndWordRow(w){return `<button type="button" class="sndw" data-say="${w.hz}"><span class="h">${hzHTML(w)}</span><span class="d">${pyHTML(w.py)}<small>${w.nl}</small></span>${ic('speaker')}</button>`}
-function renderSounds(){const b=$('sBody');sndSeq++;dockHide();$('sTabs').hidden=SND.tab==='quiz'&&!!SND.quiz;['ini','fin','tab','ton','quiz'].forEach(t=>$('sTab_'+t).setAttribute('aria-pressed',SND.tab===t));
+function renderSounds(){const b=$('sBody');sndSeq++;dockHide();$('sTabs').hidden=SND.tab==='quiz'&&!!SND.quiz;['ini','fin','ton','quiz'].forEach(t=>$('sTab_'+t).setAttribute('aria-pressed',SND.tab===t||t==='ini'&&SND.tab==='tab'));
   if(SND.tab==='ini')b.innerHTML=sndTiles(INI_GROUPS,'ini');
   else if(SND.tab==='fin')b.innerHTML=sndTiles(FIN_GROUPS,'fin')+sndSpelling();
   else if(SND.tab==='tab')b.innerHTML=sndTable();
@@ -5511,7 +5511,7 @@ function kKaart(k){const n=kAll(k).length,g=kGoed(k),b=kAll(k).some(v=>kP(k,v));
 function kVers(){document.querySelectorAll('#sBody [data-sk]').forEach(e=>{const k=e.dataset.sk,v=e.dataset.sv,o=e.querySelector('.kp');if(o)o.remove();e.insertAdjacentHTML('beforeend',kBar(k,v));e.setAttribute('aria-label',kAria(k,v))});document.querySelectorAll('#sBody [data-kk]').forEach(e=>{e.outerHTML=kKaart(e.dataset.kk)})}
 function sndTiles(groups,kind){let h=(UKAN?kKaart(kind):'')+`<p class="small muted ktip">${kind==='ini'?'Tik en luister. Je hoort bo, po, mo, enzovoort.':'Tik op een klank om hem te horen.'}</p><div class="kgs">`;
   groups.forEach(([n,a])=>{h+=`<div class="kg"><div class="sgh"><h3 class="eyebrow">${n}</h3><button type="button" class="ksp" data-sseq="${kind}" data-sl="${a.join(' ')}" aria-label="${n} achter elkaar afspelen" title="Speel de rij af">${ic('play','solo')}</button></div><div class="stiles">${a.map(v=>kTegel(kind,v)).join('')}</div></div>`});
-  return h+'</div>'}
+  return h+'</div><button type="button" class="navrow" id="naarTabel"><span class="ni" aria-hidden="true">ba</span><span><b>Alle lettergrepen</b><small>Zoek een klank op, van ba tot zuo</small></span><span class="chev" aria-hidden="true">›</span></button>'}
 function sndEx(list){return `<div class="sndl">${list.map(sndLook).filter(Boolean).map(sndWordRow).join('')}</div>`}
 function sndSpelling(){return `<div class="panel sndd"><h3 class="eyebrow">Zo schrijf je het</h3><ul class="snul"><li><b>Zonder medeklinker</b> begint i met y en u met w: i wordt yi, ia wordt ya, u wordt wu, uo wordt wo.</li><li><b>ü zonder medeklinker</b> schrijf je als yu: yue, yuan, yun.</li><li><b>Na j, q en x</b> vervallen de puntjes: ju, qu en xu klinken als jü, qü en xü. Na n en l blijven ze staan: nü en nu zijn verschillend.</li></ul></div>
   <div class="panel sndd"><h3 class="eyebrow">De r aan het eind: 儿</h3><p>儿 achter een woord is geen aparte lettergreep. Je krult je tong omhoog aan het eind van de klinker. Een n of i aan het eind valt dan bijna weg.</p>${sndEx(['一点儿','好玩儿','一会儿'])}</div>`}
@@ -5522,7 +5522,7 @@ function sndRow(v){const fs=ALLFIN;if(v==='los')return [...new Set(fs.map(f=>spe
   return [...new Set(fs.map(f=>v==='y'||v==='w'?spell('',f):spell(v,f)))].filter(k=>sndHas(k)&&(!(v==='y'||v==='w')||k[0]===v))}
 function sylChip(k){return `<button type="button" class="syl" data-syl="${k}">${k}</button>`}
 function sndTable(){const n=ROWS.reduce((a,v)=>a+sndRow(v).length,0);
-  return `<p class="small muted">Alle ${n} lettergrepen in de eerste toon. Kies een medeklinker, tik dan op een lettergreep.</p><div class="srow" role="group" aria-label="Medeklinker">${ROWS.map(v=>`<button type="button" data-srow="${v}" aria-pressed="${SND.row===v}">${v}</button>`).join('')}</div><div class="sgh"><h3 class="eyebrow">${SND.row==='los'?'Zonder medeklinker':'Met '+SND.row}</h3><button type="button" class="ksp" data-sseq="syl" data-sl="${sndRow(SND.row).join(' ')}" aria-label="Deze rij achter elkaar afspelen" title="Speel de rij af">${ic('play','solo')}</button></div><div class="syls">${sndRow(SND.row).map(sylChip).join('')}</div>`}
+  return `<h3 class="fsec">Alle lettergrepen</h3><p class="small muted">${n} lettergrepen, in de eerste toon. Kies een medeklinker, tik dan op een lettergreep.</p><div class="srow" role="group" aria-label="Medeklinker">${ROWS.map(v=>`<button type="button" data-srow="${v}" aria-pressed="${SND.row===v}">${v}</button>`).join('')}</div><div class="sgh"><h3 class="eyebrow">${SND.row==='los'?'Zonder medeklinker':'Met '+SND.row}</h3><button type="button" class="ksp" data-sseq="syl" data-sl="${sndRow(SND.row).join(' ')}" aria-label="Deze rij achter elkaar afspelen" title="Speel de rij af">${ic('play','solo')}</button></div><div class="syls">${sndRow(SND.row).map(sylChip).join('')}</div>`}
 /* tonen */
 const CONT={1:'M4 8H44',2:'M4 28 44 8',3:'M4 22 18 34 30 34 44 16',4:'M4 6 44 34',5:'M22 22h4'};
 function cont(t){return `<svg class="cont t${t}" viewBox="0 0 48 40" aria-hidden="true"><path class="g" d="M2 6h44M2 20h44M2 34h44"/><path d="${CONT[t]}"/></svg>`}
@@ -5579,11 +5579,12 @@ document.addEventListener('click',e=>{const t=e.target,q=x=>t.closest(x);let b;
   if(b=q('[data-syl]')){sndSeq++;speak('韵'+b.dataset.syl);sylTap(b.dataset.syl,b);return}
   if(b=q('[data-dw]')){sndSeq++;const w={hz:b.dataset.dw,py:b.dataset.dp};speak(w.hz);dock(`<span class="h">${hzHTML(w)}</span>`,`${pyHTML(w.py)}<br>${esc(b.dataset.dn)}`,w.hz,null,b)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-si]');if(!b)return;SND.sel={kind:b.dataset.si,v:b.dataset.sv};openSndSheet(b.dataset.si,b.dataset.sv)});
-['ini','fin','tab','ton','quiz'].forEach(t=>$('sTab_'+t).onclick=()=>{closeSheet(true);SND.tab=t;SND.sel=null;SND.quiz=null;renderSounds()});
+['ini','fin','ton','quiz'].forEach(t=>$('sTab_'+t).onclick=()=>{closeSheet(true);SND.tab=t;SND.sel=null;SND.quiz=null;renderSounds()});
 $('soundsBtn').onclick=()=>{show('sounds');renderSounds()};$('soundsBack').onclick=()=>{renderHome();show('home')};
 
 const QMODES=[['ton','Tonen','Hoor je toon 1, 2, 3 of 4?'],['par','Toonparen','Twee lettergrepen, welke melodie?'],['ini','Medeklinkers','b of p? j, q of x? zh of j?'],['fin','Klinkers','an of ang? in of ing? u of ü?'],['mix','Alles door elkaar','Een mix van de vier']];
 function renderQuizHome(){$('sBody').innerHTML=(UKAN?`<div class="kq"><h3>Spreken</h3><p class="small muted">Zeg de klanken na en hoor meteen of ze goed zijn.</p></div>${kLastRij()}${[['ini','b','Medeklinkers'],['fin','ang','Klinkers']].map(([k,t,n])=>`<button type="button" class="navrow qm" data-kr="${k}"><span class="ni" aria-hidden="true">${t}</span><span><b>${n} uitspreken</b><small>${kGoed(k)} van ${kAll(k).length} goed</small></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}`:'')+'<div class="kq"><h3>Luisteren</h3><p class="small muted">Je hoort een woord. Kies wat je hoort. Tien vragen per ronde.</p></div>'+QMODES.map(([k,n,d])=>`<button type="button" class="navrow qm" data-qm="${k}"><span class="ni" aria-hidden="true">${{ton:'声',par:'双',ini:'b',fin:'ang',mix:ic('shuffle','solo')}[k]}</span><span><b>${n}</b><small>${d}</small></span>${(S.snd||{})[k]!==undefined?`<span class="small muted">beste ${S.snd[k]}/10</span>`:'<span class="chev" aria-hidden="true">›</span>'}</button>`).join('')}
+document.addEventListener('click',e=>{if(!e.target.closest('#naarTabel'))return;closeSheet(true);SND.tab='tab';SND.sel=null;renderSounds();scrollTo(0,0)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-qm]');if(b)startQuiz(b.dataset.qm)});
 function pyMarked(sy){return sy.map(k=>mark(k.s,k.t)).join('')}
 function rebuild(sy,i,s,t){return sy.map((k,j)=>j===i?{s,t:t===undefined?k.t:t}:k)}
@@ -5752,7 +5753,7 @@ function openStory(k,keep){const y=window.scrollY;if(!keep)stopRead();
     st.lines.map((l,j)=>`<p class="sent" data-j="${j}">${tokHTML(l.tk)}<span class="nb sgrp"><button type="button" class="rgb pl" data-ps="${j}" title="Zin afspelen" aria-label="Zin afspelen">${ic('play','solo')}</button><button type="button" class="rgb nlb" data-nl="${j}" aria-pressed="false" title="Vertaling van deze zin" aria-label="Vertaling van deze zin">NL</button></span><span class="tr">${l.nl}</span></p>`).join('');
   $('storyBox').querySelector('.ttl .tr').style.display='block';
   {const n=srcNew(SRC.st(k)).length,b=$('learnStory');b.hidden=!n;b.textContent=n===1?'Leer 1 woord uit dit verhaal':`Leer ${Math.min(n,BATCH)} woorden uit dit verhaal`;b.onclick=()=>startLearn(null,SRC.st(k))}
-  $('nextStory').hidden=k>=STORIES.length-1;applyPref();clearTimeout(readMsgT);setReadBtn();if(keep)window.scrollTo(0,y);
+  $('rdLeg').hidden=readSet().size>0;$('nextStory').hidden=k>=STORIES.length-1;applyPref();clearTimeout(readMsgT);setReadBtn();if(keep)window.scrollTo(0,y);
 }
 $('storyBox').addEventListener('click',e=>{const n=e.target.closest('[data-nl]');if(n){const on=n.closest('.sent').classList.toggle('shtr');n.setAttribute('aria-pressed',on);return}const w=e.target.closest('.w');if(w)tapWord(w)});
 $('storyBox').addEventListener('keydown',e=>{const w=e.target.closest('.w');if(w&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tapWord(w)}});
@@ -5892,7 +5893,7 @@ function wrSet(){return WCH.filter(e=>e.lvl===WR.lvl)}
 function renderWrite(){WR.ret=null;
   ['1','2','3'].forEach(l=>{const b=$('wrT'+l);if(b)b.setAttribute('aria-pressed',String(WR.lvl===+l))});
   const set=wrSet(),done=set.filter(e=>{const s=wrStat(e.c);return s&&s.ok}).length;
-  $('wrSum').textContent=`HSK ${WR.lvl}: ${set.length} karakters, ${done} uit je hoofd geschreven.`;
+  const bezig=set.filter(e=>wrStat(e.c)).length-done;$('wrUit').hidden=!!(done||bezig);$('wrSum').innerHTML=`<span><i class="dot m"></i>${done} van ${set.length} uit je hoofd</span>`+(bezig?`<span><i class="dot l"></i>${bezig} geoefend</span>`:'');
   const g=$('wrGrid');g.innerHTML='';set.forEach(e=>{const b=document.createElement('button');b.type='button';const s=wrStat(e.c);b.className='wrc'+(s?(s.ok?' ok':' tr'):'');b.textContent=e.c;b.setAttribute('aria-label',e.c+(s?(s.ok?', gekend':', geoefend'):''));b.onclick=()=>wrOpen(WCH.indexOf(e));g.append(b)});
   const nx=set.find(e=>{const s=wrStat(e.c);return !(s&&s.ok)});$('wrGo').innerHTML=nx?`Oefen verder met<span class="wgk" lang="zh">${nx.c}</span>`:`Alle karakters van HSK ${WR.lvl} geoefend`;$('wrGo').disabled=!nx;$('wrGo').onclick=()=>nx&&wrOpen(WCH.indexOf(nx));
   $('wrList').hidden=false;$('wrPrac').hidden=true;$('writeBack').hidden=true;$('wrTitle').textContent='Schrijven';$('wrPos').textContent='';setHash('schrijven')}
