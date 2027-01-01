@@ -156,7 +156,7 @@ var FT = null;
 function eind() { if (FT) return FT; FT = {}; 'a o e i u ü ai ei ao ou an en ang eng ong er ia ie iao iu ian in iang ing iong ua uo uai ui uan un uang ue üe'.split(' ').forEach(function (f) { [1, 2, 3, 4, 5].forEach(function (t) { var k = TOK[teken(f, t)]; if (k !== undefined) FT[k] = [f, t]; }); }); return FT; }
 /* W = [{i, f, T:[goede tonen], opt}] */
 async function oordeel(enc, W, R) {
-  eind(); var nul = enc.nul === undefined ? 0.3 : enc.nul, y, plaats, kies = W.map(function (w) { var kan = function (t) { return TOK[teken(w.f, t)] !== undefined; }, T = w.T.filter(kan), zonder = !T.length; if (zonder) T = [1, 2, 3, 4, 5].filter(kan); return { i: TOK[w.i] === undefined ? '' : w.i, f: w.f, f2: w.f2, t: T[0], T: T, opt: w.opt, zt: zonder, uit: !T.length, vast: !T.length }; });
+  eind(); var nul = enc.nul === undefined ? 0.3 : enc.nul, y, plaats, kies = W.map(function (w) { var kan = function (t) { return TOK[teken(w.f, t)] !== undefined; }, T = w.T.filter(kan), zonder = !T.length; if (zonder) T = [1, 2, 3, 4, 5].filter(kan); return { i: TOK[w.i] === undefined ? '' : w.i, f: w.f, f2: w.f2, f3: w.f3, t: T[0], T: T, opt: w.opt, zt: zonder, uit: !T.length, vast: !T.length }; });
   var bouw = function () { y = []; plaats = []; kies.forEach(function (k) { if (k.uit) { plaats.push(null); return; } var p = {}; if (k.i) { p.i = y.length; y.push(TOK[k.i]); } p.f = y.length; y.push(TOK[teken(k.f, k.t)]); plaats.push(p); }); };
   bouw(); if (!y.length) return null; var b = lijn(enc, y), z, q;
   /* 儿 mag los klinken of wegvallen */
@@ -164,12 +164,12 @@ async function oordeel(enc, W, R) {
   /* waar meer tonen goed zijn: neem de best passende */
   for (z = 0; z < kies.length; z++) if (!kies[z].uit && kies[z].T.length > 1) { var k = kies[z], X, C = k.T.filter(function (t) { return TOK[teken(k.f, t)] !== undefined; }), X = varianten(enc, b, plaats[z].f, C.map(function (t) { return TOK[teken(k.f, t)]; })), m = 0; X.forEach(function (r, i) { if (r > X[m]) m = i; }); if (C[m] !== k.t) { k.t = C[m]; bouw(); b = lijn(enc, y); } if (R) await pauze(R); }
   /* twee uitspraken goed, zoals 谁 shéi en shuí: neem de best passende */
-  for (z = 0; z < kies.length; z++) if (kies[z].f2 && !kies[z].uit) { var kf = kies[z], a2 = TOK[teken(kf.f2, kf.t)]; W[z].fk = null; if (a2 === undefined) continue; var X2 = varianten(enc, b, plaats[z].f, [TOK[teken(kf.f, kf.t)], a2]); if (X2[1] > X2[0]) { kf.f1 = kf.f; kf.f = W[z].fk = kf.f2; bouw(); b = lijn(enc, y); } }
+  for (z = 0; z < kies.length; z++) if (kies[z].f2 && !kies[z].uit) { var kf = kies[z], AF = [kf.f, kf.f2].concat(kf.f3 || []).filter(function (f) { return TOK[teken(f, kf.t)] !== undefined; }); W[z].fk = null; if (AF.length < 2) continue; kf.alle = AF; var X2 = varianten(enc, b, plaats[z].f, AF.map(function (f) { return TOK[teken(f, kf.t)]; })), b2 = 0; X2.forEach(function (v, i) { if (v > X2[b2]) b2 = i; }); if (b2) { kf.f1 = kf.f; kf.f = W[z].fk = AF[b2]; bouw(); b = lijn(enc, y); } }
   var uit = [], X;
   for (z = 0; z < kies.length; z++) {
     if (R) await pauze(R); k = kies[z]; if (k.uit) { uit.push(null); continue; } var p = plaats[z], o = {}, zelf, Q, G, Gi, Xi;
     if (k.i) { zelf = TOK[k.i]; Q = beste(b, p.i, INI.map(function (i) { return TOK[i]; }).filter(function (x) { return x !== zelf; }), 6, zelf, HOU); G = [zelf].concat(Q); Gi = G; Xi = varianten(enc, b, p.i, G); o.i = deel(Xi, G.map(function (x) { return NAAM[x]; }), 1); }
-    zelf = TOK[teken(k.f, k.t)]; Q = Object.keys(FT).map(Number).filter(function (x) { return FT[x][1] === k.t && x !== zelf && !(k.f2 && (FT[x][0] === k.f2 || FT[x][0] === k.f1)); }); Q = beste(b, p.f, Q, 6, zelf, HOU); var TT = beste(b, p.f, [1, 2, 3, 4].filter(function (t) { return t !== k.t && TOK[teken(k.f, t)] !== undefined; }).map(function (t) { return TOK[teken(k.f, t)]; }), 4, zelf, HOU);
+    zelf = TOK[teken(k.f, k.t)]; Q = Object.keys(FT).map(Number).filter(function (x) { return FT[x][1] === k.t && x !== zelf && !(k.f2 && (k.alle || []).indexOf(FT[x][0]) >= 0); }); Q = beste(b, p.f, Q, 6, zelf, HOU); var TT = beste(b, p.f, [1, 2, 3, 4].filter(function (t) { return t !== k.t && TOK[teken(k.f, t)] !== undefined; }).map(function (t) { return TOK[teken(k.f, t)]; }), 4, zelf, HOU);
     G = [zelf].concat(Q, TT); X = varianten(enc, b, p.f, G); o.f = deel([X[0]].concat(X.slice(1, 1 + Q.length)), [k.f].concat(Q.map(function (x) { return FT[x][0]; })), 1);
     var TL = [k.t].concat(TT.map(function (x) { return FT[x][1]; })), TR = [X[0]].concat(X.slice(1 + Q.length)); o.t = deel(TR, TL, 0); o.t.p = TL.reduce(function (s, t, i) { return s + (k.T.indexOf(t) >= 0 ? o.t.d[i] : 0); }, 0);
     /* klinkt de eindklank anders, weeg de beginklank dan ook met die gehoorde eindklank (en andersom): zo krijgt niet de verkeerde klank de schuld */
@@ -265,9 +265,11 @@ function lvEnc(L, A) {
   var a = Math.max(0, Math.round((A.a - 4800) / 640)), b = Math.min(K.T, Math.ceil((A.z + 8000) / 640)); return { E: K.E.slice(a * D, b * D), T: b - a, nul: (A.a - a * 640) / 16000, bij: K.o };
 }
 /* gehoorde lettergrepen naast de zin leggen: waar ben je, en hoe ging het tot nu toe */
+/* zo schrijft het model de lichte woordjes (了 的 候); zie UDOFH in de app */
+var DOF = ['e', 'ei', 'ai', 'en', 'er', 'ui', 'iao', 'ao', 'ou', 'uo', 'ie', 'iang'];
 function volg(L) {
   var H = [], i = '', W = L.W, n = W.length, m, a, b; L.o.forEach(function (q) { var f = FT[q[0]]; if (f) { H.push([i, f[0], f[1], q[1]]); i = ''; } else i = NAAM[q[0]]; }); m = H.length;
-  var kl = function (w, h) { var ii = w.i === h[0], ff = w.f === h[1] || w.f2 === h[1]; if (ii && ff) return w.T.indexOf(h[2]) >= 0 || h[2] === 5 ? 3 : 2; if (ff || ii) return 1; return 0; }, PT = [-0.7, 0.5, 1.6, 2], S = [], best = [0, 0, 0];
+  var kl = function (w, h) { var ii = w.i === h[0], ff = w.f === h[1] || w.f2 === h[1] || w.f3 && DOF.indexOf(h[1]) >= 0; if (ii && ff) return w.T.indexOf(h[2]) >= 0 || h[2] === 5 ? 3 : 2; if (ff || ii) return 1; return 0; }, PT = [-0.7, 0.5, 1.6, 2], S = [], best = [0, 0, 0];
   for (a = 0; a <= n; a++) { S.push([]); for (b = 0; b <= m; b++) S[a].push(a === 0 ? [0, 0] : b === 0 ? [L.deel ? 0 : S[a - 1][0][0] - (W[a - 1].opt ? 0 : 0.5), 1] : null); }
   for (a = 1; a <= n; a++) for (b = 1; b <= m; b++) { var q = kl(W[a - 1], H[b - 1]), d = S[a - 1][b - 1][0] + PT[q], u = S[a - 1][b][0] - (W[a - 1].opt ? 0 : 0.5), v = S[a][b - 1][0] - 0.3, z = d >= u && d >= v ? [d, 4 + q] : u >= v ? [u, 1] : [v, 2]; S[a][b] = z; if (z[0] >= best[0] && z[1] >= 4) best = [z[0], a, b]; }
   var M = W.map(function () { return 0; }), reach = best[1], tl = best[2] ? H[best[2] - 1][3] : 0; a = best[1]; b = best[2]; while (a > 0 && b > 0) { z = S[a][b]; if (z[1] >= 4) { M[a - 1] = z[1] - 4; a--; b--; } else if (z[1] === 1) a--; else b--; }
@@ -362,7 +364,8 @@ async function nogeens(x, W, o, ru, ms, R) {
     var S = new Stem(); S.neem(x); var k = S.kijk(12), y = k ? x.slice(Math.max(0, k.C[0] * 160 - 3200), Math.min(x.length, k.C[1] * 160 + 3200)) : x; if (y.length > 64000) return; var z = new Float32Array(2 * y.length + 1600); z.set(y); z.set(y, y.length + 1600); var d = await oordeel(await encodeer(z, R), W.concat(W), R); if (!d) return;
     /* het gemiddelde van de twee helften */var A = d.L.slice(0, n), B = d.L.slice(n); neem(A.map(function (a, k) { var b = B[k]; if (!a || !b) return a || b; ['i', 'f', 't'].forEach(function (c) { if (a[c] && b[c]) { var g = (a[c].p + b[c].p) / 2; a[c] = b[c].p > a[c].p ? b[c] : a[c]; a[c].p = g; } }); ['ri', 'rf', 'qi', 'qf'].forEach(function (c) { a[c] = (a[c] + b[c]) / 2; }); return a; })); return;
   }
-  if (ru === null || ru >= 14 || ms > 1000) return; X.push(sneller(x, 1.07)); if (ru < 10 && ms < 600) { var s = new Float32Array(x.length + 2560); s.set(x, 2560); X.push(s); }
+  /* het model hakt het geluid in stukjes van 0,3 s; valt een klank ongelukkig op zo'n grens, dan hoort het hem slecht. Nog eens, maar dan verschoven */
+  var s = new Float32Array(x.length + 2560); s.set(x, 2560); if (ms > 1000) return; if (ru === null || ru >= 14) { /* alleen als er iets is dat anders fout gerekend zou worden */ if (o.L.every(function (q, k) { return !q || q.f.p >= 0.7 && (q.rf >= 0.25 || W[k].f3 && q.ri >= 0.25) && (!q.i || q.i.p >= 0.7 && q.ri >= 0.25) && (!q.t || q.t.p >= 0.5); })) return; X.push(s); } else { X.push(sneller(x, 1.07)); if (ru < 10 && ms < 600) X.push(s); }
   for (var i = 0; i < X.length; i++) { var q = await oordeel(await encodeer(X[i], R), W, R); if (q) neem(q.L); }
 }
 /* het hele oordeel over één opname. enc = al uitgerekend tijdens het praten (of niets) */
