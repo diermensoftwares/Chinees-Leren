@@ -219,7 +219,7 @@ var MC = new MessageChannel(), waiting = null;
 MC.port1.onmessage = function () { var w = waiting; waiting = null; if (w) w(); };
 function breathe() { return new Promise(function (r) { waiting = r; MC.port2.postMessage(0); }); }
 /* hoe sterk de toonvorm telt bij de neutrale toon en bij een derde toon aan het eind, en hoe zacht de neutrale toon is */
-var NEUT = 0.75, DRIE = 0.85, LICHT = 0.72, STEMV = '52', queue = Promise.resolve();
+var NEUT = 0.75, DRIE = 0.85, LICHT = 0.72, STEMV = '55', queue = Promise.resolve();
 var SJ = null, PIX = {}, NST = 3;
 var KFIN = 'a o e er ai ei ao ou an en ang eng ong i ii iii ia ie iao iu ian in iang ing iong u ua uo uai ui uan un uang v ve'.split(' '), KINI = 'b p m f d t n l g k h j q x zh ch sh r z c s y w'.split(' ');
 
@@ -317,6 +317,27 @@ function dubbel(a) { var o = nieuw(a.length * 2); new Float64Array(G.buffer, o, 
 function toonlijn(lf, n) { var L = lf.length, m = Math.ceil(n / HOP) + 1, E = [], R = []; for (var i = 0; i < m; i++) { var a = lf[Math.min(L - 1, i)], b = lf[Math.min(L - 1, i + 1)]; E.push(110 * Math.exp(a)); R.push(Math.exp((b - a) / HOP)); } var u = { f: nieuw(n), p: nieuw(n) }; K.toon(dubbel(E), dubbel(R), n, u.f, u.p); return u; }
 function laag(x, n, f) { var w = 2 * Math.PI * f / SR, c = Math.cos(w), a = Math.sin(w) / Math.SQRT2, d = 1 + a, b0 = (1 - c) / 2 / d, y = nieuw(n); K.laagf(x, n, dubbel([b0, 2 * b0, -2 * c / d, (1 - a) / d]), y); return y; }
 /* x maal 10^(g/20), g per beeldje */
+/* de opnames waarvan de stem heeft geleerd, missen de hoogste tonen: daardoor klinkt hij dof, als door een telefoon.
+   Voorspel ze uit de rest van het klankbeeld, zoals ze in heldere opnames samenhangen, en vul alleen aan wat ontbreekt */
+var HNET = null;
+function helder(M, L, H, zd, kr) {
+  var K = H.K, n = K >> 2, B = n + 1, U = 100 - K, h = H.c.length, R = ruis(L * U, zd, 1), X = new Float32Array(L * B), ma = new Float32Array(L), y = new Float32Array(h), i, j, k, g;
+  if (!HNET) { var los = function (t, s) { return Float32Array.from(atob(t), function (c) { return (c.charCodeAt(0) << 24 >> 24) * s; }); }; HNET = [los(H.a, H.as), los(H.b, H.bs)]; }
+  for (i = 0; i < L; i++) {
+    var m = 0; for (j = 0; j < n; j++) m += X[i * B + j] = (M[(j * 4) * L + i] + M[(j * 4 + 1) * L + i] + M[(j * 4 + 2) * L + i] + M[(j * 4 + 3) * L + i]) / 4;
+    ma[i] = m /= n; for (j = 0; j < n; j++) X[i * B + j] -= m; X[i * B + n] = Math.min(4, Math.max(-4, m + 5)) * 0.3;
+  }
+  for (i = 0; i < L; i++) {
+    var aan = Math.min(1, Math.max(0, (ma[i] + 9.5) / 1.5)) * kr; if (!aan) continue;
+    /* een sis is van zichzelf al hoog: daar maar half */
+    var hi = 0, lo = 0; for (k = 60; k < 76; k++) hi += M[k * L + i] / 16; for (k = 6; k < 30; k++) lo += M[k * L + i] / 24; if (hi > lo) aan *= Math.max(0.5, 1 - (hi - lo) / 2);
+    for (k = 0; k < h; k++) { var v = H.c[k], w = k * 5 * B; for (g = 0; g < 5; g++) { var o = Math.min(L - 1, Math.max(0, i + g - 2)) * B; for (j = 0; j < B; j++) v += HNET[0][w++] * X[o + j]; } y[k] = v * 0.5 * (1 + Math.tanh(0.7978846 * (v + 0.044715 * v * v * v))); }
+    var e0 = 0, e1 = 0; for (k = 30; k < 100; k++) e0 += Math.exp(2 * M[k * L + i]);
+    for (k = 0; k < U; k++) { var q = H.d[k] + ma[i] + H.o + 0.2 * H.r[k] * R[i * U + k]; for (j = 0; j < h; j++) q += HNET[1][k * h + j] * y[j]; q -= M[(K + k) * L + i]; if (q > 0) M[(K + k) * L + i] += q * aan * Math.min(1, (k + 1) / 4); }
+    /* even sterk als eerst: anders wordt de s, sh en x te scherp */
+    for (k = 30; k < 100; k++) e1 += Math.exp(2 * M[k * L + i]); e1 = Math.log(e0 / e1) / 2; for (k = 30; k < 100; k++) M[k * L + i] += e1;
+  }
+}
 function sterkte(x, g) { KLP = KL0; var L = g.length, m = Math.ceil(x.length / HOP) + 1, E = [], R = []; for (var i = 0; i < m; i++) { var a = g[Math.min(L - 1, i)], b = g[Math.min(L - 1, i + 1)]; E.push(Math.pow(10, a / 20)); R.push(Math.pow(10, (b - a) / 20 / HOP)); } var o = erin(x); K.maatdb(o, x.length, dubbel(E), dubbel(R)); return eruit(o, x.length); }
 var GLF = 1500;
 function glans(x, lf, vv, a) {
@@ -463,6 +484,7 @@ async function stemZeg(id, q, speed, o) {
   if (o.scz) for (var sx = 1; sx < n; sx++) { var sm = SJ.ph[p[sx][0]], sq = /^I(z|c|s|j|q|x)$/.test(sm) ? 1 : /^I(zh|ch|sh|r)$/.test(sm) ? -1 : 0; if (sq) for (var sf = b[sx]; sf < b[sx + 1]; sf++) for (k = 0; k < 100; k++) M[k * L + sf] += o.scz * sq * lin(k, [55, 72, 92], [-0.6, 0, 0.8]); }
   if (o.il) for (var lx1 = 1; lx1 < n; lx1++) if (SJ.ph[p[lx1][0]] === 'Il') for (var lf1 = b[lx1], lg = o.iu || 0; lf1 < b[lx1 + 1] + lg; lf1++) { var lw = Math.min(1, (b[lx1 + 1] + lg - lf1) / ((lg || 0) + 2)); for (k = 0; k < 100; k++) M[k * L + lf1] += lw * (lin(k, [26, 33, 45, 50], [0, -1, -1, 0]) * o.il + lin(k, [47, 53, 68, 80], [0, 1, 1, 0]) * o.il); }
   if (SJ.scherp && !o.ns) scherp(M, L, p, d, b, SJ.scherp);
+  if (SJ.hoog && o.hg !== 0) helder(M, L, SJ.hoog, D, o.hg === undefined ? 1 : o.hg);
   var uit = await stemgeluid(M, L, id); if (!uit) return null; await breathe(); if (id <= CANCEL) return null; /* zinnen: zachte behandeling, anders vervagen medeklinkers. Losse klanken en woorden: trillen helemaal weg */
   uit = o.kaal ? sterk(glans(uit, lf, vv, SJ.glans), p, b) : SJ.vast && S.length < 5 ? sterk(vast(uit, lf, vv), p, b) : SJ.glans ? glans(uit, lf, vv, SJ.glans) : uit;
   /* alleen toon 1: die is zo vlak dat hij zonder extra beweging en adem als een robot klinkt */
