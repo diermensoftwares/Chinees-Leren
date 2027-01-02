@@ -219,7 +219,7 @@ var MC = new MessageChannel(), waiting = null;
 MC.port1.onmessage = function () { var w = waiting; waiting = null; if (w) w(); };
 function breathe() { return new Promise(function (r) { waiting = r; MC.port2.postMessage(0); }); }
 /* hoe sterk de toonvorm telt bij de neutrale toon en bij een derde toon aan het eind, en hoe zacht de neutrale toon is */
-var NEUT = 0.75, DRIE = 0.85, LICHT = 0.72, STEMV = '61', queue = Promise.resolve();
+var NEUT = 0.75, DRIE = 0.85, LICHT = 0.72, STEMV = '64', queue = Promise.resolve();
 var SJ = null, PIX = {}, NST = 3;
 var KFIN = 'a o e er ai ei ao ou an en ang eng ong i ii iii ia ie iao iu ian in iang ing iong u ua uo uai ui uan un uang v ve'.split(' '), KINI = 'b p m f d t n l g k h j q x zh ch sh r z c s y w'.split(' ');
 
@@ -319,7 +319,20 @@ function laag(x, n, f) { var w = 2 * Math.PI * f / SR, c = Math.cos(w), a = Math
 /* x maal 10^(g/20), g per beeldje */
 /* de opnames waarvan de stem heeft geleerd, missen de hoogste tonen: daardoor klinkt hij dof, als door een telefoon.
    Voorspel ze uit de rest van het klankbeeld, zoals ze in heldere opnames samenhangen, en vul alleen aan wat ontbreekt */
-var HNET = null, HO = null;
+var HNET = null, HO = null, HD = 6;
+/* de opnames waarvan de stem heeft geleerd, zijn in een kamer gemaakt: er zit galm en wat ruis in, en de stem heeft dat meegeleerd.
+   De galm van nu is een zwakke echo van wat net daarvoor klonk. Schat hem per toonhoogte en haal hem eraf. In een pauze is het echt stil */
+function droog(M, L, p, b, o) {
+  var k, t, i, j, U = new Float32Array(L), max = Math.exp(-2 * o.max);
+  /* zachte medeklinkers (h, l, n …) lijken op galm: daar voorzichtig */
+  var Z = new Float32Array(L).fill(1); p.forEach(function (q, z) { if (/^I[mnlrhfwy]$/.test(SJ.ph[q[0]])) for (t = b[z]; t < b[z + 1] + 2 && t < L; t++) Z[t] = 0.35; else if (q[0] >= PIX.Ib && q[0] < PIX.Fa) for (t = Math.max(b[z], b[z + 1] - 3); t < b[z + 1] + 2 && t < L; t++) Z[t] = 0.6; });
+  for (k = 0; k < 100; k++) {
+    var P = new Float64Array(L), R = 0; for (t = 0; t < L; t++) P[t] = Math.exp(2 * M[k * L + t]);
+    for (t = 0; t < L; t++) { if (t >= o.T) R = o.r * R + (1 - o.r) * P[t - o.T]; var g = 1 - o.c * Z[t] * R / P[t]; if (g < 1) M[k * L + t] += 0.5 * Math.log(g > max ? g : max) * (Z[t] < 1 ? 0.5 + Z[t] / 2 : 1); }
+  }
+  p.forEach(function (q, z) { if (q[1] || q[0] >= PIX.Ib) return; var a = b[z] + (z ? 5 : 0), e = b[z + 1] - (z < p.length - 1 ? 2 : 0); for (t = a; t < e; t++) U[t] = o.stil * Math.min(1, z ? (t - a + 1) / 8 : 1, z < p.length - 1 ? (e - t) / 3 : 1); });
+  for (t = 0; t < L; t++) if (U[t]) for (k = 0; k < 100; k++) M[k * L + t] -= U[t];
+}
 function helder(M, L, H, zd, kr) {
   var K = H.K, n = K >> 2, B = n + 1, U = 100 - K, h = H.c.length, R = ruis(L * U, zd, 1), X = new Float32Array(L * B), ma = new Float32Array(L), y = new Float32Array(h), i, j, k, g;
   if (!HNET) { var los = function (t, s) { return Float32Array.from(atob(t), function (c) { return (c.charCodeAt(0) << 24 >> 24) * s; }); }; HNET = [los(H.a, H.as), los(H.b, H.bs)]; }
@@ -328,7 +341,7 @@ function helder(M, L, H, zd, kr) {
     ma[i] = m /= n; for (j = 0; j < n; j++) X[i * B + j] -= m; X[i * B + n] = Math.min(4, Math.max(-4, m + 5)) * 0.3;
   }
   for (i = 0; i < L; i++) {
-    var aan = Math.min(1, Math.max(0, (ma[i] + 9.5) / 1.5)) * kr; if (!aan) continue;
+    var aan = Math.min(1, Math.max(0, (ma[i] + HD) / 1.5)) * kr; /* niet in (bijna) stille stukjes: daar hoor je het als ruis */ if (!aan) continue;
     /* een sis is van zichzelf al hoog: daar maar half */
     var hi = 0, lo = 0; for (k = 60; k < 76; k++) hi += M[k * L + i] / 16; for (k = 6; k < 30; k++) lo += M[k * L + i] / 24; if (hi > lo) aan *= Math.max(0.5, 1 - (hi - lo) / 2);
     for (k = 0; k < h; k++) { var v = H.c[k], w = k * 5 * B; for (g = 0; g < 5; g++) { var o = Math.min(L - 1, Math.max(0, i + g - 2)) * B; for (j = 0; j < B; j++) v += HNET[0][w++] * X[o + j]; } y[k] = v * 0.5 * (1 + Math.tanh(0.7978846 * (v + 0.044715 * v * v * v))); }
@@ -544,6 +557,7 @@ async function stemZeg(id, q, speed, o) {
   /* z, c, s en ts: meer hoge ruis dan zh, ch, sh; andersom bij zh, ch, sh */
   if (o.scz) for (var sx = 1; sx < n; sx++) { var sm = SJ.ph[p[sx][0]], sq = /^I(z|c|s|j|q|x)$/.test(sm) ? 1 : /^I(zh|ch|sh|r)$/.test(sm) ? -1 : 0; if (sq) for (var sf = b[sx]; sf < b[sx + 1]; sf++) for (k = 0; k < 100; k++) M[k * L + sf] += o.scz * sq * lin(k, [55, 72, 92], [-0.6, 0, 0.8]); }
   if (o.il) for (var lx1 = 1; lx1 < n; lx1++) if (SJ.ph[p[lx1][0]] === 'Il') for (var lf1 = b[lx1], lg = o.iu || 0; lf1 < b[lx1 + 1] + lg; lf1++) { var lw = Math.min(1, (b[lx1 + 1] + lg - lf1) / ((lg || 0) + 2)); for (k = 0; k < 100; k++) M[k * L + lf1] += lw * (lin(k, [26, 33, 45, 50], [0, -1, -1, 0]) * o.il + lin(k, [47, 53, 68, 80], [0, 1, 1, 0]) * o.il); }
+  var DG = o.droog === undefined ? SJ.droog : o.droog; if (DG) droog(M, L, p, b, DG);
   if (SJ.scherp && !o.ns) scherp(M, L, p, d, b, SJ.scherp);
   /* klinkers wat helderder: de tonen waar je de klank aan herkent iets sterker */
   HO = o.ho === undefined ? null : o.ho; var PR = o.pr === undefined ? SJ.pr || 0 : o.pr; if (PR) for (i = 0; i < L; i++) { var pa = 0; for (k = -2; k <= 2; k++) pa += vv[Math.min(L - 1, Math.max(0, i + k))] / 5; if (pa) for (k = 34; k < 100; k++) M[k * L + i] += PR * pa * Math.min(1, (k - 33) / 16); }
