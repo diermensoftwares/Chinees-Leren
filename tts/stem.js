@@ -219,7 +219,7 @@ var MC = new MessageChannel(), waiting = null;
 MC.port1.onmessage = function () { var w = waiting; waiting = null; if (w) w(); };
 function breathe() { return new Promise(function (r) { waiting = r; MC.port2.postMessage(0); }); }
 /* hoe sterk de toonvorm telt bij de neutrale toon en bij een derde toon aan het eind, en hoe zacht de neutrale toon is */
-var NEUT = 0.75, DRIE = 0.85, LICHT = 0.72, STEMV = '69', queue = Promise.resolve();
+var NEUT = 0.75, DRIE = 0.85, LICHT = 0.72, STEMV = '71', queue = Promise.resolve();
 var SJ = null, PIX = {}, NST = 3;
 var KFIN = 'a o e er ai ei ao ou an en ang eng ong i ii iii ia ie iao iu ian in iang ing iong u ua uo uai ui uan un uang v ve'.split(' '), KINI = 'b p m f d t n l g k h j q x zh ch sh r z c s y w'.split(' ');
 
@@ -327,9 +327,11 @@ function droog(M, L, p, b, o) {
   /* zachte medeklinkers (h, l, n …) lijken op galm: daar voorzichtig */
   var Z = new Float32Array(L).fill(1); p.forEach(function (q, z) { if (/^I[mnlrhfwy]$/.test(SJ.ph[q[0]])) for (t = b[z]; t < b[z + 1] + 2 && t < L; t++) Z[t] = 0.35; else if (q[0] >= PIX.Ib && q[0] < PIX.Fa) for (t = Math.max(b[z], b[z + 1] - 3); t < b[z + 1] + 2 && t < L; t++) Z[t] = 0.6; });
   var GL = new Float32Array(L * 2), KS = [], sg = o.sg || 0.01, GH = Math.ceil(2.5 * sg), GW = []; for (i = 0; i <= GH; i++) GW.push(Math.exp(-i * i / 2 / sg / sg)); p.forEach(function (q, z) { if (q[0] >= PIX.Fa) KS.push([b[z], Math.min(L, b[z + 1])]); });
+  /* tussen de klinkers en aan het begin van een klinker mag het steviger: daar zit de galm van de vorige klank. Verderop in de klinker niet, anders lijkt hai op han */
+  var CC = new Float32Array(L).fill(o.cc || o.c); KS.forEach(function (v) { for (t = v[0]; t < v[1]; t++) { var fr = Math.min(1, Math.max(0, (t - v[0] - 7) / 9)); CC[t] = (o.cb || o.c) * (1 - fr) + o.c * fr; } });
   for (k = 0; k < 100; k++) {
     var P = new Float64Array(L), R = 0; for (t = 0; t < L; t++) P[t] = Math.exp(2 * M[k * L + t]);
-    for (t = 0; t < L; t++) { if (t >= o.T) R = o.r * R + (1 - o.r) * P[t - o.T]; var g = 1 - o.c * Z[t] * R / P[t]; GL[t] = g < 1 ? 0.5 * Math.log(g > max ? g : max) * (Z[t] < 1 ? 0.5 + Z[t] / 2 : 1) : 0; }
+    for (t = 0; t < L; t++) { if (t >= o.T) R = o.r * R + (1 - o.r) * P[t - o.T]; var g = 1 - CC[t] * Z[t] * R / P[t]; GL[t] = g < 1 ? 0.5 * Math.log(g > max ? g : max) * (Z[t] < 1 ? 0.5 + Z[t] / 2 : 1) : 0; }
     /* binnen een klinker rustig reageren: anders wordt elk schommelingetje een rilling */
     KS.forEach(function (v) { for (t = v[0]; t < v[1]; t++) { var u = 0, z = 0; for (i = Math.max(v[0], t - GH); i <= Math.min(v[1] - 1, t + GH); i++) { var w = GW[i < t ? t - i : i - t]; u += w; z += w * GL[i]; } M[k * L + t] += z / u; GL[t + L] = 1; } });
     for (t = 0; t < L; t++) if (GL[t + L]) GL[t + L] = 0; else M[k * L + t] += GL[t];
@@ -577,6 +579,8 @@ async function stemZeg(id, q, speed, o) {
   /* klinkers wat helderder: de tonen waar je de klank aan herkent iets sterker */
   HN = o.hn === undefined ? 0.2 : o.hn; HO = o.ho === undefined ? null : o.ho; var PR = o.pr === undefined ? SJ.pr || 0 : o.pr; if (PR) for (i = 0; i < L; i++) { var pa = 0; for (k = -2; k <= 2; k++) pa += vv[Math.min(L - 1, Math.max(0, i + k))] / 5; if (pa) for (k = 34; k < 100; k++) M[k * L + i] += PR * pa * Math.min(1, (k - 33) / 16); }
   if (SJ.hoog && o.hg !== 0) helder(M, L, SJ.hoog, D, o.hg === undefined ? 1 : o.hg);
+  /* de kamer van de opnames kleurt de stem: vaste pieken en dalen, alsof je in een doos praat. Trek ze recht */
+  var EQ = o.eq === undefined ? SJ.eq : o.eq; if (EQ) for (k = 0; k < 100; k++) if (EQ[k]) for (i = 0; i < L; i++) M[k * L + i] += EQ[k];
   var uit = await stemgeluid(M, L, id); if (!uit) return null; await breathe(); if (id <= CANCEL) return null; /* zinnen: zachte behandeling, anders vervagen medeklinkers. Losse klanken en woorden: trillen helemaal weg */
   if (SJ.recht && o.recht !== 0) uit = recht(uit, lf, vv, o.recht || SJ.recht); if (o.rs) { RS = o.rs; RK = o.rk; }
   /* het beven van de boventonen eruit, maar alleen waar de klinker aangehouden wordt: het begin bepaalt welke medeklinker je hoort en blijft zoals het is */
