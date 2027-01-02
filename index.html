@@ -1548,6 +1548,9 @@ body.fresh .vg{display:none}
 @media (max-width:359px){.tktop #tkPy,.spt #spPy,#read .toolbar #tPy{padding-inline:7px;font-size:.8rem}.vg{padding:15px}.vgk{font-size:.88rem}}
 #filtKies{font-size:1rem}
 .een{display:inline-block;font-style:normal;transform:translateY(.078em)}
+/* Safari liet soms een hapje weg uit een knop die verschijnt terwijl het aangetikte antwoord nog terugveert: niet meer veren na het antwoord, en de knop een eigen laag */
+.opts button:disabled,.tko button:disabled{transition:none;transform:none}
+#qNext,#goBtn,#wrDoor,#wrToMem{will-change:transform}
 
 #poort{display:none}
 /* startscherm: pas tonen als de aantallen en knoppen erin staan, dan verspringt er niets */
