@@ -219,7 +219,7 @@ var MC = new MessageChannel(), waiting = null;
 MC.port1.onmessage = function () { var w = waiting; waiting = null; if (w) w(); };
 function breathe() { return new Promise(function (r) { waiting = r; MC.port2.postMessage(0); }); }
 /* hoe sterk de toonvorm telt bij de neutrale toon en bij een derde toon aan het eind, en hoe zacht de neutrale toon is */
-var NEUT = 0.75, DRIE = 0.85, LICHT = 0.72, STEMV = '49', queue = Promise.resolve();
+var NEUT = 0.75, DRIE = 0.85, LICHT = 0.72, STEMV = '52', queue = Promise.resolve();
 var SJ = null, PIX = {}, NST = 3;
 var KFIN = 'a o e er ai ei ao ou an en ang eng ong i ii iii ia ie iao iu ian in iang ing iong u ua uo uai ui uan un uang v ve'.split(' '), KINI = 'b p m f d t n l g k h j q x zh ch sh r z c s y w'.split(' ');
 
@@ -263,7 +263,7 @@ function fonen(q, oz) {
 }
 function lin(x, X, Y) { if (x <= X[0]) return Y[0]; for (var i = 1; i < X.length; i++) if (x <= X[i]) return Y[i - 1] + (Y[i] - Y[i - 1]) * (x - X[i - 1]) / (X[i] - X[i - 1]); return Y[Y.length - 1]; }
 /* het schoolvoorbeeld van elke toon */
-function toonVorm(t, a, eind, vorig, los) { return t === 1 ? los && T1 ? lin(a, [0, 0.2, 0.65, 1], [0.24 - 0.04 * T1, 0.25, 0.24, 0.24 - 0.035 * T1]) : 0.24 : t === 2 ? (T23 ? lin(a, [0, 0.15, 1], [-0.05, -0.04, 0.27]) : lin(a, [0, 0.35, 1], [-0.04, -0.05, 0.25])) : t === 3 ? eind && T23 ? lin(a, [0, 0.3, 0.68, 1], [-0.12, -0.32, -0.33, T23 > 1 ? -0.2 : -0.06]) : lin(a, eind ? [0, 0.35, 0.55, 1] : [0, 0.45, 0.7, 1], eind ? [-0.08, -0.25, -0.21, 0.22] : [-0.06, -0.24, -0.25, -0.2]) : t === 4 ? lin(a, [0, 0.15, 1], [0.30, 0.31, -0.27]) : [-0.05, -0.08, -0.02, 0.1, -0.24, -0.1][vorig] - 0.06 * a; }
+function toonVorm(t, a, eind, vorig, los) { return t === 1 ? los && T1 ? lin(a, [0, 0.2, 0.65, 1], [0.24 - 0.04 * T1, 0.25, 0.24, 0.24 - 0.035 * T1]) : 0.24 : t === 2 ? (T23 ? lin(a, [0, 0.15, 1], [-0.05, -0.04, 0.27]) : lin(a, [0, 0.35, 1], [-0.04, -0.05, 0.25])) : t === 3 ? eind && T23 ? lin(a, [0, 0.3, 0.7, 1], [-0.13, -0.33, -0.34, -0.07]) : lin(a, eind ? [0, 0.35, 0.55, 1] : [0, 0.45, 0.7, 1], eind ? [-0.08, -0.25, -0.21, 0.22] : [-0.06, -0.24, -0.25, -0.2]) : t === 4 ? lin(a, [0, 0.15, 1], [0.30, 0.31, -0.27]) : [-0.05, -0.08, -0.02, 0.1, -0.24, -0.1][vorig] - 0.06 * a; }
 /* natuurlijk ritme in een zin: lettergrepen van één woord horen bij elkaar. De laatste van een woord duurt langer, woordjes als 我, 的 en 了 zijn kort. De getallen komen uit vloeiend gesproken Chinees.
    wg = aantal lettergrepen per woord; RT = nagemeten ritme van een vaste zin (een letter per lettergreep) */
 function ritme(p, S, wg, rt) {
@@ -362,9 +362,10 @@ function vast(x, lf, vv) {
 function sterk(x, p, b) {
   var L = Math.floor(x.length / HOP), e = [], g = new Float32Array(L + 1).fill(0), i, j, nS = p.filter(function (q) { return q[0] >= PIX.Fa; }).length;
   for (i = 0; i <= L; i++) { var s = 1e-9; for (j = Math.max(0, i * HOP - 360); j < Math.min(x.length, i * HOP + 360); j++) s += x[j] * x[j]; e.push(10 * Math.log10(s / 720)); }
+  var zl = -1; p.forEach(function (q, z) { if (q[0] >= PIX.Fa && q[1]) zl = z; });
   p.forEach(function (q, z) {
     if (q[0] < PIX.Fa || q[1] === 5) return; var s = b[z], n = b[z + 1 + (!GEO && isErh(p, z + 1))] - s, pk = -99, t = q[1]; for (i = s; i < s + n; i++) pk = Math.max(pk, e[i]);
-    for (i = s; i < s + n; i++) { var a = (i - s + 0.5) / n; if (a < 0.2) continue; g[i] = Math.min(nS < 2 ? 9 : 5, Math.max(0, pk + lin(a, [0, 0.65, 1], t === 3 ? [-7, -7, -12] : t === 4 ? [-3, -7, -16] : [-3, -4, -14]) - e[i])); }
+    for (i = s; i < s + n; i++) { var a = (i - s + 0.5) / n; if (a < 0.2) continue; g[i] = Math.min(nS < 2 ? 9 : 5, Math.max(0, pk + (t === 2 && nS < 2 ? lin(a, [0, 0.84, 1], [-3, -3, -13]) : t === 3 && (z === zl || z === zl - 1 && isErh(p, zl)) ? lin(a, [0, 0.6, 0.72, 0.86, 1], [-6, -7, -5, -5, -13]) : lin(a, [0, 0.65, 1], t === 3 ? [-7, -7, -12] : t === 4 ? [-3, -7, -16] : [-3, -4, -14])) - e[i])); }
   });
   g = g.map(function (v, i) { var a = 0, w = 0; for (var k = -5; k <= 5; k++) { var q = Math.exp(-k * k / 10); a += q * (g[Math.min(L, Math.max(0, i + k))]); w += q; } return a / w; });
   return sterkte(x, g);
@@ -437,10 +438,14 @@ async function stemZeg(id, q, speed, o) {
   var hg = l.slice().sort()[L >> 1] - 0.1; if (hg > 0) for (i = 0; i < L; i++) l[i] -= hg;
   /* melodie mengen met het schoolvoorbeeld, dan is de toon duidelijk */
   var mix = o.mix === undefined ? SJ.mix : o.mix, md = l.slice().sort()[L >> 1], Y = new Float32Array(L), W = new Uint8Array(L), X = new Float32Array(L).fill(mix), G = new Float32Array(L).fill(1), S = []; for (i = 0; i < n; i++) if (p[i][0] >= PIX.Fa && p[i][1] > 0) S.push(i);
-  S = S.filter(function (x) { return GEO || !isErh(p, x); }); S.forEach(function (x, z) { var a0 = b[x], e0 = b[x + 1 + (!GEO && isErh(p, x + 1))], er = p[x][1] === 5 && p[x][0] === PIX.Fer && x && p[x - 1][0] >= PIX.Fa, eind = z === S.length - 1 || p[x + 1 + (!GEO && isErh(p, x + 1))][1] === 0, vo = z ? p[S[z - 1]][1] : 0; for (var f = a0; f < e0; f++) { Y[f] = toonVorm(p[x][1], Math.min(1, Math.max(0, ((f - a0 + 0.5) / (e0 - a0) - 0.08) / 0.84)), eind, vo, syl < 2); W[f] = 1; if (er) { X[f] = NEUT; Y[f] = [0, 0.22, 0.27, 0.12, -0.28, -0.1][vo]; } else if (p[x][1] === 5) X[f] = Math.max(mix, NEUT); else if (p[x][1] === 1) X[f] = Math.max(mix, syl < 2 ? 0.96 : 0.5); else if (p[x][1] === 2 && T23) X[f] = Math.max(mix, syl < 2 ? 0.85 : syl < 4 ? 0.55 : mix); else if (p[x][1] === 3) X[f] = Math.max(mix, eind ? DR : Math.max(0.6, o.dz || 0)); if (o.wg && p[x][1] !== 5) X[f] = LUX[x] ? X[f] * 0.6 : Math.max(X[f], 0.45); } if (p[x][1] === 5 && !er) { var hb = x && p[x - 1][0] >= PIX.Ib && p[x - 1][0] < PIX.Fa ? b[x - 1] : a0; for (f = hb; f < e0; f++) { G[f] = LICHT; if (f < a0) X[f] = 0.6; } } });
+  S = S.filter(function (x) { return GEO || !isErh(p, x); }); S.forEach(function (x, z) { var a0 = b[x], e0 = b[x + 1 + (!GEO && isErh(p, x + 1))], er = p[x][1] === 5 && p[x][0] === PIX.Fer && x && p[x - 1][0] >= PIX.Fa, eind = z === S.length - 1 || p[x + 1 + (!GEO && isErh(p, x + 1))][1] === 0, vo = z ? p[S[z - 1]][1] : 0; for (var f = a0; f < e0; f++) { Y[f] = toonVorm(p[x][1], Math.min(1, Math.max(0, ((f - a0 + 0.5) / (e0 - a0) - 0.08) / 0.84)), eind, vo, syl < 2); W[f] = 1; if (er) { X[f] = NEUT; Y[f] = [0, 0.22, 0.27, 0.12, -0.28, -0.1][vo]; } else if (p[x][1] === 5) X[f] = Math.max(mix, NEUT); else if (p[x][1] === 1) X[f] = Math.max(mix, syl < 2 ? 0.96 : 0.5); else if (p[x][1] === 2 && T23) X[f] = Math.max(mix, syl < 2 ? 0.85 : syl < 4 ? 0.55 : mix); else if (p[x][1] === 3) X[f] = Math.max(mix, eind ? DR : Math.max(0.6, o.dz || 0)); if (o.wg && eind && p[x][1] === 3) Y[f] = Math.min(Y[f], -0.08); if (o.wg && p[x][1] !== 5) X[f] = LUX[x] ? X[f] * 0.6 : Math.max(X[f], 0.45); } if (p[x][1] === 5 && !er) { var hb = x && p[x - 1][0] >= PIX.Ib && p[x - 1][0] < PIX.Fa ? b[x - 1] : a0; for (f = hb; f < e0; f++) { G[f] = LICHT; if (f < a0) X[f] = 0.6; } } });
   /* eigen toonlijn voor een lettergreep die anders onduidelijk blijft */
   if (o.tv) for (var tk in o.tv) { var tx = S[tk]; if (tx !== undefined) for (f = b[tx]; f < b[tx + 1]; f++) { X[f] = 1; Y[f] = lin((f - b[tx] + 0.5) / (b[tx + 1] - b[tx]), [0.05, 0.35, 0.65, 0.95], o.tv[tk]); } }
   if (syl < 2 && !o.tv && p[S[0]] && p[S[0]][1] === 1) X.fill(0.96);
+  /* losse lettergreep met toon 2 of 3: precies de lijn die de app tekent, vanaf de eerste klank met stem (ook de m, n, l of r doet mee) */
+  var t1 = S.length && p[S[0]][1]; if (syl < 2 && T23 && (t1 === 2 || t1 === 3)) {
+    var s1 = S[0] && /^I[mnlryw]$/.test(SJ.ph[p[S[0] - 1][0]]) ? b[S[0] - 1] : b[S[0]], s2 = b[S[0] + 1 + (!GEO && isErh(p, S[0] + 1))];
+    for (f = 0; f < L; f++) { var ha = Math.min(1, Math.max(0, ((f - s1 + 0.5) / (s2 - s1) - 0.03) / 0.85)); X[f] = 1; W[f] = 1; Y[f] = t1 === 2 ? lin(ha, [0, 0.1, 0.5, 1], [-0.07, -0.06, 0.09, 0.28]) : lin(((f - b[S[0]] + 0.5) / (s2 - b[S[0]]) - 0.03) / 0.85, [-0.25, 0, 0.32, 0.7, 1], [-0.1, -0.14, -0.34, -0.34, -0.05]); } }
   var la = -1; for (i = 0; i < L; i++) if (W[i]) { if (la < 0) for (k = 0; k < i; k++) Y[k] = Y[i]; else for (k = la + 1; k < i; k++) Y[k] = Y[la] + (Y[i] - Y[la]) * (k - la) / (i - la); la = i; } for (k = la + 1; k < L; k++) Y[k] = Y[la];
   /* in een zin zakt de stem langzaam, met bij elke komma een klein nieuw begin. Zo klinkt hij als één geheel. Een vraag zakt minder */
   var DL = new Float32Array(L), hoog = 0.27, diep = -0.34, rg = 1, dal = o.dal === undefined ? SJ.dal : o.dal; if (o.wg && dal && syl > 2) {
